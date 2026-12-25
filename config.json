@@ -29,5 +29,6 @@
   },
   "appsScriptUrl": "https://script.google.com/macros/s/AKfycbwNri56YtbFx61Y_z-xhaQ-LPH8pW-131I_fs4nE6K8MZsH5DeGZ74bDasizJgve7cw/exec",
   "lineLoginChannelId": "",
-  "adminPassword": "VgBzKSUYmIobTYMC"
+  "adminPassword": "VgBzKSUYmIobTYMC",
+  "googleClientId": ""
 }

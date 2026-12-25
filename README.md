@@ -74,6 +74,12 @@ README.md           本說明
   2. 頻道 ID 填進 `config.json` 的 `lineLoginChannelId`。
   3. 頻道 ID 與 Secret 填進 Apps Script 指令碼屬性
      `LINE_CHANNEL_ID`／`LINE_CHANNEL_SECRET`（Secret 只放這裡，不要寫進網站檔案）。
+- Google 登入與 LINE 並存，客人自己選（免費的 Google Identity Services）：
+  1. 到 Google Cloud Console 建 OAuth 用戶端 ID（網頁應用程式），
+     已授權的 JavaScript 來源填網站網址。
+  2. 用戶端 ID 填進 `config.json` 的 `googleClientId`，並填進 Apps Script
+     指令碼屬性 `GOOGLE_CLIENT_ID`（後端驗證用）。
+  3. 沒設定時按 Google 登入會走範例假登入展示流程。
 - 客人第一次登入填電話存入「會員」分頁；第一次購買補寄件地址，之後自動帶入。
 - 「我的訂單」依會員或電話查詢「訂單」分頁。
 
