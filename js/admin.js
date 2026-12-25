@@ -103,23 +103,31 @@
   }
   function loadFromSite() {
     var fallback = false;
-    return Promise.all([
-      fetchJson("products.json").then(function (data) {
-        catalog = core.normalizeCatalog(data);
-      }).catch(function () {
-        fallback = true;
-        catalog = core.normalizeCatalog({
-          categories: (window.CATEGORIES || []).filter(function (c) { return c !== "all"; })
-            .map(function (k) { return { key: k, label: k }; }),
-          products: window.PRODUCTS || []
+    // 先讀 config；有 Apps Script 網址就以後台與前台同一份試算表商品為準，
+    // 讀不到才退回 products.json 範例，避免前台與後台資料不一致。
+    return fetchJson("config.json").then(function (data) {
+      storeConfig = Object.assign({}, window.STORE_CONFIG, data);
+    }).catch(function () { fallback = true; }).then(function () {
+      var gas = (storeConfig.appsScriptUrl || "").trim();
+      if (gas) {
+        return fetchJson(gas + "?action=products").then(function (data) {
+          if (!data.ok || !data.catalog) throw new Error("gas");
+          catalog = core.normalizeCatalog(data.catalog);
         });
-      }),
-      fetchJson("config.json").then(function (data) {
-        storeConfig = Object.assign({}, window.STORE_CONFIG, data);
-      }).catch(function () { fallback = true; })
-    ]).then(function () {
+      }
+      return fetchJson("products.json").then(function (data) {
+        catalog = core.normalizeCatalog(data);
+      });
+    }).catch(function () {
+      fallback = true;
+      catalog = core.normalizeCatalog({
+        categories: (window.CATEGORIES || []).filter(function (c) { return c !== "all"; })
+          .map(function (k) { return { key: k, label: k }; }),
+        products: window.PRODUCTS || []
+      });
+    }).then(function () {
       if (fallback) {
-        notice("讀不到 products.json／config.json，目前載入範例資料。請確認後台與資料檔放在同一網站。");
+        notice("讀不到試算表／products.json／config.json，目前載入範例資料。請確認後台與資料檔放在同一網站。");
       }
       renderAll();
     });
@@ -524,13 +532,17 @@
     $("passwordForm").addEventListener("submit", function (e) {
       e.preventDefault();
       var pw = e.target.elements.password.value;
-      var expected = storeConfig.adminPassword || "change-me";
-      if (pw === expected) {
-        sessionStorage.setItem("admin-password", pw);
-        $("passwordGate").hidden = true;
-      } else {
-        $("passwordError").hidden = false;
-      }
+      // 密碼只放 Apps Script 指令碼屬性，後端驗證，公開 config 不放密碼
+      var gas = (storeConfig.appsScriptUrl || "").trim();
+      if (!gas) { $("passwordError").hidden = false; return; }
+      fetch(gas, { method: "POST", body: JSON.stringify({ action: "checkAdmin", password: pw }) })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data.ok) {
+            sessionStorage.setItem("admin-password", pw);
+            $("passwordGate").hidden = true;
+          } else { $("passwordError").hidden = false; }
+        }).catch(function () { $("passwordError").hidden = false; });
     });
     $("adminLang").addEventListener("change", function () {
       adminLang = this.value;
