@@ -14,23 +14,21 @@
   });
   var catalog = fallbackCatalog;
   var products = core.publishedProducts(catalog.products);
-  // 語系：使用者手動選過的最優先（記住習慣）；第一次來依瀏覽器語系自動偵測
-  function detectLang() {
-    var saved = localStorage.getItem("catalog-lang");
-    if (saved && window.I18N[saved]) return saved;
-    var prefs = navigator.languages && navigator.languages.length
-      ? navigator.languages : [navigator.language || ""];
-    for (var i = 0; i < prefs.length; i++) {
-      var tag = String(prefs[i]).toLowerCase();
-      if (tag.indexOf("th") === 0) return "th";
-      if (tag.indexOf("vi") === 0) return "vi";
-      if (tag.indexOf("id") === 0 || tag.indexOf("in") === 0) return "id";
-      if (tag.indexOf("zh") === 0) return "zh-Hant";
-    }
-    return "zh-Hant";
-  }
   var state = {
-    lang: detectLang(),
+    // 自動偵測語系：手動選過就記住習慣；第一次依瀏覽器／手機語系偏好
+    lang: (function () {
+      var saved = localStorage.getItem("catalog-lang");
+      if (saved) return saved;
+      var prefs = navigator.languages || [navigator.language || ""];
+      for (var i = 0; i < prefs.length; i++) {
+        var p = String(prefs[i]).toLowerCase();
+        if (p.indexOf("th") === 0) return "th";
+        if (p.indexOf("vi") === 0) return "vi";
+        if (p.indexOf("id") === 0 || p.indexOf("in") === 0) return "id";
+        if (p.indexOf("zh") === 0) return "zh-Hant";
+      }
+      return "zh-Hant";
+    })(),
     category: "all",
     keyword: "",
     sort: "default",
@@ -314,9 +312,8 @@
       if (!cf.elements.address.value) cf.elements.address.value = state.member.address || "";
     } else {
       btn.textContent = "會員登入";
-      status.textContent = cfg.lineLoginChannelId
-        ? "用 LINE 一鍵登入，第一次只需填電話。"
-        : "目前未設定 LINE Login，使用範例假登入展示流程。";
+      status.textContent = "用 LINE 或 Google 一鍵登入，第一次只需填電話。" +
+        (!cfg.lineLoginChannelId && !cfg.googleClientId ? "（目前未設定登入，使用範例假登入展示流程）" : "");
     }
   }
   function lineLogin() {
@@ -335,6 +332,49 @@
         memberId: "demo-" + Date.now().toString(36),
         lineUserId: "", displayName: name, phone: "", address: "", demo: true
       });
+    }
+  }
+
+  // Google 登入（Google Identity Services，免費；config 填 googleClientId）
+  function googleLogin() {
+    if (cfg.googleClientId && window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.initialize({
+        client_id: cfg.googleClientId,
+        callback: handleGoogleCredential
+      });
+      google.accounts.id.renderButton(document.getElementById("googleBtnWrap"),
+        { theme: "outline", size: "large", text: "signin_with" });
+      google.accounts.id.prompt();
+    } else {
+      // 範例假登入（未設定 Google Client ID 時展示流程）
+      var name = prompt("範例假登入（Google）：請輸入顯示名稱", "範例會員");
+      if (!name) return;
+      saveMemberLocal({
+        memberId: "demo-google-" + Date.now().toString(36),
+        provider: "google", googleSub: "", email: "",
+        displayName: name, phone: "", address: "", demo: true
+      });
+    }
+  }
+  function handleGoogleCredential(response) {
+    var finish = function (member) {
+      saveMemberLocal(member);
+      if (apiUrl()) apiPost({ action: "saveMember", member: member }).catch(function () {});
+    };
+    if (apiUrl()) {
+      // 交 Apps Script 驗證 ID token 後寫入會員分頁
+      apiPost({ action: "googleLogin", credential: response.credential })
+        .then(function (res) { if (res.ok && res.member) finish(res.member); })
+        .catch(function () {});
+    } else {
+      try {
+        var payload = JSON.parse(atob(response.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+        finish({
+          memberId: "google-" + payload.sub, provider: "google",
+          googleSub: payload.sub, email: payload.email || "",
+          displayName: payload.name || "", phone: "", address: ""
+        });
+      } catch (e) { /* 忽略無法解析的憑證 */ }
     }
   }
   function handleLineCallback() {
@@ -498,6 +538,7 @@
       });
     });
     document.getElementById("lineLoginBtn").addEventListener("click", lineLogin);
+    document.getElementById("googleLoginBtn").addEventListener("click", googleLogin);
     document.getElementById("logoutBtn").addEventListener("click", function () {
       state.member = null;
       localStorage.removeItem("catalog-member");
