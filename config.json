@@ -1,19 +1,19 @@
 {
   "storeName": {
-    "zh-Hant": "範例手機行"
+    "zh-Hant": "泰信e3c通訊"
   },
-  "storeNameEn": "EXAMPLE MOBILE",
+  "storeNameEn": "TAISHIN E3C",
   "slogan": {
-    "zh-Hant": "手機型錄 · 分期 · 維修，一站搞定"
+    "zh-Hant": "手機 電腦 3C產品專賣店"
   },
   "businessHours": {
-    "zh-Hant": "週一至週六 10:00–21:00，週日 11:00–18:00"
+    "zh-Hant": "週一至週六 10:00–20:00，週日休息"
   },
-  "lineOfficialId": "your-line-id",
-  "phone": "0900-000-000",
-  "address": "範例市範例區範例路 100 號",
-  "mapUrl": "https://www.google.com/maps/search/?api=1&query=Taipei",
-  "mapQuery": "Taipei",
+  "lineOfficialId": "@泰信E3C通訊",
+  "phone": "0926-074-055",
+  "address": "台中市中區綠川西街135號3樓265&275室",
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%8F%B0%E4%B8%AD%E5%B8%82%E4%B8%AD%E5%8D%80%E7%B6%A0%E5%B7%9D%E8%A5%BF%E8%A1%97135%E8%99%9F",
+  "mapQuery": "台中市中區綠川西街135號",
   "currency": "NT$",
   "deliveryBody": {
     "zh-Hant": "超商取貨付款：下單後 2–3 天到店，取貨時付款。宅配：全台寄送，運費依地區計算，滿額免運。門市自取：營業時間內到店取貨，現場可協助設定與資料移轉。"
@@ -22,7 +22,7 @@
     "zh-Hant": "分期需備：身分證正本、第二證件（健保卡或駕照）、近三個月薪轉或財力證明。審核約 30 分鐘至 1 個工作天，通過後即可取機。實際期數與月付以門市審核結果為準。"
   },
   "repairBody": {
-    "zh-Hant": "螢幕、電池、充電孔等常見維修可先傳 LINE 報價；多數機型當天可取。維修前會先檢測並告知費用，確認後才動工。"
+    "zh-Hant": "本店提供手機維修服務，歡迎先傳 LINE 或來電 0926-074-055 詢問報價；維修前會先檢測並告知費用，確認後才動工。"
   },
   "returnsBody": {
     "zh-Hant": "新機依原廠保固條款；到貨 7 天內非人為故障可換新（需保持完整包裝與配件）。人為損壞、進水不在保固範圍。配件保固 3 個月。"
