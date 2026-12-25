@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yf10292026.github.io/phone-catalog/sitemap.xml
