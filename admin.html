@@ -160,6 +160,7 @@
   <div class="card">
     <h2 data-at="backupTitle">匯出／匯入備份</h2>
     <div class="form-actions">
+      <button type="button" id="exportMyshipBtn" class="btn-primary">匯出賣貨便格式（Excel CSV）</button>
       <button type="button" id="exportProductsBtn" class="btn-ghost" data-at="exportProducts">匯出 products.json</button>
       <button type="button" id="exportConfigBtn" class="btn-ghost" data-at="exportConfig">匯出 config.json</button>
     </div>
@@ -167,6 +168,8 @@
       <label><span data-at="importProducts">匯入 products.json</span><input id="importProducts" type="file" accept=".json,application/json"></label>
       <label><span data-at="importConfig">匯入 config.json</span><input id="importConfig" type="file" accept=".json,application/json"></label>
     </div>
+    <p class="muted">賣貨便限制：只店取＋取貨付款、代收總額 55～20,000；超過或缺門市店號的訂單會標出、不匯入。</p>
+    <p id="myshipStatus" class="muted" role="status"></p>
     <p class="muted" data-at="importNote"></p>
   </div>
 </section>

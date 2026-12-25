@@ -168,6 +168,8 @@
             <option value="delivery">宅配</option>
           </select>
         </label>
+        <label>取件門市店號（超商取貨必填，6 碼）<input name="pickupStoreId" inputmode="numeric" maxlength="6" placeholder="例如 123456"></label>
+        <label>取件門市店名（超商取貨必填）<input name="pickupStoreName" placeholder="例如 台中綠川門市"></label>
         <label>寄件地址（宅配必填）<input name="address" autocomplete="street-address"></label>
         <label>備註<input name="note"></label>
         <p id="checkoutMsg" class="checkout-msg" role="status"></p>
