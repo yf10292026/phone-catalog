@@ -1,21 +1,21 @@
-/* 手機型錄站 — 簡約大氣：白底、深色字、單一主色、大量留白、手機優先 */
+/* 手機型錄站 — 日系極簡專業：米灰紙感底、炭黑、藏青、大量留白、細邊框（參考 Cheng 提供的日系購物網站設計） */
 :root {
-  --bg: #ffffff;
-  --soft: #f7f7f5;
-  --ink: #1a1a1a;
-  --muted: #767676;
-  --line: #e6e6e2;
-  --accent: #14406b;        /* 唯一主色：深海軍藍 */
-  --accent-soft: #eef3f8;
+  --bg: #f7f6f2;        /* 溫潤米灰，日系紙張感 */
+  --soft: #f7f6f2;
+  --ink: #1c1e21;       /* 炭黑 */
+  --muted: #4a5568;     /* 沉穩灰 */
+  --line: #e2e0d8;      /* 細膩邊框 */
+  --accent: #2c3e50;    /* 藏青，日系經典 */
+  --accent-soft: #eef0f2;
   --line-green: #06c755;    /* LINE 按鈕專用色 */
   --warn: #b45309;
   --danger: #b91c1c;
-  --radius: 14px;
+  --radius: 16px;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  font-family: Inter, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   background: var(--bg);
   color: var(--ink);
   line-height: 1.6;
@@ -25,10 +25,10 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
 /* ---------- 頁首 ---------- */
-.site-header { border-bottom: 1px solid var(--line); padding: 28px 20px 22px; }
+.site-header { border-bottom: 1px solid var(--line); padding: 40px 20px 28px; background: #fff; }
 .header-inner { max-width: 1080px; margin: 0 auto; }
 .brand h1 {
-  margin: 0; font-size: 28px; font-weight: 700; letter-spacing: .04em;
+  margin: 0; font-size: 28px; font-weight: 600; letter-spacing: .08em;
 }
 .slogan { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
 .hours-line { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
@@ -47,8 +47,8 @@ a:hover { text-decoration: underline; }
 }
 
 /* ---------- 主內容 ---------- */
-main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 8px; }
-h2 { font-size: 20px; font-weight: 700; letter-spacing: .03em; margin: 0 0 16px; }
+main { max-width: 1280px; margin: 0 auto; padding: 40px 20px 8px; }
+h2 { font-size: 24px; font-weight: 600; letter-spacing: .04em; margin: 0 0 20px; }
 .toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
 .toolbar input[type="search"] {
   flex: 2; min-width: 200px; padding: 12px 18px; font-size: 16px;
@@ -68,11 +68,11 @@ h2 { font-size: 20px; font-weight: 700; letter-spacing: .03em; margin: 0 0 16px;
   flex: none; border: 1px solid var(--line); background: #fff; color: var(--ink);
   padding: 7px 18px; border-radius: 999px; font-size: 15px; cursor: pointer;
 }
-.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.chip.active { background: var(--ink); border-color: var(--accent); color: #fff; font-weight: 600; }
 
 /* ---------- 商品卡 ---------- */
 .product-grid {
-  display: grid; gap: 18px; margin-top: 16px;
+  display: grid; gap: 24px; margin-top: 16px;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
 }
 .product-card {
@@ -106,8 +106,8 @@ h2 { font-size: 20px; font-weight: 700; letter-spacing: .03em; margin: 0 0 16px;
   padding: 10px 12px; border-radius: 10px; font-size: 14.5px; font-weight: 600;
   display: inline-block;
 }
-.btn-primary { background: var(--accent); color: #fff; }
-.btn-primary:hover { background: #0f3357; }
+.btn-primary { background: var(--ink); color: #fff; transition: background .2s ease; }
+.btn-primary:hover { background: var(--accent); }
 .btn-primary:disabled { background: #d9d9d4; cursor: not-allowed; }
 .btn-line { background: #fff; color: #04963f; border: 1.5px solid var(--line-green); }
 .btn-line:hover { background: #eafaf0; text-decoration: none; }
@@ -123,7 +123,7 @@ h2 { font-size: 20px; font-weight: 700; letter-spacing: .03em; margin: 0 0 16px;
 }
 .info-card { padding: 22px 22px 22px 0; }
 .info-card h3 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.info-card p { margin: 0; color: #444; font-size: 14.5px; }
+.info-card p { margin: 0; color: var(--muted); font-weight: 300; font-size: 14.5px; }
 
 /* ---------- 聯絡／地圖／分享 ---------- */
 .contact { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 28px; }
@@ -144,8 +144,8 @@ h2 { font-size: 20px; font-weight: 700; letter-spacing: .03em; margin: 0 0 16px;
   border-radius: var(--radius); background: var(--soft);
 }
 .site-footer {
-  text-align: center; color: var(--muted); font-size: 13px;
-  border-top: 1px solid var(--line); margin-top: 44px; padding: 24px 20px 36px;
+  text-align: center; color: rgba(255,255,255,.6); font-size: 13px; background: var(--ink);
+  margin-top: 64px; padding: 36px 20px 44px;
 }
 
 /* ---------- 詳情彈窗 ---------- */
@@ -220,7 +220,7 @@ h2 { font-size: 20px; font-weight: 700; letter-spacing: .03em; margin: 0 0 16px;
 /* ---------- 寬螢幕 ---------- */
 @media (min-width: 760px) {
   .contact-grid { grid-template-columns: 1fr 1.2fr; }
-  .product-grid { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); }
+ .product-grid { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); }
   .brand h1 { font-size: 32px; }
 }
 
