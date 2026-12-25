@@ -137,8 +137,10 @@
         <div id="detailInstallmentRow"><dt data-i18n="down">首付</dt><dd id="detailDown"></dd></div>
         <div id="detailMonthlyRow"><dt data-i18n="monthly">月付</dt><dd id="detailMonthly"></dd></div>
       </dl>
+      <div id="installmentTable"></div>
       <div class="detail-actions">
         <button id="detailAddCart" class="btn-primary" type="button" data-i18n="addCart">加入購物車</button>
+        <button id="detailSaveImg" class="btn-ghost" type="button">儲存商品圖片</button>
         <a id="detailAskLine" class="btn-line" href="#" target="_blank" rel="noopener" data-i18n="askLine">在 LINE 詢問</a>
       </div>
     </div>
@@ -170,6 +172,10 @@
         </label>
         <label>取件門市店號（超商取貨必填，6 碼）<input name="pickupStoreId" inputmode="numeric" maxlength="6" placeholder="例如 123456"></label>
         <label>取件門市店名（超商取貨必填）<input name="pickupStoreName" placeholder="例如 台中綠川門市"></label>
+        <p class="detail-specs">找附近超商門市（查到店號店名填上面）：
+          <a href="https://emap.pcsc.com.tw/emap.aspx" target="_blank" rel="noopener">7-ELEVEN 門市查詢</a> ·
+          <a href="https://www.family.com.tw/marketing/inquiry.aspx" target="_blank" rel="noopener">全家門市查詢</a>
+        </p>
         <label>寄件地址（宅配必填）<input name="address" autocomplete="street-address"></label>
         <label>備註<input name="note"></label>
         <p id="checkoutMsg" class="checkout-msg" role="status"></p>
