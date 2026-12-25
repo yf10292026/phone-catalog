@@ -56,7 +56,7 @@
   // LINE 官方帳號預填訊息連結
   function lineLink(text) {
     return "https://line.me/R/oaMessage/%40" +
-      encodeURIComponent(cfg.lineOfficialId) + "/?" + encodeURIComponent(text);
+      encodeURIComponent(String(cfg.lineOfficialId).replace(/^@+/, "")) + "/?" + encodeURIComponent(text);
   }
   function stockBadge(p) {
     if (p.stock <= 0) return '<span class="stock-badge stock-out">' + t("outOfStock") + "</span>";
