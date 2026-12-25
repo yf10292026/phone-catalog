@@ -244,6 +244,9 @@ function doPost(e) {
     if (body.action === 'saveMember') {
       return json_({ ok: true, member: saveMember_(body.member) });
     }
+    if (body.action === 'checkAdmin') {
+      return json_({ ok: checkAdmin_(body.password) });
+    }
     if (body.action === 'googleLogin') {
       return json_({ ok: true, member: googleLogin_(body.credential) });
     }
