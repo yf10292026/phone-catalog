@@ -1,0 +1,556 @@
+// ============================================================
+// 型錄主程式：分類／搜尋／排序／詳情／購物車／LINE／多語／分享
+// 商品資料讀 products.json、店家設定讀 config.json（後台維護）；
+// 讀不到時用 js/products.js 與 js/config.js 的範例備援並顯示提示。
+// ============================================================
+(function () {
+  "use strict";
+  var core = window.CatalogCore;
+  var cfg = window.STORE_CONFIG;
+  var fallbackCatalog = core.normalizeCatalog({
+    categories: (window.CATEGORIES || []).filter(function (c) { return c !== "all"; })
+      .map(function (k) { return { key: k, label: k }; }),
+    products: window.PRODUCTS || []
+  });
+  var catalog = fallbackCatalog;
+  var products = core.publishedProducts(catalog.products);
+  var state = {
+    lang: localStorage.getItem("catalog-lang") || "zh-Hant",
+    category: "all",
+    keyword: "",
+    sort: "default",
+    cart: JSON.parse(localStorage.getItem("catalog-cart") || "{}"), // {id: qty}
+    detailId: null,
+    member: JSON.parse(localStorage.getItem("catalog-member") || "null")
+  };
+
+  function t(key) {
+    var dict = window.I18N[state.lang] || window.I18N["zh-Hant"];
+    return dict[key] || window.I18N["zh-Hant"][key] || key;
+  }
+  function loc(value) { return core.localize(value, state.lang); }
+  function money(n) {
+    return cfg.currency + Number(n).toLocaleString("zh-TW");
+  }
+  function byId(id) {
+    return products.filter(function (p) { return p.id === id; })[0];
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  // LINE 官方帳號預填訊息連結
+  function lineLink(text) {
+    return "https://line.me/R/oaMessage/%40" +
+      encodeURIComponent(cfg.lineOfficialId) + "/?" + encodeURIComponent(text);
+  }
+  function stockBadge(p) {
+    if (p.stock <= 0) return '<span class="stock-badge stock-out">' + t("outOfStock") + "</span>";
+    if (p.stock <= 3) return '<span class="stock-badge stock-low">' + t("lowStock") + " · " + p.stock + "</span>";
+    return '<span class="stock-badge stock-in">' + t("inStock") + "</span>";
+  }
+  function visualHtml(p, big) {
+    if (p.image) return '<img src="' + esc(p.image) + '" alt="' + esc(loc(p.name)) + '">';
+    var emoji = p.category === "accessory" ? "🎧" : "📱";
+    return '<div><span class="pv-emoji">' + emoji + '</span>' +
+      '<span class="pv-code">' + esc(p.id) + "</span></div>";
+  }
+  function installmentText(p) {
+    var ins = p.installment || {};
+    if (!ins.monthly) return "";
+    return t("down") + " " + money(ins.down) + " · " +
+      t("monthly") + " " + money(ins.monthly) + " × " + ins.terms + " " + t("terms");
+  }
+
+  // ---------- 靜態文字與店家資訊 ----------
+  function applyStatic() {
+    document.documentElement.lang = state.lang;
+    document.title = loc(cfg.storeName) + " | " + t("catalog");
+    document.getElementById("storeName").textContent = loc(cfg.storeName);
+    document.getElementById("storeSlogan").textContent = loc(cfg.slogan);
+    document.getElementById("storeHours").textContent = loc(cfg.businessHours);
+    document.getElementById("contactHours").textContent = loc(cfg.businessHours);
+    var phone = document.getElementById("contactPhone");
+    phone.textContent = cfg.phone;
+    phone.href = "tel:" + cfg.phone.replace(/[^0-9+]/g, "");
+    document.getElementById("contactAddress").textContent = cfg.address;
+    document.getElementById("mapLink").href = cfg.mapUrl;
+    document.getElementById("mapFrame").src =
+      "https://www.google.com/maps?q=" + encodeURIComponent(cfg.mapQuery) + "&output=embed";
+    document.getElementById("footerStore").textContent = loc(cfg.storeName);
+    document.getElementById("qrImg").src =
+      "https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=" +
+      encodeURIComponent(location.href);
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      // 店家設定有填多語說明時優先用它，沒填用內建字典
+      var fromConfig = cfg[key] ? loc(cfg[key]) : "";
+      el.textContent = fromConfig || t(key);
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+      el.placeholder = t(el.getAttribute("data-i18n-ph"));
+    });
+    document.getElementById("langSelect").value = state.lang;
+  }
+
+  // ---------- 分類列 ----------
+  function categoryLabel(c) {
+    // 已知分類用多語字典，後台新增的分類用它自己的名稱
+    var dict = window.I18N[state.lang] || {};
+    // 後台有填該語系分類名優先；沒填且是內建分類，用內建字典翻譯
+    if (c.label && typeof c.label === "object" && c.label[state.lang]) return c.label[state.lang];
+    if (state.lang !== "zh-Hant" && dict[c.key]) return dict[c.key];
+    return loc(c.label) || dict[c.key] || c.key;
+  }
+  function renderCategories() {
+    var bar = document.getElementById("categoryBar");
+    var cats = [{ key: "all", label: t("all") }].concat(catalog.categories);
+    bar.innerHTML = cats.map(function (c) {
+      return '<button type="button" class="chip' + (state.category === c.key ? " active" : "") +
+        '" data-cat="' + esc(c.key) + '">' + esc(categoryLabel(c)) + "</button>";
+    }).join("");
+    bar.querySelectorAll("[data-cat]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.category = btn.getAttribute("data-cat");
+        renderCategories();
+        renderProducts();
+      });
+    });
+  }
+
+  // ---------- 商品列表 ----------
+  function visibleProducts() {
+    var list = core.filterProducts(products, state.keyword, state.category);
+    if (state.sort === "price-asc") list.sort(function (a, b) { return a.price - b.price; });
+    if (state.sort === "price-desc") list.sort(function (a, b) { return b.price - a.price; });
+    if (state.sort === "name") list.sort(function (a, b) { return loc(a.name).localeCompare(loc(b.name)); });
+    return list;
+  }
+  function renderProducts() {
+    var list = visibleProducts();
+    var grid = document.getElementById("productGrid");
+    document.getElementById("noResult").hidden = list.length > 0;
+    grid.innerHTML = list.map(function (p) {
+      var ins = installmentText(p);
+      return '<article class="product-card">' +
+        '<div class="product-visual" data-detail="' + esc(p.id) + '" style="background:' + esc(p.color || "#888") + '">' +
+          visualHtml(p) + "</div>" +
+        '<div class="product-body">' +
+          '<div class="product-name" data-detail="' + esc(p.id) + '">' + esc(loc(p.name)) + "</div>" +
+          '<div class="product-code">' + t("code") + "：" + esc(p.id) + "</div>" +
+          '<div class="product-price">' + money(p.price) + "</div>" +
+          (ins ? '<div class="product-monthly">' + esc(ins) + "</div>" : "") +
+          stockBadge(p) +
+          '<div class="card-actions">' +
+            '<button type="button" class="btn-primary" data-add="' + esc(p.id) + '"' +
+              (p.stock <= 0 ? " disabled" : "") + ">" + t("addCart") + "</button>" +
+            '<a class="btn-line" target="_blank" rel="noopener" href="' +
+              lineLink(askText(p)) + '">' + t("askLine") + "</a>" +
+          "</div>" +
+        "</div></article>";
+    }).join("");
+    grid.querySelectorAll("[data-detail]").forEach(function (el) {
+      el.addEventListener("click", function () { openDetail(el.getAttribute("data-detail")); });
+    });
+    grid.querySelectorAll("[data-add]").forEach(function (el) {
+      el.addEventListener("click", function () { addToCart(el.getAttribute("data-add")); });
+    });
+  }
+  function askText(p) {
+    return t("lineAskOne") + "\n" + loc(p.name) + "（" + p.id + "）\n" +
+      t("cashPrice") + "：" + money(p.price);
+  }
+
+  // ---------- 商品詳情 ----------
+  function openDetail(id) {
+    var p = byId(id);
+    if (!p) return;
+    state.detailId = id;
+    var vis = document.getElementById("detailVisual");
+    vis.style.background = p.color || "#888";
+    vis.innerHTML = visualHtml(p, true);
+    document.getElementById("detailName").textContent = loc(p.name);
+    document.getElementById("detailCode").textContent = p.id;
+    document.getElementById("detailSpecs").textContent = loc(p.specs);
+    document.getElementById("detailPrice").textContent = money(p.price);
+    document.getElementById("detailStock").innerHTML =
+      p.stock > 0 ? p.stock + " " + stockBadge(p) : stockBadge(p);
+    var ins = p.installment || {};
+    var hasIns = !!ins.monthly;
+    document.getElementById("detailInstallmentRow").style.display = hasIns ? "" : "none";
+    document.getElementById("detailMonthlyRow").style.display = hasIns ? "" : "none";
+    if (hasIns) {
+      document.getElementById("detailDown").textContent = money(ins.down);
+      document.getElementById("detailMonthly").textContent =
+        money(ins.monthly) + " × " + ins.terms + " " + t("terms");
+    }
+    var addBtn = document.getElementById("detailAddCart");
+    addBtn.disabled = p.stock <= 0;
+    document.getElementById("detailAskLine").href = lineLink(askText(p));
+    document.getElementById("detailModal").hidden = false;
+  }
+  function closeDetail() { document.getElementById("detailModal").hidden = true; }
+
+  // ---------- 購物車 ----------
+  function saveCart() { localStorage.setItem("catalog-cart", JSON.stringify(state.cart)); }
+  function cartEntries() {
+    return Object.keys(state.cart)
+      .map(function (id) { return { product: byId(id), qty: state.cart[id] }; })
+      .filter(function (e) { return e.product && e.qty > 0; });
+  }
+  function addToCart(id) {
+    var p = byId(id);
+    if (!p || p.stock <= 0) return;
+    state.cart[id] = Math.min((state.cart[id] || 0) + 1, p.stock);
+    saveCart();
+    renderCart();
+    openCart();
+  }
+  function setQty(id, qty) {
+    var p = byId(id);
+    if (!p) return;
+    if (qty <= 0) delete state.cart[id];
+    else state.cart[id] = Math.min(qty, p.stock);
+    saveCart();
+    renderCart();
+  }
+  function cartTotal() {
+    return cartEntries().reduce(function (sum, e) {
+      return sum + e.product.price * e.qty;
+    }, 0);
+  }
+  function renderCart() {
+    var entries = cartEntries();
+    var count = entries.reduce(function (s, e) { return s + e.qty; }, 0);
+    var badge = document.getElementById("cartCount");
+    badge.hidden = count === 0;
+    badge.textContent = count;
+    document.getElementById("cartEmpty").hidden = entries.length > 0;
+    document.getElementById("cartItems").innerHTML = entries.map(function (e) {
+      var p = e.product;
+      return '<div class="cart-item">' +
+        '<div><div class="ci-name">' + esc(loc(p.name)) + '</div>' +
+        '<div class="ci-code">' + esc(p.id) + " · " + money(p.price) + "</div></div>" +
+        '<div class="qty-ctrl">' +
+          '<button type="button" data-dec="' + esc(p.id) + '">−</button>' +
+          "<span>" + e.qty + "</span>" +
+          '<button type="button" data-inc="' + esc(p.id) + '">＋</button>' +
+        "</div>" +
+        '<div class="ci-price">' + money(p.price * e.qty) + "</div>" +
+        '<button type="button" class="ci-remove" data-remove="' + esc(p.id) + '">✕</button>' +
+        "</div>";
+    }).join("");
+    document.getElementById("cartTotal").textContent = money(cartTotal());
+    var lines = entries.map(function (e, i) {
+      return (i + 1) + ". " + loc(e.product.name) + "（" + e.product.id + "）× " + e.qty +
+        " = " + money(e.product.price * e.qty);
+    });
+    var text = t("lineGreeting") + "\n" + lines.join("\n") +
+      "\n" + t("total") + "：" + money(cartTotal());
+    document.getElementById("cartSendLine").href = lineLink(text);
+    var box = document.getElementById("cartItems");
+    box.querySelectorAll("[data-inc]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-inc"); setQty(id, (state.cart[id] || 0) + 1);
+      });
+    });
+    box.querySelectorAll("[data-dec]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-dec"); setQty(id, (state.cart[id] || 0) - 1);
+      });
+    });
+    box.querySelectorAll("[data-remove]").forEach(function (b) {
+      b.addEventListener("click", function () { setQty(b.getAttribute("data-remove"), 0); });
+    });
+  }
+  function openCart() { document.getElementById("cartDrawer").hidden = false; }
+  function closeCart() { document.getElementById("cartDrawer").hidden = true; }
+
+  // ---------- 會員與訂單（v3 Google 串接） ----------
+  function apiUrl() { return (cfg.appsScriptUrl || "").trim(); }
+  function apiPost(payload) {
+    return fetch(apiUrl(), {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json(); });
+  }
+  function saveMemberLocal(member) {
+    state.member = member;
+    localStorage.setItem("catalog-member", JSON.stringify(member));
+    renderMember();
+  }
+  function renderMember() {
+    var btn = document.getElementById("memberBtn");
+    var status = document.getElementById("memberStatus");
+    if (state.member) {
+      btn.textContent = state.member.displayName || "會員";
+      status.textContent = "已登入：" + (state.member.displayName || "") +
+        (state.member.phone ? "（" + state.member.phone + "）" : "，請填電話完成會員資料");
+      var f = document.getElementById("memberForm");
+      f.elements.displayName.value = state.member.displayName || "";
+      f.elements.phone.value = state.member.phone || "";
+      f.elements.address.value = state.member.address || "";
+      // 結帳表單自動帶入
+      var cf = document.getElementById("checkoutForm");
+      if (!cf.elements.name.value) cf.elements.name.value = state.member.displayName || "";
+      if (!cf.elements.phone.value) cf.elements.phone.value = state.member.phone || "";
+      if (!cf.elements.address.value) cf.elements.address.value = state.member.address || "";
+    } else {
+      btn.textContent = "會員登入";
+      status.textContent = cfg.lineLoginChannelId
+        ? "用 LINE 一鍵登入，第一次只需填電話。"
+        : "目前未設定 LINE Login，使用範例假登入展示流程。";
+    }
+  }
+  function lineLogin() {
+    if (cfg.lineLoginChannelId) {
+      var redirectUri = location.origin + location.pathname;
+      var url = "https://access.line.me/oauth2/v2.1/authorize?response_type=code" +
+        "&client_id=" + encodeURIComponent(cfg.lineLoginChannelId) +
+        "&redirect_uri=" + encodeURIComponent(redirectUri) +
+        "&state=catalog&scope=profile%20openid";
+      location.href = url;
+    } else {
+      // 範例假登入（未設定 LINE Login 頻道時展示流程）
+      var name = prompt("範例假登入：請輸入顯示名稱", "範例會員");
+      if (!name) return;
+      saveMemberLocal({
+        memberId: "demo-" + Date.now().toString(36),
+        lineUserId: "", displayName: name, phone: "", address: "", demo: true
+      });
+    }
+  }
+  function handleLineCallback() {
+    var params = new URLSearchParams(location.search);
+    var code = params.get("code");
+    if (!code || !apiUrl()) return;
+    apiPost({ action: "lineLogin", code: code, redirectUri: location.origin + location.pathname })
+      .then(function (res) {
+        if (res.ok && res.member) saveMemberLocal(res.member);
+        history.replaceState({}, "", location.pathname);
+      })
+      .catch(function () { history.replaceState({}, "", location.pathname); });
+  }
+  function submitMemberForm(e) {
+    e.preventDefault();
+    var f = e.target;
+    var base = state.member || {
+      memberId: "guest-" + Date.now().toString(36), lineUserId: "", displayName: ""
+    };
+    var member = core.mergeMember(base, {
+      displayName: f.elements.displayName.value.trim(),
+      phone: f.elements.phone.value.trim(),
+      address: f.elements.address.value.trim()
+    });
+    saveMemberLocal(member);
+    if (apiUrl()) {
+      apiPost({ action: "saveMember", member: member }).catch(function () {});
+    }
+    document.getElementById("memberStatus").textContent = "會員資料已儲存。";
+  }
+  function submitCheckout(e) {
+    e.preventDefault();
+    var f = e.target;
+    var info = {
+      name: f.elements.name.value, phone: f.elements.phone.value,
+      pickupMethod: f.elements.pickupMethod.value,
+      address: f.elements.address.value, note: f.elements.note.value
+    };
+    var msg = document.getElementById("checkoutMsg");
+    var entries = cartEntries();
+    if (!entries.length) { msg.textContent = "購物車是空的。"; return; }
+    var errors = core.validateCheckout(info);
+    if (errors.length) { msg.textContent = errors.join("\n"); return; }
+    var order = core.buildOrder(state.member, entries, info);
+    // 會員寄件資料自動保存，下次帶入
+    if (state.member) {
+      saveMemberLocal(core.mergeMember(state.member, {
+        displayName: info.name, phone: info.phone, address: info.address
+      }));
+      if (apiUrl()) apiPost({ action: "saveMember", member: state.member }).catch(function () {});
+    }
+    function done(text) {
+      msg.textContent = text;
+      state.cart = {}; saveCart(); renderCart();
+    }
+    if (apiUrl()) {
+      msg.textContent = "訂單送出中…";
+      apiPost({ action: "createOrder", order: order }).then(function (res) {
+        if (res.ok) done("✅ 訂單已送出（" + order.orderId + "），店家會再與您確認。");
+        else msg.textContent = "訂單送出失敗，請改用 LINE 傳送或稍後再試。";
+      }).catch(function () {
+        msg.textContent = "訂單送出失敗（連不到伺服器），請改用 LINE 傳送。";
+      });
+    } else {
+      // 未設定 Apps Script：訂單存本機展示
+      var orders = JSON.parse(localStorage.getItem("catalog-demo-orders") || "[]");
+      orders.push(order);
+      localStorage.setItem("catalog-demo-orders", JSON.stringify(orders));
+      done("✅ 訂單已記錄（" + order.orderId + "）。目前未串接 Google 試算表，為本機展示模式。");
+    }
+  }
+  function showMyOrders() {
+    var box = document.getElementById("myOrdersList");
+    function render(orders) {
+      if (!orders.length) { box.innerHTML = '<p class="detail-specs">還沒有訂單。</p>'; return; }
+      box.innerHTML = orders.map(function (o) {
+        var items = (o.items || []).map(function (i) {
+          return esc(i.name) + " × " + i.qty;
+        }).join("、");
+        return '<div class="order-item"><div class="oi-head"><span>' + esc(o.orderId) +
+          "</span><span>" + esc(o.status || "") + "</span></div>" +
+          "<div>" + items + "</div><div>" + money(o.total) + " · " +
+          esc(String(o.createdAt || "").slice(0, 16).replace("T", " ")) + "</div></div>";
+      }).join("");
+    }
+    if (apiUrl() && state.member) {
+      fetch(apiUrl() + "?action=myOrders&memberId=" + encodeURIComponent(state.member.memberId) +
+        "&phone=" + encodeURIComponent(state.member.phone || ""))
+        .then(function (r) { return r.json(); })
+        .then(function (res) { render(res.orders || []); })
+        .catch(function () { render([]); });
+    } else {
+      var orders = JSON.parse(localStorage.getItem("catalog-demo-orders") || "[]");
+      if (state.member) {
+        orders = orders.filter(function (o) {
+          return o.memberId === state.member.memberId || o.phone === state.member.phone;
+        });
+      }
+      render(orders.reverse());
+    }
+  }
+
+  // ---------- 事件綁定 ----------
+  function bind() {
+    document.getElementById("searchInput").addEventListener("input", function (e) {
+      state.keyword = e.target.value;
+      renderProducts();
+    });
+    document.getElementById("sortSelect").addEventListener("change", function (e) {
+      state.sort = e.target.value;
+      renderProducts();
+    });
+    document.getElementById("langSelect").addEventListener("change", function (e) {
+      state.lang = e.target.value;
+      localStorage.setItem("catalog-lang", state.lang);
+      applyStatic();
+      renderCategories();
+      renderProducts();
+      renderCart();
+      if (!document.getElementById("detailModal").hidden && state.detailId) {
+        openDetail(state.detailId);
+      }
+    });
+    document.getElementById("cartBtn").addEventListener("click", openCart);
+    document.querySelectorAll("[data-close-cart]").forEach(function (el) {
+      el.addEventListener("click", closeCart);
+    });
+    document.querySelectorAll("[data-close-detail]").forEach(function (el) {
+      el.addEventListener("click", closeDetail);
+    });
+    document.getElementById("detailAddCart").addEventListener("click", function () {
+      if (state.detailId) { closeDetail(); addToCart(state.detailId); }
+    });
+    document.getElementById("cartClear").addEventListener("click", function () {
+      state.cart = {};
+      saveCart();
+      renderCart();
+    });
+    document.getElementById("shareBtn").addEventListener("click", function () {
+      var btn = this;
+      function done() {
+        var old = btn.textContent;
+        btn.textContent = t("copied");
+        setTimeout(function () { btn.textContent = old; }, 1800);
+      }
+      if (navigator.share) {
+        navigator.share({ title: document.title, url: location.href }).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(location.href).then(done);
+      } else {
+        prompt(t("shareCopy"), location.href);
+      }
+    });
+    document.getElementById("memberBtn").addEventListener("click", function () {
+      renderMember();
+      document.getElementById("memberModal").hidden = false;
+    });
+    document.querySelectorAll("[data-close-member]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        document.getElementById("memberModal").hidden = true;
+      });
+    });
+    document.getElementById("lineLoginBtn").addEventListener("click", lineLogin);
+    document.getElementById("logoutBtn").addEventListener("click", function () {
+      state.member = null;
+      localStorage.removeItem("catalog-member");
+      renderMember();
+      document.getElementById("myOrdersList").innerHTML = "";
+    });
+    document.getElementById("memberForm").addEventListener("submit", submitMemberForm);
+    document.getElementById("myOrdersBtn").addEventListener("click", showMyOrders);
+    document.getElementById("checkoutForm").addEventListener("submit", submitCheckout);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        closeDetail(); closeCart();
+        document.getElementById("memberModal").hidden = true;
+      }
+    });
+  }
+
+  function renderAll() {
+    applyStatic();
+    renderCategories();
+    renderProducts();
+    renderCart();
+  }
+
+  // 先用範例備援渲染，再讀 products.json／config.json 覆蓋
+  renderAll();
+  bind();
+  var fallbackUsed = false;
+  function fetchJson(url) {
+    return fetch(url, { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error(url + " " + r.status);
+      return r.json();
+    });
+  }
+  function loadCatalog() {
+    function apply(data) {
+      catalog = core.normalizeCatalog(data);
+      products = core.publishedProducts(catalog.products); // 下架商品前台不顯示
+      renderAll();
+    }
+    if (apiUrl()) {
+      // v3：透過 Apps Script 讀 Google 試算表商品
+      fetch(apiUrl() + "?action=products")
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.error || "apps script error");
+          apply(res.catalog);
+        })
+        .catch(function () {
+          fetchJson("products.json").then(apply).catch(function () {
+            document.getElementById("fallbackNotice").hidden = false;
+          });
+        });
+    } else {
+      fetchJson("products.json").then(apply).catch(function () {
+        document.getElementById("fallbackNotice").hidden = false;
+      });
+    }
+  }
+  fetchJson("config.json").then(function (data) {
+    cfg = Object.assign({}, window.STORE_CONFIG, data);
+    renderAll();
+    renderMember();
+    loadCatalog();
+    handleLineCallback();
+  }).catch(function () {
+    document.getElementById("fallbackNotice").hidden = false;
+    loadCatalog();
+  });
+  renderMember();
+})();

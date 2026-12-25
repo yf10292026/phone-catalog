@@ -1,0 +1,563 @@
+// ============================================================
+// 型錄後台 v3：商品上架下架、店家設定、匯入匯出、發布到 Google 試算表
+// 不用 GitHub token；後台有簡單密碼保護。
+// ============================================================
+(function () {
+  "use strict";
+  if (!document.getElementById("adminApp")) return;
+  var core = window.CatalogCore;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  var adminLang = localStorage.getItem("admin-lang") || "zh-Hant";
+  function at(key) {
+    var dict = window.ADMIN_I18N[adminLang] || window.ADMIN_I18N["zh-Hant"];
+    return dict[key] || window.ADMIN_I18N["zh-Hant"][key] || key;
+  }
+  function loc(value) { return core.localize(value, adminLang); }
+  var LANG_LABELS = { "zh-Hant": "繁體中文", th: "ไทย", vi: "Tiếng Việt", id: "Bahasa Indonesia" };
+
+  // 多語欄位輸入組：繁中必填、其他選填
+  function buildLangFields(containerId, fieldName, value, textarea) {
+    var box = $(containerId);
+    if (!box) return;
+    var v = core.normalizeI18nField(value);
+    box.innerHTML = core.LANGS.map(function (lang) {
+      var name = fieldName + "_" + lang;
+      var input = textarea
+        ? '<textarea name="' + name + '">' + esc(v[lang] || "") + "</textarea>"
+        : '<input name="' + name + '" value="' + esc(v[lang] || "") + '">';
+      return "<label>" + LANG_LABELS[lang] + input + "</label>";
+    }).join("");
+  }
+  function readLangFields(form, fieldName) {
+    var out = {};
+    core.LANGS.forEach(function (lang) {
+      var el = form.elements[fieldName + "_" + lang];
+      if (el && el.value.trim()) out[lang] = el.value.trim();
+    });
+    return out;
+  }
+  // 一鍵帶入翻譯草稿：把繁中複製到還沒填的其他語系（不是翻譯）
+  function copyZhDraft(form, fieldNames) {
+    var copied = 0;
+    fieldNames.forEach(function (fieldName) {
+      var zh = form.elements[fieldName + "_zh-Hant"];
+      if (!zh || !zh.value.trim()) return;
+      core.LANGS.slice(1).forEach(function (lang) {
+        var el = form.elements[fieldName + "_" + lang];
+        if (el && !el.value.trim()) { el.value = zh.value; copied++; }
+      });
+    });
+    notice(copied ? "已帶入 " + copied + " 個翻譯草稿欄位（複製繁中，請自行翻譯校對）。"
+                  : "沒有可帶入的空白語系欄位。");
+  }
+  function applyAdminLang() {
+    document.documentElement.lang = adminLang;
+    document.title = at("title");
+    document.querySelectorAll("[data-at]").forEach(function (el) {
+      el.textContent = at(el.getAttribute("data-at"));
+    });
+    document.querySelectorAll("[data-at-ph]").forEach(function (el) {
+      el.placeholder = at(el.getAttribute("data-at-ph"));
+    });
+    $("adminLang").value = adminLang;
+  }
+
+  var catalog = core.normalizeCatalog({ categories: [], products: [] });
+  var storeConfig = Object.assign({}, window.STORE_CONFIG);
+  var editingId = null; // null = 新增
+
+  // ---------- 本機草稿 ----------
+  function saveDraft() {
+    localStorage.setItem("catalog-draft", JSON.stringify({
+      catalog: catalog, storeConfig: storeConfig
+    }));
+  }
+  function loadDraft() {
+    try {
+      var d = JSON.parse(localStorage.getItem("catalog-draft") || "null");
+      if (!d || !d.catalog) return false;
+      catalog = core.normalizeCatalog(d.catalog);
+      storeConfig = Object.assign({}, window.STORE_CONFIG, d.storeConfig || {});
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function notice(msg) {
+    var el = $("adminNotice");
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+
+  // ---------- 載入網站資料 ----------
+  function fetchJson(url) {
+    return fetch(url, { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error(url + " " + r.status);
+      return r.json();
+    });
+  }
+  function loadFromSite() {
+    var fallback = false;
+    return Promise.all([
+      fetchJson("products.json").then(function (data) {
+        catalog = core.normalizeCatalog(data);
+      }).catch(function () {
+        fallback = true;
+        catalog = core.normalizeCatalog({
+          categories: (window.CATEGORIES || []).filter(function (c) { return c !== "all"; })
+            .map(function (k) { return { key: k, label: k }; }),
+          products: window.PRODUCTS || []
+        });
+      }),
+      fetchJson("config.json").then(function (data) {
+        storeConfig = Object.assign({}, window.STORE_CONFIG, data);
+      }).catch(function () { fallback = true; })
+    ]).then(function () {
+      if (fallback) {
+        notice("讀不到 products.json／config.json，目前載入範例資料。請確認後台與資料檔放在同一網站。");
+      }
+      renderAll();
+    });
+  }
+
+  // ---------- 分類 ----------
+  function categoryLabel(key) {
+    var c = catalog.categories.filter(function (x) { return x.key === key; })[0];
+    return c ? loc(c.label) : key;
+  }
+  function renderCategoryManager() {
+    $("categoryManager").innerHTML = catalog.categories.map(function (c) {
+      return '<div class="cat-row"><div class="cat-key">' + esc(c.key) + "</div>" +
+        '<div class="lang-fields">' + core.LANGS.map(function (lang) {
+          return "<label>" + LANG_LABELS[lang] +
+            '<input data-cat-key="' + esc(c.key) + '" data-cat-lang="' + lang +
+            '" value="' + esc((c.label || {})[lang] || "") + '"></label>';
+        }).join("") + "</div></div>";
+    }).join("");
+  }
+  function saveCategories() {
+    catalog.categories.forEach(function (c) {
+      var label = {};
+      core.LANGS.forEach(function (lang) {
+        var el = document.querySelector(
+          '[data-cat-key="' + c.key + '"][data-cat-lang="' + lang + '"]');
+        if (el && el.value.trim()) label[lang] = el.value.trim();
+      });
+      if (!label["zh-Hant"]) label["zh-Hant"] = loc(c.label) || c.key;
+      c.label = label;
+    });
+    saveDraft(); renderCategoryOptions(); renderList();
+    notice("分類名稱已儲存（記得發布）。");
+  }
+  function renderCategoryOptions() {
+    var filter = $("adminCategoryFilter");
+    var current = filter.value || "all";
+    filter.innerHTML = '<option value="all">' + esc(at("allCategories")) + '</option>' + catalog.categories.map(function (c) {
+      return '<option value="' + esc(c.key) + '">' + esc(loc(c.label)) + "</option>";
+    }).join("");
+    filter.value = current;
+    $("formCategory").innerHTML = catalog.categories.map(function (c) {
+      return '<option value="' + esc(c.key) + '">' + esc(loc(c.label)) + "</option>";
+    }).join("");
+  }
+  function addCategory() {
+    var label = prompt("新分類名稱（例如：平板）");
+    if (!label || !label.trim()) return;
+    label = label.trim();
+    var key = "cat-" + Date.now().toString(36);
+    catalog.categories.push({ key: key, label: { "zh-Hant": label } });
+    saveDraft();
+    renderCategoryOptions();
+    renderCategoryManager();
+    $("formCategory").value = key;
+  }
+
+  // ---------- 商品列表 ----------
+  function renderList() {
+    var kw = $("adminSearch").value;
+    var cat = $("adminCategoryFilter").value || "all";
+    var list = core.filterProducts(catalog.products, kw, cat);
+    var onCount = catalog.products.filter(function (p) { return p.published; }).length;
+    $("productCount").textContent =
+      catalog.products.length + " / " + onCount + " " + at("onShelf") + " / " + list.length;
+    $("adminProductList").innerHTML = list.map(function (p) {
+      var badges = p.published
+        ? '<span class="badge">' + esc(at("onShelf")) + "</span>"
+        : '<span class="badge off">' + esc(at("offShelf")) + "</span>";
+      if (p.stock <= 0) badges += ' <span class="badge out">' + esc(at("outOfStock")) + "</span>";
+      return '<article class="admin-item' + (p.published ? "" : " unpublished") + '">' +
+        '<div class="ai-head"><div>' +
+          '<div class="ai-name">' + esc(loc(p.name)) + "</div>" +
+          '<div class="ai-meta">' + esc(p.id) + " · " + esc(categoryLabel(p.category)) +
+            " · NT$" + Number(p.price).toLocaleString("zh-TW") + " · " + at("stock") + " " + p.stock + "</div>" +
+        "</div><div>" + badges + "</div></div>" +
+        '<div class="ai-actions">' +
+          '<button type="button" class="btn-ghost" data-edit="' + esc(p.id) + '">' + esc(at("edit")) + "</button>" +
+          '<button type="button" class="btn-ghost" data-copy="' + esc(p.id) + '">' + esc(at("copy")) + "</button>" +
+          '<button type="button" class="btn-ghost" data-toggle="' + esc(p.id) + '">' +
+            esc(p.published ? at("unpublish") : at("publish")) + "</button>" +
+          '<button type="button" class="btn-danger" data-delete="' + esc(p.id) + '">' + esc(at("del")) + "</button>" +
+        "</div></article>";
+    }).join("") || '<p class="muted">沒有符合的商品。</p>';
+
+    var box = $("adminProductList");
+    box.querySelectorAll("[data-edit]").forEach(function (b) {
+      b.addEventListener("click", function () { openForm(b.getAttribute("data-edit")); });
+    });
+    box.querySelectorAll("[data-copy]").forEach(function (b) {
+      b.addEventListener("click", function () { copyProduct(b.getAttribute("data-copy")); });
+    });
+    box.querySelectorAll("[data-toggle]").forEach(function (b) {
+      b.addEventListener("click", function () { togglePublished(b.getAttribute("data-toggle")); });
+    });
+    box.querySelectorAll("[data-delete]").forEach(function (b) {
+      b.addEventListener("click", function () { deleteProduct(b.getAttribute("data-delete")); });
+    });
+  }
+
+  function findProduct(id) {
+    return catalog.products.filter(function (p) { return p.id === id; })[0];
+  }
+  function copyProduct(id) {
+    var p = findProduct(id);
+    if (!p) return;
+    var ids = catalog.products.map(function (x) { return x.id; });
+    var copy = core.duplicateProduct(p, ids);
+    catalog.products.push(copy);
+    saveDraft(); renderList();
+    notice("已複製為 " + copy.id + "（先下架），編輯確認後再上架。");
+  }
+  function togglePublished(id) {
+    var p = findProduct(id);
+    if (!p) return;
+    p.published = !p.published;
+    saveDraft(); renderList();
+    notice(loc(p.name) + (p.published ? " 已上架" : " 已下架") + "（記得發布才會更新網站）。");
+  }
+  function deleteProduct(id) {
+    var p = findProduct(id);
+    if (!p) return;
+    if (!confirm("確定刪除「" + loc(p.name) + "」（" + p.id + "）？發布後前台也會消失。")) return;
+    catalog.products = catalog.products.filter(function (x) { return x.id !== id; });
+    saveDraft(); renderList();
+    notice("已刪除 " + loc(p.name) + "（記得發布）。");
+  }
+
+  // ---------- 商品表單 ----------
+  function updatePreview() {
+    var f = $("productForm");
+    var img = f.elements.image.value.trim();
+    var box = $("imagePreview");
+    if (img) {
+      box.innerHTML = '<img src="' + esc(img) + '" alt="預覽">';
+      box.style.background = "#f7f7f5";
+    } else {
+      box.innerHTML = "📱";
+      box.style.background = f.elements.color.value || "#5a6b7a";
+    }
+  }
+  function openForm(id) {
+    editingId = id || null;
+    var f = $("productForm");
+    f.reset();
+    $("formErrors").hidden = true;
+    renderCategoryOptions();
+    if (id) {
+      var p = findProduct(id);
+      if (!p) return;
+      $("formTitle").textContent = at("editFormTitle");
+      f.elements.id.value = p.id;
+      buildLangFields("nameFields", "name", p.name, false);
+      buildLangFields("specsFields", "specs", p.specs, false);
+      f.elements.category.value = p.category;
+      f.elements.price.value = p.price;
+      f.elements.stock.value = p.stock;
+      f.elements.image.value = p.image;
+      f.elements.color.value = /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : "#5a6b7a";
+      f.elements.down.value = p.installment.down;
+      f.elements.monthly.value = p.installment.monthly;
+      f.elements.terms.value = p.installment.terms;
+      f.elements.published.checked = p.published;
+    } else {
+      $("formTitle").textContent = at("addFormTitle");
+      buildLangFields("nameFields", "name", {}, false);
+      buildLangFields("specsFields", "specs", {}, false);
+      f.elements.color.value = "#5a6b7a";
+      f.elements.down.value = 0;
+      f.elements.monthly.value = 0;
+      f.elements.terms.value = 0;
+      f.elements.published.checked = true;
+    }
+    updatePreview();
+    f.hidden = false;
+    f.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function closeForm() { $("productForm").hidden = true; editingId = null; }
+
+  function submitProduct(e) {
+    e.preventDefault();
+    var f = e.target;
+    var num = function (name) {
+      var v = f.elements[name].value;
+      return v === "" ? NaN : Number(v);
+    };
+    var p = core.normalizeProduct({
+      id: f.elements.id.value,
+      name: readLangFields(f, "name"),
+      category: f.elements.category.value,
+      price: num("price"),
+      stock: num("stock"),
+      image: f.elements.image.value,
+      color: f.elements.color.value,
+      installment: { down: num("down"), monthly: num("monthly"), terms: num("terms") },
+      specs: readLangFields(f, "specs"),
+      published: f.elements.published.checked
+    });
+    // normalize 會把 NaN 變 0，防呆要在原始值上檢查
+    var raw = {
+      id: p.id, name: p.name, category: p.category, image: p.image,
+      price: num("price"), stock: num("stock"),
+      installment: { down: num("down"), monthly: num("monthly"), terms: num("terms") }
+    };
+    var otherIds = catalog.products
+      .filter(function (x) { return x.id !== editingId; })
+      .map(function (x) { return x.id; });
+    var errors = core.validateProduct(raw, otherIds);
+    if (errors.length) {
+      var box = $("formErrors");
+      box.textContent = errors.join("\n");
+      box.hidden = false;
+      return;
+    }
+    if (editingId) {
+      var idx = catalog.products.findIndex(function (x) { return x.id === editingId; });
+      catalog.products[idx] = p;
+      notice("已更新 " + loc(p.name) + "（記得發布）。");
+    } else {
+      catalog.products.push(p);
+      notice("已新增 " + loc(p.name) + "（記得發布）。");
+    }
+    saveDraft();
+    closeForm();
+    renderList();
+  }
+
+  // ---------- 店家設定 ----------
+  var STORE_I18N_FIELDS = ["storeName", "slogan", "businessHours",
+    "deliveryBody", "installmentBody", "repairBody", "returnsBody"];
+  function renderStoreForm() {
+    var f = $("storeForm");
+    ["lineOfficialId", "phone", "address", "mapUrl", "mapQuery", "currency",
+     "appsScriptUrl", "lineLoginChannelId", "adminPassword"]
+      .forEach(function (name) {
+        if (f.elements[name]) f.elements[name].value = storeConfig[name] || "";
+      });
+    if (!$("gasUrl").value && storeConfig.appsScriptUrl) {
+      $("gasUrl").value = storeConfig.appsScriptUrl;
+    }
+    STORE_I18N_FIELDS.forEach(function (name) {
+      var textarea = /Body$/.test(name);
+      buildLangFields(name + "Fields", name, storeConfig[name], textarea);
+    });
+  }
+  function submitStore(e) {
+    e.preventDefault();
+    var f = e.target;
+    var next = {};
+    ["lineOfficialId", "phone", "address", "mapUrl", "mapQuery", "currency",
+     "appsScriptUrl", "lineLoginChannelId", "adminPassword"]
+      .forEach(function (name) { next[name] = f.elements[name].value.trim(); });
+    STORE_I18N_FIELDS.forEach(function (name) {
+      next[name] = readLangFields(f, name);
+    });
+    var errors = [];
+    if (!next.storeName["zh-Hant"]) errors.push("店名（繁體中文）必填");
+    if (!next.lineOfficialId) errors.push("LINE 官方帳號 ID 必填");
+    if (next.lineOfficialId.indexOf("@") !== -1) errors.push("LINE ID 不要加 @");
+    if (errors.length) {
+      var box = $("storeErrors");
+      box.textContent = errors.join("\n");
+      box.hidden = false;
+      return;
+    }
+    $("storeErrors").hidden = true;
+    storeConfig = Object.assign({}, storeConfig, next);
+    saveDraft();
+    notice("店家設定已存本機草稿，到「發布與備份」發布 config.json 後前台更新。");
+  }
+
+  // ---------- 匯出／匯入 ----------
+  function download(filename, text) {
+    var blob = new Blob([text], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+  function productsJsonText() { return JSON.stringify(catalog, null, 2) + "\n"; }
+  function configJsonText() { return JSON.stringify(storeConfig, null, 2) + "\n"; }
+
+  function importFile(input, handler) {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    file.text().then(function (text) {
+      handler(JSON.parse(text));
+    }).catch(function (err) {
+      notice("匯入失敗：檔案不是有效的 JSON（" + err.message + "）");
+    });
+    input.value = "";
+  }
+
+  // ---------- 發布到 Google 試算表（v3，不用 GitHub token） ----------
+  function gasUrl() {
+    return ($("gasUrl").value.trim() || storeConfig.appsScriptUrl || "");
+  }
+  function setPublishStatus(msg) { $("publishStatus").textContent = msg; }
+  function publishToGas() {
+    var url = gasUrl();
+    if (!url) {
+      setPublishStatus("❌ 尚未設定 Apps Script 網址，請先照 README 部署並貼上網址，或用下方匯出備份。");
+      return;
+    }
+    localStorage.setItem("gas-url", url);
+    setPublishStatus("發布中…");
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "saveProducts",
+        password: sessionStorage.getItem("admin-password") || "",
+        catalog: catalog
+      })
+    }).then(function (r) { return r.json(); }).then(function (res) {
+      if (res.ok) {
+        localStorage.removeItem("catalog-draft");
+        $("draftNotice").hidden = true;
+        setPublishStatus("✅ 已發布到 Google 試算表，前台重新整理即可看到。");
+      } else {
+        setPublishStatus("❌ 發布失敗：" + (res.error || "未知錯誤"));
+      }
+    }).catch(function () {
+      setPublishStatus("❌ 連不到 Apps Script，請檢查網址與部署權限（存取權需設「所有人」）。");
+    });
+  }
+  function loadFromGas() {
+    var url = gasUrl();
+    if (!url) { setPublishStatus("❌ 尚未設定 Apps Script 網址。"); return; }
+    setPublishStatus("讀取中…");
+    fetch(url + "?action=products").then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.error || "讀取失敗");
+        catalog = core.normalizeCatalog(res.catalog);
+        saveDraft(); renderAll();
+        setPublishStatus("✅ 已從試算表讀取 " + catalog.products.length + " 件商品。");
+      })
+      .catch(function (err) { setPublishStatus("❌ " + err.message); });
+  }
+  function testGas() {
+    var url = gasUrl();
+    if (!url) { setPublishStatus("❌ 尚未設定 Apps Script 網址。"); return; }
+    setPublishStatus("測試中…");
+    fetch(url + "?action=health").then(function (r) { return r.json(); })
+      .then(function (res) {
+        setPublishStatus(res.ok ? "✅ 連線正常。" : "❌ 連線異常。");
+      })
+      .catch(function () { setPublishStatus("❌ 連不到 Apps Script，請檢查網址與部署權限。"); });
+  }
+
+  // ---------- 初始化 ----------
+  function renderAll() {
+    applyAdminLang();
+    renderCategoryOptions();
+    renderCategoryManager();
+    renderList();
+    renderStoreForm();
+  }
+  function bind() {
+    document.querySelectorAll(".tab").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
+        tab.classList.add("active");
+        ["products", "store", "publish"].forEach(function (name) {
+          $("tab-" + name).hidden = name !== tab.getAttribute("data-tab");
+        });
+      });
+    });
+    $("adminSearch").addEventListener("input", renderList);
+    $("adminCategoryFilter").addEventListener("change", renderList);
+    $("addProductBtn").addEventListener("click", function () { openForm(null); });
+    $("cancelFormBtn").addEventListener("click", closeForm);
+    $("productForm").addEventListener("submit", submitProduct);
+    $("productForm").elements.image.addEventListener("input", updatePreview);
+    $("productForm").elements.color.addEventListener("input", updatePreview);
+    $("addCategoryBtn").addEventListener("click", addCategory);
+    $("storeForm").addEventListener("submit", submitStore);
+    $("exportProductsBtn").addEventListener("click", function () {
+      download("products.json", productsJsonText());
+    });
+    $("exportConfigBtn").addEventListener("click", function () {
+      download("config.json", configJsonText());
+    });
+    $("importProducts").addEventListener("change", function () {
+      importFile(this, function (data) {
+        catalog = core.normalizeCatalog(data);
+        saveDraft(); renderAll();
+        notice("已匯入 products.json（" + catalog.products.length + " 件），確認後再發布。");
+      });
+    });
+    $("importConfig").addEventListener("change", function () {
+      importFile(this, function (data) {
+        storeConfig = Object.assign({}, window.STORE_CONFIG, data);
+        saveDraft(); renderStoreForm();
+        notice("已匯入 config.json，確認後再發布。");
+      });
+    });
+    $("publishGasBtn").addEventListener("click", publishToGas);
+    $("loadGasBtn").addEventListener("click", loadFromGas);
+    $("testGasBtn").addEventListener("click", testGas);
+    $("passwordForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var pw = e.target.elements.password.value;
+      var expected = storeConfig.adminPassword || "change-me";
+      if (pw === expected) {
+        sessionStorage.setItem("admin-password", pw);
+        $("passwordGate").hidden = true;
+      } else {
+        $("passwordError").hidden = false;
+      }
+    });
+    $("adminLang").addEventListener("change", function () {
+      adminLang = this.value;
+      localStorage.setItem("admin-lang", adminLang);
+      renderAll();
+    });
+    $("saveCategoriesBtn").addEventListener("click", saveCategories);
+    $("copyDraftProductBtn").addEventListener("click", function () {
+      copyZhDraft($("productForm"), ["name", "specs"]);
+    });
+    $("copyDraftStoreBtn").addEventListener("click", function () {
+      copyZhDraft($("storeForm"), STORE_I18N_FIELDS);
+    });
+    $("discardDraft").addEventListener("click", function () {
+      localStorage.removeItem("catalog-draft");
+      $("draftNotice").hidden = true;
+      loadFromSite();
+    });
+  }
+
+  bind();
+  if (localStorage.getItem("gas-url")) $("gasUrl").value = localStorage.getItem("gas-url");
+  if (sessionStorage.getItem("admin-password")) $("passwordGate").hidden = true;
+  if (loadDraft()) {
+    $("draftNotice").hidden = false;
+    renderAll();
+  } else {
+    loadFromSite();
+  }
+})();

@@ -1,0 +1,82 @@
+// ============================================================
+// 多語字典 —— 繁中為主，泰文／越南文／印尼文為架構範例
+// 新增語言：在這裡加一個 key，並在 index.html 語言選單加 option
+// ============================================================
+window.I18N = {
+  "zh-Hant": {
+    catalog: "商品型錄", searchPh: "搜尋商品名稱或編號…",
+    sortDefault: "預設排序", sortPriceAsc: "價格低到高", sortPriceDesc: "價格高到低", sortName: "名稱排序",
+    all: "全部", apple: "Apple", samsung: "Samsung", android: "其他 Android", accessory: "配件",
+    inStock: "現貨", lowStock: "剩少量", outOfStock: "缺貨", stockQty: "庫存",
+    cashPrice: "現金價", code: "編號", monthly: "月付", down: "首付", terms: "期",
+    addCart: "加入購物車", askLine: "在 LINE 詢問", detail: "看詳情",
+    cart: "購物車", cartEmpty: "購物車是空的，先挑幾件喜歡的吧。", total: "合計",
+    sendLine: "一鍵傳 LINE 下單詢問", clearCart: "清空", close: "關閉",
+    noResult: "找不到符合的商品，換個關鍵字試試。",
+    delivery: "配送說明", deliveryBody: "超商取貨付款：下單後 2–3 天到店，取貨時付款。宅配：全台寄送，運費依地區計算，滿額免運。門市自取：營業時間內到店取貨，現場可協助設定與資料移轉。",
+    installmentInfo: "分期文件說明", installmentBody: "分期需備：身分證正本、第二證件（健保卡或駕照）、近三個月薪轉或財力證明。審核約 30 分鐘至 1 個工作天，通過後即可取機。實際期數與月付以門市審核結果為準。",
+    repair: "維修說明", repairBody: "螢幕、電池、充電孔等常見維修可先傳 LINE 報價；多數機型當天可取。維修前會先檢測並告知費用，確認後才動工。",
+    returns: "退換貨／保固說明", returnsBody: "新機依原廠保固條款；到貨 7 天內非人為故障可換新（需保持完整包裝與配件）。人為損壞、進水不在保固範圍。配件保固 3 個月。",
+    contact: "聯絡我們", hours: "營業時間", phone: "電話", address: "地址", openMap: "在 Google 地圖開啟",
+    share: "分享型錄", shareCopy: "複製連結", copied: "連結已複製！", scanQr: "掃描 QR 開啟型錄",
+    lineGreeting: "您好，我想詢問以下商品：", lineAskOne: "您好，我想詢問這件商品：",
+    footerNote: "價格與庫存以門市即時回覆為準。"
+  },
+  "th": {
+    catalog: "แคตตาล็อกสินค้า", searchPh: "ค้นหาสินค้า…",
+    sortDefault: "เรียงตามค่าเริ่มต้น", sortPriceAsc: "ราคาต่ำไปสูง", sortPriceDesc: "ราคาสูงไปต่ำ", sortName: "เรียงตามชื่อ",
+    all: "ทั้งหมด", apple: "Apple", samsung: "Samsung", android: "Android อื่น ๆ", accessory: "อุปกรณ์เสริม",
+    inStock: "มีสินค้า", lowStock: "เหลือน้อย", outOfStock: "หมด", stockQty: "คงเหลือ",
+    cashPrice: "ราคาเงินสด", code: "รหัส", monthly: "ผ่อน/เดือน", down: "ดาวน์", terms: "งวด",
+    addCart: "ใส่ตะกร้า", askLine: "ถามใน LINE", detail: "ดูรายละเอียด",
+    cart: "ตะกร้า", cartEmpty: "ตะกร้าว่างเปล่า", total: "รวม",
+    sendLine: "ส่งรายการไป LINE", clearCart: "ล้างตะกร้า", close: "ปิด",
+    noResult: "ไม่พบสินค้า",
+    delivery: "การจัดส่ง", deliveryBody: "รับที่ร้านสะดวกซื้อจ่ายเงินปลายทาง / จัดส่งถึงบ้าน / รับที่ร้าน",
+    installmentInfo: "เอกสารผ่อนชำระ", installmentBody: "ใช้บัตรประชาชน เอกสารที่สอง และหลักฐานรายได้",
+    repair: "บริการซ่อม", repairBody: "สอบถามราคาซ่อมทาง LINE ก่อนได้",
+    returns: "การคืนสินค้า / ประกัน", returnsBody: "รับประกันตามเงื่อนไขของผู้ผลิต",
+    contact: "ติดต่อเรา", hours: "เวลาทำการ", phone: "โทร", address: "ที่อยู่", openMap: "เปิดใน Google Maps",
+    share: "แชร์แคตตาล็อก", shareCopy: "คัดลอกลิงก์", copied: "คัดลอกแล้ว!", scanQr: "สแกน QR",
+    lineGreeting: "สวัสดีครับ สอบถามสินค้าต่อไปนี้:", lineAskOne: "สวัสดีครับ สอบถามสินค้านี้:",
+    footerNote: "ราคาและสต็อกเป็นไปตามที่ร้านยืนยัน"
+  },
+  "vi": {
+    catalog: "Danh mục sản phẩm", searchPh: "Tìm sản phẩm…",
+    sortDefault: "Mặc định", sortPriceAsc: "Giá thấp đến cao", sortPriceDesc: "Giá cao đến thấp", sortName: "Theo tên",
+    all: "Tất cả", apple: "Apple", samsung: "Samsung", android: "Android khác", accessory: "Phụ kiện",
+    inStock: "Còn hàng", lowStock: "Sắp hết", outOfStock: "Hết hàng", stockQty: "Tồn kho",
+    cashPrice: "Giá tiền mặt", code: "Mã", monthly: "Trả góp/tháng", down: "Trả trước", terms: "kỳ",
+    addCart: "Thêm vào giỏ", askLine: "Hỏi qua LINE", detail: "Chi tiết",
+    cart: "Giỏ hàng", cartEmpty: "Giỏ hàng trống", total: "Tổng",
+    sendLine: "Gửi danh sách qua LINE", clearCart: "Xóa giỏ", close: "Đóng",
+    noResult: "Không tìm thấy sản phẩm",
+    delivery: "Giao hàng", deliveryBody: "Nhận tại cửa hàng tiện lợi, giao tận nhà hoặc nhận tại tiệm.",
+    installmentInfo: "Hồ sơ trả góp", installmentBody: "Cần giấy tờ tùy thân và chứng minh thu nhập.",
+    repair: "Sửa chữa", repairBody: "Hỏi báo giá sửa qua LINE trước.",
+    returns: "Đổi trả / Bảo hành", returnsBody: "Bảo hành theo hãng.",
+    contact: "Liên hệ", hours: "Giờ mở cửa", phone: "Điện thoại", address: "Địa chỉ", openMap: "Mở Google Maps",
+    share: "Chia sẻ", shareCopy: "Sao chép liên kết", copied: "Đã sao chép!", scanQr: "Quét QR",
+    lineGreeting: "Xin chào, tôi muốn hỏi các sản phẩm sau:", lineAskOne: "Xin chào, tôi muốn hỏi sản phẩm này:",
+    footerNote: "Giá và tồn kho theo xác nhận của cửa hàng."
+  },
+  "id": {
+    catalog: "Katalog Produk", searchPh: "Cari produk…",
+    sortDefault: "Urutan bawaan", sortPriceAsc: "Harga rendah ke tinggi", sortPriceDesc: "Harga tinggi ke rendah", sortName: "Menurut nama",
+    all: "Semua", apple: "Apple", samsung: "Samsung", android: "Android lain", accessory: "Aksesori",
+    inStock: "Tersedia", lowStock: "Stok menipis", outOfStock: "Habis", stockQty: "Stok",
+    cashPrice: "Harga tunai", code: "Kode", monthly: "Cicilan/bulan", down: "DP", terms: "kali",
+    addCart: "Tambah ke keranjang", askLine: "Tanya di LINE", detail: "Detail",
+    cart: "Keranjang", cartEmpty: "Keranjang kosong", total: "Total",
+    sendLine: "Kirim daftar ke LINE", clearCart: "Kosongkan", close: "Tutup",
+    noResult: "Produk tidak ditemukan",
+    delivery: "Pengiriman", deliveryBody: "Ambil di minimarket bayar di tempat, antar ke rumah, atau ambil di toko.",
+    installmentInfo: "Dokumen cicilan", installmentBody: "Perlu KTP/paspor dan bukti penghasilan.",
+    repair: "Perbaikan", repairBody: "Tanya estimasi biaya servis lewat LINE.",
+    returns: "Retur / Garansi", returnsBody: "Garansi sesuai ketentuan pabrikan.",
+    contact: "Hubungi kami", hours: "Jam buka", phone: "Telepon", address: "Alamat", openMap: "Buka Google Maps",
+    share: "Bagikan katalog", shareCopy: "Salin tautan", copied: "Tersalin!", scanQr: "Pindai QR",
+    lineGreeting: "Halo, saya ingin bertanya produk berikut:", lineAskOne: "Halo, saya ingin bertanya produk ini:",
+    footerNote: "Harga dan stok sesuai konfirmasi toko."
+  }
+};

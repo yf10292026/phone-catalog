@@ -1,0 +1,217 @@
+// ============================================================
+// 型錄核心邏輯（前台與後台共用，也可被 Node 測試載入）
+// ============================================================
+(function (global) {
+  "use strict";
+
+  var LANGS = ["zh-Hant", "th", "vi", "id"];
+
+  // 多語欄位：舊版單語字串自動轉成 { "zh-Hant": 字串 }，不遺失
+  function normalizeI18nField(value) {
+    var out = {};
+    if (typeof value === "string") {
+      if (value.trim()) out["zh-Hant"] = value.trim();
+    } else if (value && typeof value === "object") {
+      LANGS.forEach(function (lang) {
+        if (typeof value[lang] === "string" && value[lang].trim()) {
+          out[lang] = value[lang].trim();
+        }
+      });
+    }
+    return out;
+  }
+  // 取目前語系文字，沒填自動備援繁中，再沒有取任一有填的，不空白
+  function localize(value, lang) {
+    if (typeof value === "string") return value;
+    if (!value || typeof value !== "object") return "";
+    if (value[lang]) return value[lang];
+    if (value["zh-Hant"]) return value["zh-Hant"];
+    for (var i = 0; i < LANGS.length; i++) {
+      if (value[LANGS[i]]) return value[LANGS[i]];
+    }
+    return "";
+  }
+  function i18nSearchText(value) {
+    if (typeof value === "string") return value;
+    if (!value || typeof value !== "object") return "";
+    return LANGS.map(function (l) { return value[l] || ""; }).join(" ");
+  }
+
+  function normalizeProduct(p) {
+    p = p || {};
+    var ins = p.installment || {};
+    return {
+      id: String(p.id || "").trim(),
+      name: normalizeI18nField(p.name),
+      category: String(p.category || "").trim(),
+      price: Number(p.price) || 0,
+      stock: Number(p.stock) || 0,
+      color: String(p.color || "#5a6b7a"),
+      image: String(p.image || "").trim(),
+      installment: {
+        down: Number(ins.down) || 0,
+        monthly: Number(ins.monthly) || 0,
+        terms: Number(ins.terms) || 0
+      },
+      specs: normalizeI18nField(p.specs),
+      published: p.published !== false
+    };
+  }
+
+  // 接受 {categories, products} 或純 products 陣列兩種格式
+  function normalizeCatalog(data) {
+    var categories = [];
+    var products = [];
+    if (Array.isArray(data)) {
+      products = data;
+    } else if (data && typeof data === "object") {
+      categories = Array.isArray(data.categories) ? data.categories : [];
+      products = Array.isArray(data.products) ? data.products : [];
+    }
+    products = products.map(normalizeProduct);
+    var seen = {};
+    categories = categories
+      .map(function (c) {
+        if (typeof c === "string") return { key: c, label: normalizeI18nField(c) };
+        return { key: String((c && c.key) || "").trim(), label: normalizeI18nField(c && c.label) };
+      })
+      .filter(function (c) {
+        if (!c.key || c.key === "all" || seen[c.key]) return false;
+        seen[c.key] = true;
+        if (!Object.keys(c.label).length) c.label = { "zh-Hant": c.key };
+        return true;
+      });
+    // 商品用到的分類若不在清單裡，自動補上
+    products.forEach(function (p) {
+      if (p.category && !seen[p.category]) {
+        seen[p.category] = true;
+        categories.push({ key: p.category, label: { "zh-Hant": p.category } });
+      }
+    });
+    return { categories: categories, products: products };
+  }
+
+  // 回傳錯誤訊息陣列，空陣列 = 通過。existingIds 不含正在編輯的那件。
+  function validateProduct(p, existingIds) {
+    var errors = [];
+    if (!p.id) errors.push("編號必填");
+    if (p.id && existingIds.indexOf(p.id) !== -1) errors.push("編號不可重複：" + p.id);
+    var zhName = typeof p.name === "string" ? p.name : (p.name || {})["zh-Hant"];
+    if (!zhName) errors.push("名稱（繁體中文）必填");
+    if (!p.category) errors.push("分類必填");
+    [["現金價", p.price], ["庫存", p.stock],
+     ["分期首付", p.installment.down], ["分期月付", p.installment.monthly],
+     ["分期期數", p.installment.terms]].forEach(function (pair) {
+      var v = pair[1];
+      if (typeof v !== "number" || isNaN(v) || v < 0 || Math.floor(v) !== v) {
+        errors.push(pair[0] + "必須是 0 以上的整數");
+      }
+    });
+    if (p.image && !/^https?:\/\//i.test(p.image)) {
+      errors.push("圖片網址需以 http:// 或 https:// 開頭，或留空");
+    }
+    return errors;
+  }
+
+  function publishedProducts(products) {
+    return products.filter(function (p) { return p.published !== false; });
+  }
+
+  function filterProducts(products, keyword, category) {
+    var kw = String(keyword || "").trim().toLowerCase();
+    return products.filter(function (p) {
+      if (category && category !== "all" && p.category !== category) return false;
+      if (kw && (i18nSearchText(p.name) + " " + p.id + " " + i18nSearchText(p.specs)).toLowerCase().indexOf(kw) === -1) return false;
+      return true;
+    });
+  }
+
+  function duplicateProduct(product, existingIds) {
+    var copy = normalizeProduct(JSON.parse(JSON.stringify(product)));
+    var base = copy.id + "-COPY";
+    var id = base;
+    var n = 2;
+    while (existingIds.indexOf(id) !== -1) { id = base + n; n++; }
+    copy.id = id;
+    LANGS.forEach(function (l) {
+      if (copy.name[l]) copy.name[l] = copy.name[l] + "（複製）";
+    });
+    copy.published = false; // 複製出來先下架，確認後再上架
+    return copy;
+  }
+
+  // UTF-8 安全的 base64（GitHub API 需要）
+  function toBase64Utf8(text) {
+    if (typeof Buffer !== "undefined") return Buffer.from(text, "utf8").toString("base64");
+    var bytes = new TextEncoder().encode(text);
+    var bin = "";
+    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+
+  // ---------- 訂單與會員（v3 Google 串接） ----------
+  function validateCheckout(info) {
+    var errors = [];
+    info = info || {};
+    if (!String(info.name || "").trim()) errors.push("姓名必填");
+    var phone = String(info.phone || "").replace(/[\s-]/g, "");
+    if (!/^09\d{8}$/.test(phone) && !/^\+?\d{8,15}$/.test(phone)) {
+      errors.push("電話格式不正確");
+    }
+    if (!info.pickupMethod) errors.push("請選擇取貨方式");
+    if (info.pickupMethod === "delivery" && !String(info.address || "").trim()) {
+      errors.push("宅配請填寄件地址");
+    }
+    return errors;
+  }
+  function buildOrder(member, cartEntries, info, now) {
+    var items = cartEntries.map(function (e) {
+      return {
+        id: e.product.id,
+        name: localize(e.product.name, "zh-Hant"),
+        price: e.product.price,
+        qty: e.qty,
+        subtotal: e.product.price * e.qty
+      };
+    });
+    return {
+      orderId: "ORD" + (now || Date.now()),
+      createdAt: new Date(now || Date.now()).toISOString(),
+      memberId: (member && member.memberId) || "",
+      memberName: String(info.name || "").trim(),
+      phone: String(info.phone || "").trim(),
+      items: items,
+      total: items.reduce(function (sum, i) { return sum + i.subtotal; }, 0),
+      pickupMethod: info.pickupMethod || "",
+      address: String(info.address || "").trim(),
+      note: String(info.note || "").trim(),
+      status: "新訂單"
+    };
+  }
+  // 會員資料合併：新填的覆蓋舊的，空值不覆蓋（寄件資料自動帶入用）
+  function mergeMember(oldMember, patch) {
+    var out = Object.assign({}, oldMember || {});
+    Object.keys(patch || {}).forEach(function (k) {
+      if (patch[k] !== "" && patch[k] != null) out[k] = patch[k];
+    });
+    return out;
+  }
+
+  var api = {
+    LANGS: LANGS,
+    normalizeI18nField: normalizeI18nField,
+    localize: localize,
+    normalizeProduct: normalizeProduct,
+    normalizeCatalog: normalizeCatalog,
+    validateProduct: validateProduct,
+    publishedProducts: publishedProducts,
+    filterProducts: filterProducts,
+    duplicateProduct: duplicateProduct,
+    toBase64Utf8: toBase64Utf8,
+    validateCheckout: validateCheckout,
+    buildOrder: buildOrder,
+    mergeMember: mergeMember
+  };
+  global.CatalogCore = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);
