@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>手機型錄</title>
+<meta name="description" content="手機商品型錄：現金價、庫存、分期月付，購物車一鍵傳 LINE 詢問。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div>
+        <h1 id="storeName">手機行</h1>
+        <p id="storeSlogan" class="slogan"></p>
+        <p class="hours-line"><span id="storeHours"></span></p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <select id="langSelect" aria-label="Language">
+        <option value="zh-Hant">繁體中文</option>
+        <option value="th">ไทย</option>
+        <option value="vi">Tiếng Việt</option>
+        <option value="id">Bahasa Indonesia</option>
+      </select>
+      <button id="memberBtn" class="member-btn" type="button">會員登入</button>
+      <button id="cartBtn" class="cart-btn" type="button">
+        <span data-i18n="cart">購物車</span>
+        <span id="cartCount" class="cart-count" hidden>0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <p id="fallbackNotice" class="fallback-notice" hidden>目前顯示範例資料（讀不到 products.json／config.json，請確認檔案與網站放在一起）。</p>
+  <section class="catalog">
+    <h2 data-i18n="catalog">商品型錄</h2>
+    <div class="toolbar">
+      <input id="searchInput" type="search" data-i18n-ph="searchPh" placeholder="搜尋商品名稱或編號…">
+      <select id="sortSelect" aria-label="Sort">
+        <option value="default" data-i18n="sortDefault">預設排序</option>
+        <option value="price-asc" data-i18n="sortPriceAsc">價格低到高</option>
+        <option value="price-desc" data-i18n="sortPriceDesc">價格高到低</option>
+        <option value="name" data-i18n="sortName">名稱排序</option>
+      </select>
+    </div>
+    <nav id="categoryBar" class="category-bar" aria-label="Categories"></nav>
+    <div id="productGrid" class="product-grid"></div>
+    <p id="noResult" class="no-result" data-i18n="noResult" hidden>找不到符合的商品</p>
+  </section>
+
+  <section class="info-grid">
+    <article class="info-card">
+      <h3><span data-i18n="delivery">配送說明</span></h3>
+      <p data-i18n="deliveryBody"></p>
+    </article>
+    <article class="info-card">
+      <h3><span data-i18n="installmentInfo">分期文件說明</span></h3>
+      <p data-i18n="installmentBody"></p>
+    </article>
+    <article class="info-card">
+      <h3><span data-i18n="repair">維修說明</span></h3>
+      <p data-i18n="repairBody"></p>
+    </article>
+    <article class="info-card">
+      <h3><span data-i18n="returns">退換貨／保固說明</span></h3>
+      <p data-i18n="returnsBody"></p>
+    </article>
+  </section>
+
+  <section class="contact">
+    <h2 data-i18n="contact">聯絡我們</h2>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <p><strong data-i18n="hours">營業時間</strong>：<span id="contactHours"></span></p>
+        <p><strong data-i18n="phone">電話</strong>：<a id="contactPhone" href="#"></a></p>
+        <p><strong data-i18n="address">地址</strong>：<span id="contactAddress"></span></p>
+        <p><a id="mapLink" href="#" target="_blank" rel="noopener" data-i18n="openMap">在 Google 地圖開啟</a></p>
+        <div class="share-box">
+          <h3 data-i18n="share">分享型錄</h3>
+          <button id="shareBtn" type="button" data-i18n="shareCopy">複製連結</button>
+          <figure class="qr-figure">
+            <img id="qrImg" alt="QR Code" width="140" height="140">
+            <figcaption data-i18n="scanQr">掃描 QR 開啟型錄</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <iframe id="mapFrame" title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p><span id="footerStore"></span> · <span data-i18n="footerNote"></span></p>
+</footer>
+
+<!-- 商品詳情 -->
+<div id="detailModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close-detail></div>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <button class="modal-close" type="button" data-close-detail aria-label="Close">✕</button>
+    <div id="detailVisual" class="detail-visual"></div>
+    <div class="detail-body">
+      <h3 id="detailName"></h3>
+      <p class="detail-code"><span data-i18n="code">編號</span>：<span id="detailCode"></span></p>
+      <p id="detailSpecs" class="detail-specs"></p>
+      <dl class="detail-rows">
+        <div><dt data-i18n="cashPrice">現金價</dt><dd id="detailPrice"></dd></div>
+        <div><dt data-i18n="stockQty">庫存</dt><dd id="detailStock"></dd></div>
+        <div id="detailInstallmentRow"><dt data-i18n="down">首付</dt><dd id="detailDown"></dd></div>
+        <div id="detailMonthlyRow"><dt data-i18n="monthly">月付</dt><dd id="detailMonthly"></dd></div>
+      </dl>
+      <div class="detail-actions">
+        <button id="detailAddCart" class="btn-primary" type="button" data-i18n="addCart">加入購物車</button>
+        <a id="detailAskLine" class="btn-line" href="#" target="_blank" rel="noopener" data-i18n="askLine">在 LINE 詢問</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 購物車 -->
+<div id="cartDrawer" class="drawer" hidden>
+  <div class="modal-backdrop" data-close-cart></div>
+  <aside class="drawer-card" role="dialog" aria-modal="true">
+    <div class="drawer-head">
+      <h3><span data-i18n="cart">購物車</span></h3>
+      <button class="modal-close" type="button" data-close-cart aria-label="Close">✕</button>
+    </div>
+    <div id="cartItems" class="cart-items"></div>
+    <p id="cartEmpty" class="cart-empty" data-i18n="cartEmpty">購物車是空的</p>
+    <div class="cart-foot">
+      <p class="cart-total"><span data-i18n="total">合計</span>：<strong id="cartTotal">NT$0</strong></p>
+      <form id="checkoutForm" class="checkout-form">
+        <h4>下單資料</h4>
+        <label>姓名 *<input name="name" required autocomplete="name"></label>
+        <label>電話 *<input name="phone" required autocomplete="tel" inputmode="tel" placeholder="09xxxxxxxx"></label>
+        <label>取貨方式 *
+          <select name="pickupMethod" required>
+            <option value="store">門市自取</option>
+            <option value="convenience">超商取貨付款</option>
+            <option value="delivery">宅配</option>
+          </select>
+        </label>
+        <label>寄件地址（宅配必填）<input name="address" autocomplete="street-address"></label>
+        <label>備註<input name="note"></label>
+        <p id="checkoutMsg" class="checkout-msg" role="status"></p>
+        <button type="submit" class="btn-primary btn-block">送出訂單</button>
+      </form>
+      <a id="cartSendLine" class="btn-line btn-block" href="#" target="_blank" rel="noopener" data-i18n="sendLine">一鍵傳 LINE 下單詢問</a>
+      <button id="cartClear" class="btn-ghost btn-block" type="button" data-i18n="clearCart">清空</button>
+    </div>
+  </aside>
+</div>
+
+<!-- 會員 -->
+<div id="memberModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close-member></div>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <button class="modal-close" type="button" data-close-member aria-label="Close">✕</button>
+    <div class="detail-body">
+      <h3>會員</h3>
+      <p id="memberStatus" class="detail-specs"></p>
+      <div class="detail-actions">
+        <button id="lineLoginBtn" class="btn-line" type="button">LINE 一鍵登入</button>
+        <button id="myOrdersBtn" class="btn-primary" type="button">我的訂單</button>
+        <button id="logoutBtn" class="btn-ghost" type="button">登出</button>
+      </div>
+      <form id="memberForm" class="checkout-form">
+        <h4>會員資料（第一次填電話，之後自動帶入）</h4>
+        <label>姓名<input name="displayName" autocomplete="name"></label>
+        <label>電話<input name="phone" autocomplete="tel" inputmode="tel"></label>
+        <label>寄件地址<input name="address" autocomplete="street-address"></label>
+        <button type="submit" class="btn-primary btn-block">儲存會員資料</button>
+      </form>
+      <div id="myOrdersList" class="orders-list"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/products.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/catalog-core.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

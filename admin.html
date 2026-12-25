@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>型錄後台</title>
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<div id="adminApp">
+<div id="passwordGate" class="password-gate">
+  <form id="passwordForm" class="card gate-card">
+    <h2>後台密碼</h2>
+    <p class="muted">請輸入後台密碼（config.json 的 adminPassword，預設 change-me 請改掉）。</p>
+    <label>密碼<input name="password" type="password" required autocomplete="current-password"></label>
+    <p id="passwordError" class="errors" hidden>密碼不正確</p>
+    <button type="submit" class="btn-primary btn-block">進入後台</button>
+  </form>
+</div>
+<header class="admin-header">
+  <div>
+    <h1 data-at="title">型錄後台</h1>
+    <p class="sub" data-at="sub">填寫資料、上架下架，不用改程式。改完記得「發布」或「匯出」。</p>
+  </div>
+  <span class="inline-row" style="flex:none">
+    <select id="adminLang" aria-label="Language">
+      <option value="zh-Hant">繁體中文</option><option value="th">ไทย</option>
+      <option value="vi">Tiếng Việt</option><option value="id">Bahasa Indonesia</option>
+    </select>
+    <a class="btn-ghost" href="index.html" data-at="viewFront">看前台 →</a>
+  </span>
+</header>
+
+<p id="adminNotice" class="notice" hidden></p>
+<p id="draftNotice" class="notice notice-soft" hidden>
+  <span data-at="draftLoaded">已載入這台裝置上未發布的本機草稿。</span>
+  <button type="button" id="discardDraft" class="link-btn" data-at="discardDraft">捨棄草稿，重新讀取網站資料</button>
+</p>
+
+<nav class="tabs" role="tablist">
+  <button type="button" class="tab active" data-tab="products" data-at="tabProducts">商品</button>
+  <button type="button" class="tab" data-tab="store" data-at="tabStore">店家設定</button>
+  <button type="button" class="tab" data-tab="publish" data-at="tabPublish">發布與備份</button>
+</nav>
+
+<!-- ============ 商品 ============ -->
+<section id="tab-products" class="tab-panel">
+  <div class="toolbar">
+    <input id="adminSearch" type="search" data-at-ph="searchPh" placeholder="搜尋商品名稱或編號…">
+    <select id="adminCategoryFilter" aria-label="分類篩選"></select>
+    <button type="button" id="addProductBtn" class="btn-primary" data-at="addProduct">＋ 新增商品</button>
+  </div>
+  <p id="productCount" class="muted"></p>
+  <div id="adminProductList" class="admin-list"></div>
+
+  <form id="productForm" class="card" hidden>
+    <h2 id="formTitle">新增商品</h2>
+    <div class="form-grid">
+      <label><span data-at="fId">編號</span> *<input name="id" required placeholder="例如 IP16P-256"></label>
+      <div class="wide"><span class="field-label" data-at="fName">名稱</span> *<span class="hint" data-at="requiredZh"></span><div id="nameFields" class="lang-fields"></div></div>
+      <label><span data-at="fCategory">分類</span> *
+        <span class="inline-row">
+          <select name="category" id="formCategory"></select>
+          <button type="button" id="addCategoryBtn" class="btn-ghost" data-at="newCategory">＋ 新分類</button>
+        </span>
+      </label>
+      <label><span data-at="fPrice">現金價 NT$</span> *<input name="price" type="number" min="0" step="1" required></label>
+      <label><span data-at="fStock">庫存</span> *<input name="stock" type="number" min="0" step="1" required>
+        <span class="hint" data-at="stockHint">填 0 前台顯示缺貨</span></label>
+      <label><span data-at="fImage">圖片網址</span><input name="image" type="url" placeholder="https://…（留空用色塊）"></label>
+      <label><span data-at="fColor">色塊顏色</span><input name="color" type="color" value="#5a6b7a"></label>
+      <label><span data-at="fDown">分期首付</span><input name="down" type="number" min="0" step="1" value="0"></label>
+      <label><span data-at="fMonthly">分期月付</span><input name="monthly" type="number" min="0" step="1" value="0">
+        <span class="hint" data-at="monthlyHint">配件等不分期填 0</span></label>
+      <label><span data-at="fTerms">分期期數</span><input name="terms" type="number" min="0" step="1" value="0"></label>
+      <div class="wide"><span class="field-label" data-at="fSpecs">規格</span><div id="specsFields" class="lang-fields"></div></div>
+      <label class="check-row wide">
+        <input name="published" type="checkbox" checked> <span data-at="fPublished">上架（取消勾選 = 下架，前台不顯示）</span>
+      </label>
+    </div>
+    <figure class="preview-figure">
+      <div id="imagePreview" class="image-preview"></div>
+      <figcaption class="muted" data-at="preview">圖片即時預覽</figcaption>
+    </figure>
+    <p id="formErrors" class="errors" hidden></p>
+    <div class="form-actions">
+      <button type="button" id="copyDraftProductBtn" class="btn-ghost" data-at="copyDraft">一鍵帶入翻譯草稿</button>
+      <button type="submit" class="btn-primary" data-at="saveProduct">儲存商品</button>
+      <button type="button" id="cancelFormBtn" class="btn-ghost" data-at="cancel">取消</button>
+    </div>
+  <p class="muted" data-at="copyDraftNote"></p>
+  </form>
+
+  <div class="card">
+    <h2 data-at="categoryManager">分類名稱（多語）</h2>
+    <div id="categoryManager"></div>
+    <div class="form-actions">
+      <button type="button" id="saveCategoriesBtn" class="btn-primary" data-at="saveCategories">儲存分類名稱</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 店家設定 ============ -->
+<section id="tab-store" class="tab-panel" hidden>
+  <form id="storeForm" class="card">
+    <h2 data-at="storeTitle">店家設定</h2>
+    <div class="form-grid">
+      <div class="wide"><span class="field-label" data-at="fStoreName">店名</span> *<div id="storeNameFields" class="lang-fields"></div></div>
+      <div class="wide"><span class="field-label" data-at="fSlogan">標語</span><div id="sloganFields" class="lang-fields"></div></div>
+      <div class="wide"><span class="field-label" data-at="fHours">營業時間</span><div id="businessHoursFields" class="lang-fields"></div></div>
+      <label><span data-at="fLineId">LINE 官方帳號 ID</span> *<input name="lineOfficialId" required placeholder="不含 @，例如 example123"></label>
+      <label><span data-at="fPhone">電話</span><input name="phone"></label>
+      <label class="wide"><span data-at="fAddress">地址</span><input name="address"></label>
+      <label class="wide"><span data-at="fMapUrl">Google 地圖連結</span><input name="mapUrl" type="url"></label>
+      <label class="wide"><span data-at="fMapQuery">地圖嵌入查詢（地址或店名）</span><input name="mapQuery"></label>
+      <label><span data-at="fCurrency">幣別</span><input name="currency" value="NT$"></label>
+      <label class="wide">Apps Script 網址<input name="appsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <label>LINE Login 頻道 ID<input name="lineLoginChannelId" placeholder="沒填用範例假登入"></label>
+      <label>後台密碼<input name="adminPassword" placeholder="請改掉預設 change-me"></label>
+      <div class="wide"><span class="field-label" data-at="fDelivery">配送說明</span><div id="deliveryBodyFields" class="lang-fields"></div></div>
+      <div class="wide"><span class="field-label" data-at="fInstallment">分期文件說明</span><div id="installmentBodyFields" class="lang-fields"></div></div>
+      <div class="wide"><span class="field-label" data-at="fRepair">維修說明</span><div id="repairBodyFields" class="lang-fields"></div></div>
+      <div class="wide"><span class="field-label" data-at="fReturns">退換貨／保固說明</span><div id="returnsBodyFields" class="lang-fields"></div></div>
+    </div>
+    <p id="storeErrors" class="errors" hidden></p>
+    <div class="form-actions">
+      <button type="button" id="copyDraftStoreBtn" class="btn-ghost" data-at="copyDraft">一鍵帶入翻譯草稿</button>
+      <button type="submit" class="btn-primary" data-at="saveStore">儲存店家設定</button>
+    </div>
+    <p class="muted" data-at="storeNote"></p><p class="muted" data-at="copyDraftNote"></p>
+  </form>
+</section>
+
+<!-- ============ 發布與備份 ============ -->
+<section id="tab-publish" class="tab-panel" hidden>
+  <div class="card">
+    <h2>發布到 Google 試算表</h2>
+    <p class="muted">不用 GitHub token。把部署好的 Apps Script 網址貼在下面（或填進 config.json 的 appsScriptUrl），按發布就會寫進試算表「商品」分頁。店家也可以直接開試算表改價格、庫存與上架狀態。</p>
+    <div class="form-grid">
+      <label class="wide">Apps Script 網址<input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    </div>
+    <div class="form-actions">
+      <button type="button" id="publishGasBtn" class="btn-primary">發布商品到試算表</button>
+      <button type="button" id="loadGasBtn" class="btn-ghost">從試算表重新讀取</button>
+      <button type="button" id="testGasBtn" class="btn-ghost">測試連線</button>
+    </div>
+    <p id="publishStatus" class="muted" role="status"></p>
+    <p class="warning">⚠️ 試算表權限不要公開分享；證件等敏感資料不要放進試算表或網站。後台密碼只是簡單保護，請改掉預設密碼。</p>
+  </div>
+
+  <div class="card">
+    <h2 data-at="backupTitle">匯出／匯入備份</h2>
+    <div class="form-actions">
+      <button type="button" id="exportProductsBtn" class="btn-ghost" data-at="exportProducts">匯出 products.json</button>
+      <button type="button" id="exportConfigBtn" class="btn-ghost" data-at="exportConfig">匯出 config.json</button>
+    </div>
+    <div class="form-grid" style="margin-top:14px">
+      <label><span data-at="importProducts">匯入 products.json</span><input id="importProducts" type="file" accept=".json,application/json"></label>
+      <label><span data-at="importConfig">匯入 config.json</span><input id="importConfig" type="file" accept=".json,application/json"></label>
+    </div>
+    <p class="muted" data-at="importNote"></p>
+  </div>
+</section>
+
+<footer class="admin-footer muted" data-at="footer"></footer>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/products.js"></script>
+<script src="js/catalog-core.js"></script>
+<script src="js/admin-i18n.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

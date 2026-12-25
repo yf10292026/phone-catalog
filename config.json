@@ -1,0 +1,33 @@
+{
+  "storeName": {
+    "zh-Hant": "範例手機行"
+  },
+  "storeNameEn": "EXAMPLE MOBILE",
+  "slogan": {
+    "zh-Hant": "手機型錄 · 分期 · 維修，一站搞定"
+  },
+  "businessHours": {
+    "zh-Hant": "週一至週六 10:00–21:00，週日 11:00–18:00"
+  },
+  "lineOfficialId": "your-line-id",
+  "phone": "0900-000-000",
+  "address": "範例市範例區範例路 100 號",
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=Taipei",
+  "mapQuery": "Taipei",
+  "currency": "NT$",
+  "deliveryBody": {
+    "zh-Hant": "超商取貨付款：下單後 2–3 天到店，取貨時付款。宅配：全台寄送，運費依地區計算，滿額免運。門市自取：營業時間內到店取貨，現場可協助設定與資料移轉。"
+  },
+  "installmentBody": {
+    "zh-Hant": "分期需備：身分證正本、第二證件（健保卡或駕照）、近三個月薪轉或財力證明。審核約 30 分鐘至 1 個工作天，通過後即可取機。實際期數與月付以門市審核結果為準。"
+  },
+  "repairBody": {
+    "zh-Hant": "螢幕、電池、充電孔等常見維修可先傳 LINE 報價；多數機型當天可取。維修前會先檢測並告知費用，確認後才動工。"
+  },
+  "returnsBody": {
+    "zh-Hant": "新機依原廠保固條款；到貨 7 天內非人為故障可換新（需保持完整包裝與配件）。人為損壞、進水不在保固範圍。配件保固 3 個月。"
+  },
+  "appsScriptUrl": "",
+  "lineLoginChannelId": "",
+  "adminPassword": "change-me"
+}
