@@ -1,0 +1,237 @@
+/**
+ * 手機商品型錄站 v3 — Google Apps Script 中繼程式
+ *
+ * 部署方式（白話版見 README）：
+ * 1. 建一個 Google 試算表，擴充功能 → Apps Script，貼上這整份程式。
+ * 2. 先執行一次 setup()，自動建「商品／訂單／會員」三個分頁與範例商品。
+ * 3. 專案設定 → 指令碼屬性，新增：
+ *    ADMIN_PASSWORD = 後台密碼（與 config.json 的 adminPassword 相同）
+ *    LINE_CHANNEL_ID / LINE_CHANNEL_SECRET = LINE Login 頻道（有要用才填）
+ * 4. 部署 → 新增部署作業 → 網頁應用程式：
+ *    執行身分「我」、存取權「所有人」，複製網址填回 config.json 的 appsScriptUrl。
+ *
+ * 安全：試算表本身不要公開分享；證件資料不要放進試算表。
+ */
+
+var SHEETS = { products: '商品', orders: '訂單', members: '會員' };
+var PRODUCT_HEADERS = ['id', 'name_zh', 'name_th', 'name_vi', 'name_id', 'category',
+  'price', 'stock', 'image', 'color', 'down', 'monthly', 'terms',
+  'specs_zh', 'specs_th', 'specs_vi', 'specs_id', 'published', 'updatedAt'];
+var ORDER_HEADERS = ['orderId', 'createdAt', 'memberId', 'memberName', 'phone',
+  'itemsJson', 'total', 'pickupMethod', 'address', 'note', 'status'];
+var MEMBER_HEADERS = ['memberId', 'lineUserId', 'displayName', 'phone',
+  'address', 'createdAt', 'updatedAt'];
+var CATEGORY_HEADERS = ['key', 'label_zh', 'label_th', 'label_vi', 'label_id'];
+
+// ---------- 初始化 ----------
+function setup() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  ensureSheet_(ss, SHEETS.products, PRODUCT_HEADERS);
+  ensureSheet_(ss, SHEETS.orders, ORDER_HEADERS);
+  ensureSheet_(ss, SHEETS.members, MEMBER_HEADERS);
+  ensureSheet_(ss, '分類', CATEGORY_HEADERS);
+  var sheet = ss.getSheetByName(SHEETS.products);
+  if (sheet.getLastRow() < 2) {
+    sheet.appendRow(['IP16P-256', 'iPhone 16 Pro 256GB', '', '', '', 'apple',
+      36900, 8, '', '#3b3f4a', 6900, 1390, 24, '6.3 吋 · A18 Pro', '', '', '', true, new Date()]);
+    sheet.appendRow(['AC-CASE01', '防摔保護殼（多型號）', '', '', '', 'accessory',
+      490, 50, '', '#666666', 0, 0, 0, '軍規防摔', '', '', '', true, new Date()]);
+  }
+  var cat = ss.getSheetByName('分類');
+  if (cat.getLastRow() < 2) {
+    [['apple', 'Apple'], ['samsung', 'Samsung'], ['android', '其他 Android'],
+     ['accessory', '配件']].forEach(function (r) { cat.appendRow([r[0], r[1], '', '', '']); });
+  }
+}
+
+function ensureSheet_(ss, name, headers) {
+  var sheet = ss.getSheetByName(name) || ss.insertSheet(name);
+  if (sheet.getLastRow() === 0) sheet.appendRow(headers);
+  return sheet;
+}
+function sheet_(name) {
+  return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+}
+function rowsAsObjects_(sheet) {
+  var values = sheet.getDataRange().getValues();
+  if (values.length < 2) return [];
+  var headers = values[0];
+  return values.slice(1).filter(function (r) { return r[0] !== ''; }).map(function (r) {
+    var obj = {};
+    headers.forEach(function (h, i) { obj[h] = r[i]; });
+    return obj;
+  });
+}
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+function checkAdmin_(password) {
+  var expected = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');
+  return !!expected && password === expected;
+}
+
+// ---------- 商品 ----------
+function productRowToObject_(r) {
+  function i18n(prefix) {
+    var out = {};
+    [['zh-Hant', '_zh'], ['th', '_th'], ['vi', '_vi'], ['id', '_id']].forEach(function (pair) {
+      if (r[prefix + pair[1]]) out[pair[0]] = String(r[prefix + pair[1]]);
+    });
+    return out;
+  }
+  return {
+    id: String(r.id), name: i18n('name'), category: String(r.category),
+    price: Number(r.price) || 0, stock: Number(r.stock) || 0,
+    image: String(r.image || ''), color: String(r.color || '#5a6b7a'),
+    installment: { down: Number(r.down) || 0, monthly: Number(r.monthly) || 0, terms: Number(r.terms) || 0 },
+    specs: i18n('specs'),
+    published: r.published === true || String(r.published).toUpperCase() === 'TRUE'
+  };
+}
+function getCatalog_() {
+  var products = rowsAsObjects_(sheet_(SHEETS.products)).map(productRowToObject_);
+  var categories = rowsAsObjects_(sheet_('分類')).map(function (r) {
+    var label = {};
+    [['zh-Hant', 'label_zh'], ['th', 'label_th'], ['vi', 'label_vi'], ['id', 'label_id']]
+      .forEach(function (pair) { if (r[pair[1]]) label[pair[0]] = String(r[pair[1]]); });
+    return { key: String(r.key), label: label };
+  });
+  return { categories: categories, products: products };
+}
+function saveCatalog_(catalog) {
+  var sheet = sheet_(SHEETS.products);
+  sheet.clearContents();
+  sheet.appendRow(PRODUCT_HEADERS);
+  (catalog.products || []).forEach(function (p) {
+    function g(field, lang) { return (p[field] && p[field][lang]) || ''; }
+    sheet.appendRow([p.id, g('name', 'zh-Hant'), g('name', 'th'), g('name', 'vi'), g('name', 'id'),
+      p.category, p.price, p.stock, p.image || '', p.color || '',
+      (p.installment || {}).down || 0, (p.installment || {}).monthly || 0, (p.installment || {}).terms || 0,
+      g('specs', 'zh-Hant'), g('specs', 'th'), g('specs', 'vi'), g('specs', 'id'),
+      p.published !== false, new Date()]);
+  });
+  var cat = sheet_('分類');
+  cat.clearContents();
+  cat.appendRow(CATEGORY_HEADERS);
+  (catalog.categories || []).forEach(function (c) {
+    cat.appendRow([c.key, (c.label || {})['zh-Hant'] || c.key,
+      (c.label || {}).th || '', (c.label || {}).vi || '', (c.label || {}).id || '']);
+  });
+}
+
+// ---------- 訂單 ----------
+function createOrder_(order) {
+  var sheet = sheet_(SHEETS.orders);
+  sheet.appendRow([order.orderId, order.createdAt, order.memberId || '',
+    order.memberName, order.phone, JSON.stringify(order.items || []),
+    order.total, order.pickupMethod, order.address || '', order.note || '',
+    order.status || '新訂單']);
+  return order;
+}
+function myOrders_(memberId, phone) {
+  return rowsAsObjects_(sheet_(SHEETS.orders))
+    .filter(function (o) {
+      return (memberId && String(o.memberId) === memberId) ||
+             (phone && String(o.phone) === phone);
+    })
+    .map(function (o) {
+      o.items = JSON.parse(o.itemsJson || '[]');
+      delete o.itemsJson;
+      return o;
+    })
+    .reverse();
+}
+
+// ---------- 會員 ----------
+function saveMember_(member) {
+  var sheet = sheet_(SHEETS.members);
+  var rows = rowsAsObjects_(sheet);
+  var idx = -1;
+  rows.forEach(function (r, i) {
+    if (String(r.memberId) === String(member.memberId)) idx = i;
+  });
+  var now = new Date();
+  var row = [member.memberId, member.lineUserId || '', member.displayName || '',
+    member.phone || '', member.address || '',
+    idx >= 0 ? rows[idx].createdAt : now, now];
+  if (idx >= 0) sheet.getRange(idx + 2, 1, 1, MEMBER_HEADERS.length).setValues([row]);
+  else sheet.appendRow(row);
+  return member;
+}
+function findMember_(memberId) {
+  var rows = rowsAsObjects_(sheet_(SHEETS.members));
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i].memberId) === String(memberId)) return rows[i];
+  }
+  return null;
+}
+
+// LINE Login：前端拿到 code 後送來這裡換 token（secret 只放指令碼屬性）
+function lineLogin_(code, redirectUri) {
+  var props = PropertiesService.getScriptProperties();
+  var res = UrlFetchApp.fetch('https://api.line.me/oauth2/v2.1/token', {
+    method: 'post',
+    payload: {
+      grant_type: 'authorization_code',
+      code: code,
+      redirect_uri: redirectUri,
+      client_id: props.getProperty('LINE_CHANNEL_ID'),
+      client_secret: props.getProperty('LINE_CHANNEL_SECRET')
+    },
+    muteHttpExceptions: true
+  });
+  var token = JSON.parse(res.getContentText());
+  if (!token.access_token) throw new Error('LINE 登入失敗');
+  var profileRes = UrlFetchApp.fetch('https://api.line.me/v2/profile', {
+    headers: { Authorization: 'Bearer ' + token.access_token }
+  });
+  var profile = JSON.parse(profileRes.getContentText());
+  var member = findMember_('line-' + profile.userId) || {
+    memberId: 'line-' + profile.userId,
+    lineUserId: profile.userId,
+    displayName: profile.displayName,
+    phone: '', address: ''
+  };
+  member.displayName = profile.displayName;
+  saveMember_(member);
+  return member;
+}
+
+// ---------- 入口 ----------
+function doGet(e) {
+  var action = (e.parameter || {}).action || 'products';
+  try {
+    if (action === 'health') return json_({ ok: true });
+    if (action === 'products') return json_({ ok: true, catalog: getCatalog_() });
+    if (action === 'myOrders') {
+      return json_({ ok: true, orders: myOrders_(e.parameter.memberId, e.parameter.phone) });
+    }
+    return json_({ ok: false, error: 'unknown action' });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) });
+  }
+}
+
+function doPost(e) {
+  try {
+    var body = JSON.parse(e.postData.contents || '{}');
+    if (body.action === 'saveProducts') {
+      if (!checkAdmin_(body.password)) return json_({ ok: false, error: '後台密碼不正確' });
+      saveCatalog_(body.catalog);
+      return json_({ ok: true });
+    }
+    if (body.action === 'createOrder') {
+      return json_({ ok: true, order: createOrder_(body.order) });
+    }
+    if (body.action === 'saveMember') {
+      return json_({ ok: true, member: saveMember_(body.member) });
+    }
+    if (body.action === 'lineLogin') {
+      return json_({ ok: true, member: lineLogin_(body.code, body.redirectUri) });
+    }
+    return json_({ ok: false, error: 'unknown action' });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) });
+  }
+}
