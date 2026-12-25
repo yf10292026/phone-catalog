@@ -1,0 +1,250 @@
+/* 手機型錄站 — 簡約大氣：白底、深色字、單一主色、大量留白、手機優先 */
+:root {
+  --bg: #ffffff;
+  --soft: #f7f7f5;
+  --ink: #1a1a1a;
+  --muted: #767676;
+  --line: #e6e6e2;
+  --accent: #14406b;        /* 唯一主色：深海軍藍 */
+  --accent-soft: #eef3f8;
+  --line-green: #06c755;    /* LINE 按鈕專用色 */
+  --warn: #b45309;
+  --danger: #b91c1c;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------- 頁首 ---------- */
+.site-header { border-bottom: 1px solid var(--line); padding: 28px 20px 22px; }
+.header-inner { max-width: 1080px; margin: 0 auto; }
+.brand h1 {
+  margin: 0; font-size: 28px; font-weight: 700; letter-spacing: .04em;
+}
+.slogan { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.hours-line { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+.header-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.header-actions select {
+  flex: 1; min-width: 150px; padding: 10px 14px; font-size: 15px;
+  border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink);
+}
+.cart-btn {
+  border: 1px solid var(--ink); cursor: pointer; background: var(--ink); color: #fff;
+  font-weight: 600; font-size: 15px; padding: 10px 20px; border-radius: 999px;
+}
+.cart-count {
+  background: #fff; color: var(--ink); border-radius: 999px;
+  padding: 0 7px; font-size: 13px; margin-left: 5px; font-weight: 700;
+}
+
+/* ---------- 主內容 ---------- */
+main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 8px; }
+h2 { font-size: 20px; font-weight: 700; letter-spacing: .03em; margin: 0 0 16px; }
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
+.toolbar input[type="search"] {
+  flex: 2; min-width: 200px; padding: 12px 18px; font-size: 16px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--soft);
+}
+.toolbar input[type="search"]:focus { outline: 2px solid var(--accent); background: #fff; }
+.toolbar select {
+  flex: 1; min-width: 140px; padding: 12px 14px; font-size: 15px;
+  border: 1px solid var(--line); border-radius: 999px; background: #fff;
+}
+.category-bar {
+  display: flex; gap: 8px; overflow-x: auto; padding: 18px 2px 4px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.category-bar::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; border: 1px solid var(--line); background: #fff; color: var(--ink);
+  padding: 7px 18px; border-radius: 999px; font-size: 15px; cursor: pointer;
+}
+.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+/* ---------- 商品卡 ---------- */
+.product-grid {
+  display: grid; gap: 18px; margin-top: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+.product-card {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; display: flex; flex-direction: column;
+  transition: border-color .15s ease;
+}
+.product-card:hover { border-color: #cfcfc9; }
+.product-visual {
+  height: 140px; display: grid; place-items: center; cursor: pointer;
+  color: #fff; text-align: center; padding: 10px;
+}
+.product-visual .pv-emoji { font-size: 38px; display: block; }
+.product-visual .pv-code { font-size: 12.5px; opacity: .9; letter-spacing: .08em; }
+.product-visual img { width: 100%; height: 100%; object-fit: cover; }
+.product-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.product-name { font-weight: 600; font-size: 15.5px; cursor: pointer; line-height: 1.45; }
+.product-code { color: var(--muted); font-size: 12.5px; letter-spacing: .04em; }
+.product-price { font-size: 19px; font-weight: 700; margin-top: 4px; }
+.product-monthly { color: var(--muted); font-size: 13px; }
+.stock-badge {
+  align-self: flex-start; font-size: 12px; font-weight: 600;
+  padding: 2px 10px; border-radius: 999px; margin: 6px 0 10px;
+}
+.stock-in { background: var(--accent-soft); color: var(--accent); }
+.stock-low { background: #fdf3e3; color: var(--warn); }
+.stock-out { background: #f3f3f1; color: var(--muted); }
+.card-actions { margin-top: auto; display: grid; gap: 8px; }
+.btn-primary, .btn-line, .btn-ghost {
+  border: none; cursor: pointer; text-align: center; text-decoration: none;
+  padding: 10px 12px; border-radius: 10px; font-size: 14.5px; font-weight: 600;
+  display: inline-block;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #0f3357; }
+.btn-primary:disabled { background: #d9d9d4; cursor: not-allowed; }
+.btn-line { background: #fff; color: #04963f; border: 1.5px solid var(--line-green); }
+.btn-line:hover { background: #eafaf0; text-decoration: none; }
+.btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.btn-block { display: block; width: 100%; margin-top: 8px; }
+.no-result { text-align: center; color: var(--muted); padding: 40px 0; }
+
+/* ---------- 說明區 ---------- */
+.info-grid {
+  display: grid; gap: 0; margin-top: 44px;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  border-top: 1px solid var(--line);
+}
+.info-card { padding: 22px 22px 22px 0; }
+.info-card h3 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+.info-card p { margin: 0; color: #444; font-size: 14.5px; }
+
+/* ---------- 聯絡／地圖／分享 ---------- */
+.contact { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 28px; }
+.contact-grid { display: grid; gap: 24px; grid-template-columns: 1fr; }
+.contact-info p { margin: 6px 0; font-size: 15px; }
+.share-box { margin-top: 20px; }
+.share-box h3 { margin: 0 0 12px; font-size: 16px; font-weight: 700; }
+#shareBtn {
+  border: 1px solid var(--ink); cursor: pointer; background: #fff; color: var(--ink);
+  font-weight: 600; padding: 9px 20px; border-radius: 999px; font-size: 14.5px;
+}
+#shareBtn:hover { background: var(--ink); color: #fff; }
+.qr-figure { margin: 16px 0 0; }
+.qr-figure img { border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.qr-figure figcaption { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.map-wrap iframe {
+  width: 100%; height: 300px; border: 1px solid var(--line);
+  border-radius: var(--radius); background: var(--soft);
+}
+.site-footer {
+  text-align: center; color: var(--muted); font-size: 13px;
+  border-top: 1px solid var(--line); margin-top: 44px; padding: 24px 20px 36px;
+}
+
+/* ---------- 詳情彈窗 ---------- */
+.modal, .drawer { position: fixed; inset: 0; z-index: 50; }
+.modal[hidden], .drawer[hidden] { display: none; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(20, 24, 28, .5); }
+.modal-card {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(440px, calc(100vw - 28px)); max-height: 90vh; overflow-y: auto;
+  background: #fff; border-radius: 18px; box-shadow: 0 18px 50px rgba(0,0,0,.22);
+}
+.modal-close {
+  position: absolute; top: 10px; right: 10px; z-index: 2;
+  width: 36px; height: 36px; border-radius: 50%; border: none;
+  background: rgba(255,255,255,.92); font-size: 15px; cursor: pointer;
+}
+.detail-visual {
+  height: 230px; display: grid; place-items: center; color: #fff;
+  text-align: center; border-radius: 18px 18px 0 0; overflow: hidden;
+}
+.detail-visual .pv-emoji { font-size: 70px; display: block; }
+.detail-visual img { width: 100%; height: 100%; object-fit: cover; }
+.detail-body { padding: 20px 22px 24px; }
+.detail-body h3 { margin: 0 0 4px; font-size: 21px; }
+.detail-code, .detail-specs { color: var(--muted); margin: 2px 0; font-size: 14px; }
+.detail-rows { margin: 14px 0 18px; }
+.detail-rows > div {
+  display: flex; justify-content: space-between; padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.detail-rows dt { color: var(--muted); }
+.detail-rows dd { margin: 0; font-weight: 600; }
+.detail-actions { display: grid; gap: 10px; }
+
+/* ---------- 購物車抽屜 ---------- */
+.drawer-card {
+  position: absolute; right: 0; top: 0; height: 100%;
+  width: min(400px, 92vw); background: #fff;
+  display: flex; flex-direction: column;
+  box-shadow: -12px 0 40px rgba(0,0,0,.18);
+}
+.drawer-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 20px; border-bottom: 1px solid var(--line); position: relative;
+}
+.drawer-head h3 { margin: 0; font-size: 18px; }
+.drawer-head .modal-close { position: static; background: var(--soft); }
+.cart-items { flex: 1; overflow-y: auto; padding: 6px 20px; }
+.cart-item {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 10px;
+  padding: 14px 0; border-bottom: 1px solid var(--line);
+}
+.cart-item .ci-name { font-weight: 600; }
+.cart-item .ci-code { color: var(--muted); font-size: 13px; }
+.cart-item .ci-price { font-weight: 700; }
+.qty-ctrl { display: flex; align-items: center; gap: 9px; }
+.qty-ctrl button {
+  width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--line); background: #fff; color: var(--ink);
+  font-size: 16px; line-height: 1;
+}
+.ci-remove {
+  grid-column: 1 / -1; justify-self: start; border: none; background: none;
+  color: var(--muted); cursor: pointer; padding: 0; font-size: 13px;
+}
+.ci-remove:hover { color: var(--danger); }
+.cart-empty { text-align: center; color: var(--muted); padding: 32px 20px; }
+.cart-foot { padding: 16px 20px 22px; border-top: 1px solid var(--line); }
+.cart-total { font-size: 17px; margin: 0 0 8px; display: flex; justify-content: space-between; }
+.cart-foot .btn-line { background: var(--line-green); color: #fff; border: none; }
+
+/* ---------- 寬螢幕 ---------- */
+@media (min-width: 760px) {
+  .contact-grid { grid-template-columns: 1fr 1.2fr; }
+  .product-grid { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); }
+  .brand h1 { font-size: 32px; }
+}
+
+.fallback-notice {
+  background: #fdf3e3; color: #92400e; border: 1px solid #f0dcb8;
+  border-radius: 10px; padding: 10px 16px; font-size: 14px; margin: 0 0 18px;
+}
+
+.member-btn {
+  border: 1px solid var(--line); cursor: pointer; background: #fff; color: var(--ink);
+  font-weight: 600; font-size: 15px; padding: 10px 18px; border-radius: 999px;
+}
+.checkout-form { display: grid; gap: 10px; margin: 14px 0 6px; text-align: left; }
+.checkout-form h4 { margin: 4px 0 0; font-size: 15.5px; }
+.checkout-form label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; }
+.checkout-form input, .checkout-form select {
+  padding: 10px 14px; font-size: 16px; font-weight: 400;
+  border: 1px solid var(--line); border-radius: 10px; width: 100%;
+}
+.checkout-msg { font-size: 14px; margin: 0; white-space: pre-line; }
+.orders-list { margin-top: 16px; display: grid; gap: 10px; }
+.order-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+.order-item .oi-head { display: flex; justify-content: space-between; font-weight: 700; }
+.btn-ghost {
+  border: 1px solid var(--line); cursor: pointer; background: #fff; color: var(--muted);
+  padding: 10px 12px; border-radius: 10px; font-size: 15px; font-weight: 600;
+}
