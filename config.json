@@ -29,5 +29,16 @@
   },
   "appsScriptUrl": "https://script.google.com/macros/s/AKfycbwNri56YtbFx61Y_z-xhaQ-LPH8pW-131I_fs4nE6K8MZsH5DeGZ74bDasizJgve7cw/exec",
   "lineLoginChannelId": "",
-  "googleClientId": ""
+  "googleClientId": "",
+  "bannerText": {
+    "zh-Hant": "節慶活動：指定機型分期 0 利率，詳情洽門市"
+  },
+  "bannerImage": "",
+  "bannerLink": "",
+  "repairShippingBody": {
+    "zh-Hant": "外縣市維修可寄送：先傳 LINE 確認型號與故障，包裝防撞後寄至門市地址，附姓名電話；維修完成寄回，運費另計。"
+  },
+  "installmentDocsBody": {
+    "zh-Hant": "分期文件清單：護照、居留證（或身分證）、近三個月薪資單或薪轉證明、工作證明（如有）。文件僅供審核，不上傳網站。"
+  }
 }

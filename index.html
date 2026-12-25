@@ -35,6 +35,12 @@
 </header>
 
 <main>
+  <section id="banner" class="banner" hidden>
+    <a id="bannerLink" href="#" target="_blank" rel="noopener">
+      <img id="bannerImg" alt="" hidden>
+      <span id="bannerText"></span>
+    </a>
+  </section>
   <p id="fallbackNotice" class="fallback-notice" hidden>目前顯示範例資料（讀不到 products.json／config.json，請確認檔案與網站放在一起）。</p>
   <section class="catalog">
     <h2 data-i18n="catalog">商品型錄</h2>
@@ -69,6 +75,14 @@
       <h3><span data-i18n="returns">退換貨／保固說明</span></h3>
       <p data-i18n="returnsBody"></p>
     </article>
+    <article class="info-card">
+      <h3>維修寄送說明</h3>
+      <p id="repairShippingBody"></p>
+    </article>
+    <article class="info-card">
+      <h3>分期文件清單</h3>
+      <p id="installmentDocsBody"></p>
+    </article>
   </section>
 
   <section class="contact">
@@ -79,6 +93,8 @@
         <p><strong data-i18n="phone">電話</strong>：<a id="contactPhone" href="#"></a></p>
         <p><strong data-i18n="address">地址</strong>：<span id="contactAddress"></span></p>
         <p><a id="mapLink" href="#" target="_blank" rel="noopener" data-i18n="openMap">在 Google 地圖開啟</a></p>
+        <p><a id="callBtn" class="btn-primary" href="#">一鍵撥打電話</a> <button id="navBtn" class="btn-primary" type="button">導航到門市</button></p>
+        <p id="navMsg" class="detail-specs"></p>
         <div class="share-box">
           <h3 data-i18n="share">分享型錄</h3>
           <button id="shareBtn" type="button" data-i18n="shareCopy">複製連結</button>
