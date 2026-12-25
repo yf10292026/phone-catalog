@@ -14,8 +14,23 @@
   });
   var catalog = fallbackCatalog;
   var products = core.publishedProducts(catalog.products);
+  // 語系：使用者手動選過的最優先（記住習慣）；第一次來依瀏覽器語系自動偵測
+  function detectLang() {
+    var saved = localStorage.getItem("catalog-lang");
+    if (saved && window.I18N[saved]) return saved;
+    var prefs = navigator.languages && navigator.languages.length
+      ? navigator.languages : [navigator.language || ""];
+    for (var i = 0; i < prefs.length; i++) {
+      var tag = String(prefs[i]).toLowerCase();
+      if (tag.indexOf("th") === 0) return "th";
+      if (tag.indexOf("vi") === 0) return "vi";
+      if (tag.indexOf("id") === 0 || tag.indexOf("in") === 0) return "id";
+      if (tag.indexOf("zh") === 0) return "zh-Hant";
+    }
+    return "zh-Hant";
+  }
   var state = {
-    lang: localStorage.getItem("catalog-lang") || "zh-Hant",
+    lang: detectLang(),
     category: "all",
     keyword: "",
     sort: "default",
