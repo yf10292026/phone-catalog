@@ -12,7 +12,7 @@
 <div id="passwordGate" class="password-gate">
   <form id="passwordForm" class="card gate-card">
     <h2>後台密碼</h2>
-    <p class="muted">請輸入後台密碼（config.json 的 adminPassword，預設 change-me 請改掉）。</p>
+    <p class="muted">請輸入後台密碼（由店家保管，不公開）。</p>
     <label>密碼<input name="password" type="password" required autocomplete="current-password"></label>
     <p id="passwordError" class="errors" hidden>密碼不正確</p>
     <button type="submit" class="btn-primary btn-block">進入後台</button>
@@ -117,7 +117,7 @@
       <label><span data-at="fCurrency">幣別</span><input name="currency" value="NT$"></label>
       <label class="wide">Apps Script 網址<input name="appsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
       <label>LINE Login 頻道 ID<input name="lineLoginChannelId" placeholder="沒填用範例假登入"></label>
-      <label>後台密碼<input name="adminPassword" placeholder="請改掉預設 change-me"></label>
+      <label>後台密碼<input name="adminPassword" placeholder="後台密碼"></label>
       <div class="wide"><span class="field-label" data-at="fDelivery">配送說明</span><div id="deliveryBodyFields" class="lang-fields"></div></div>
       <div class="wide"><span class="field-label" data-at="fInstallment">分期文件說明</span><div id="installmentBodyFields" class="lang-fields"></div></div>
       <div class="wide"><span class="field-label" data-at="fRepair">維修說明</span><div id="repairBodyFields" class="lang-fields"></div></div>
