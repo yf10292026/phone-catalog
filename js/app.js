@@ -348,6 +348,26 @@
       fallback("未取得定位，已開啟門市地圖，可在地圖上按導航。");
     }, { timeout: 8000, maximumAge: 60000 });
   }
+
+  // PWA 一鍵桌面快捷
+  var deferredInstall = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferredInstall = e;
+  });
+  function installShortcut() {
+    var msg = document.getElementById("installMsg");
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      deferredInstall.userChoice.then(function () { deferredInstall = null; });
+    } else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+      msg.textContent = "iPhone/iPad：點瀏覽器下方「分享」→「加入主畫面」→「新增」，桌面就會出現型錄圖示。";
+    } else {
+      msg.textContent = "請點瀏覽器選單（⋮）→「安裝應用程式」或「加入主畫面」。";
+    }
+  }
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
   function lineLogin() {
     if (cfg.lineLoginChannelId) {
       var redirectUri = location.origin + location.pathname;
@@ -572,6 +592,7 @@
     document.getElementById("lineLoginBtn").addEventListener("click", lineLogin);
     document.getElementById("googleLoginBtn").addEventListener("click", googleLogin);
     document.getElementById("navBtn").addEventListener("click", navigateToStore);
+    document.getElementById("installBtn").addEventListener("click", installShortcut);
     document.getElementById("logoutBtn").addEventListener("click", function () {
       state.member = null;
       localStorage.removeItem("catalog-member");
