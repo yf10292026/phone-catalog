@@ -6,6 +6,9 @@
 <title>手機型錄</title>
 <meta name="description" content="手機商品型錄：現金價、庫存、分期月付，購物車一鍵傳 LINE 詢問。">
 <link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a1a2e">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
 <body>
 
@@ -93,6 +96,8 @@
         <p><strong data-i18n="phone">電話</strong>：<a id="contactPhone" href="#"></a></p>
         <p><strong data-i18n="address">地址</strong>：<span id="contactAddress"></span></p>
         <p><a id="mapLink" href="#" target="_blank" rel="noopener" data-i18n="openMap">在 Google 地圖開啟</a></p>
+        <p><button id="installBtn" class="btn-primary" type="button">加入桌面快捷</button></p>
+        <p id="installMsg" class="detail-specs"></p>
         <p><a id="callBtn" class="btn-primary" href="#">一鍵撥打電話</a> <button id="navBtn" class="btn-primary" type="button">導航到門市</button></p>
         <p id="navMsg" class="detail-specs"></p>
         <div class="share-box">
