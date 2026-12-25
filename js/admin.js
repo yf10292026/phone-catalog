@@ -412,7 +412,7 @@
       .then(function (res) {
         if (!res.ok) { status.textContent = "讀訂單失敗：" + (res.error || ""); return; }
         var out = CatalogCore.myshipRows(res.orders || [], 0);
-        var headers = ["取件人姓名","手機","取件門市店號","溫層","商品","訂單金額","運費","買家下訂日期","備註"];
+        var headers = ["*取件人姓名","*取件人手機","*取件門市","*溫層","*商品","*訂單金額","*運費金額","買家下訂日期","商品備註","其他資訊 (FB/LINE/IG帳號)"];
         var csv = "\ufeff" + headers.join(",") + "\n" + out.rows.map(function (row) {
           return headers.map(function (h) { return '"' + String(row[h]).replace(/"/g, '""') + '"'; }).join(",");
         }).join("\n");

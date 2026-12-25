@@ -214,7 +214,51 @@
     var addBtn = document.getElementById("detailAddCart");
     addBtn.disabled = p.stock <= 0;
     document.getElementById("detailAskLine").href = lineLink(askText(p));
+    document.getElementById("installmentTable").innerHTML = installmentTableHtml(p);
     document.getElementById("detailModal").hidden = false;
+  }
+
+  // 分期試算表（0 頭期，現金價均分，實際依店家確認）
+  function installmentTableHtml(p) {
+    var terms = [3, 6, 9, 12, 18, 24];
+    var rows = terms.map(function (n) {
+      return "<tr><td>" + n + " 期</td><td>" + money(Math.ceil(p.price / n)) + "／期</td></tr>";
+    }).join("");
+    return "<h4>分期試算（0 頭期）</h4><table class=\"ins-table\">" + rows +
+      "</table><p class=\"detail-specs\">試算僅供參考，實際期數與金額依店家確認。</p>";
+  }
+  // 商品摘要圖下載（canvas 產生 PNG）
+  function saveProductImage() {
+    var p = byId(state.detailId);
+    if (!p) return;
+    var canvas = document.createElement("canvas");
+    canvas.width = 800; canvas.height = 1000;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 800, 1000);
+    var drawText = function () {
+      ctx.fillStyle = "#1a1a2e"; ctx.font = "bold 44px sans-serif";
+      ctx.fillText(loc(p.name), 48, 640, 704);
+      ctx.font = "36px sans-serif"; ctx.fillStyle = "#444";
+      ctx.fillText(loc(p.specs) || "", 48, 700, 704);
+      ctx.font = "bold 56px sans-serif"; ctx.fillStyle = "#1a1a2e";
+      ctx.fillText(money(p.price), 48, 790);
+      ctx.font = "34px sans-serif";
+      ctx.fillText(loc(cfg.storeName), 48, 880, 704);
+      ctx.fillStyle = "#06c755"; ctx.font = "bold 36px sans-serif";
+      ctx.fillText("LINE 詢問 @" + String(cfg.lineOfficialId || "").replace(/^@+/, ""), 48, 940, 704);
+      var a = document.createElement("a");
+      a.download = p.id + ".png";
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    };
+    if (p.image) {
+      var img = new Image(); img.crossOrigin = "anonymous";
+      img.onload = function () { ctx.drawImage(img, 48, 48, 704, 520); drawText(); };
+      img.onerror = function () { ctx.fillStyle = p.color || "#888"; ctx.fillRect(48, 48, 704, 520); drawText(); };
+      img.src = p.image;
+    } else {
+      ctx.fillStyle = p.color || "#888"; ctx.fillRect(48, 48, 704, 520); drawText();
+    }
   }
   function closeDetail() { document.getElementById("detailModal").hidden = true; }
 
@@ -594,6 +638,7 @@
     document.getElementById("googleLoginBtn").addEventListener("click", googleLogin);
     document.getElementById("navBtn").addEventListener("click", navigateToStore);
     document.getElementById("installBtn").addEventListener("click", installShortcut);
+    document.getElementById("detailSaveImg").addEventListener("click", saveProductImage);
     document.getElementById("logoutBtn").addEventListener("click", function () {
       state.member = null;
       localStorage.removeItem("catalog-member");

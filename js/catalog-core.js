@@ -219,12 +219,13 @@
       var items = o.items || [];
       if (typeof items === "string") { try { items = JSON.parse(items); } catch (e) { items = []; } }
       rows.push({
-        "取件人姓名": o.memberName || "", "手機": o.phone || "",
-        "取件門市店號": String(o.pickupStoreId), "溫層": "常溫",
-        "商品": items.map(function (i) { return i.name + " x" + i.qty; }).join("、"),
-        "訂單金額": total, "運費": fee,
-        "買家下訂日期": String(o.createdAt || "").slice(0, 10),
-        "備註": (o.pickupStoreName || "") + (o.note ? " " + o.note : "")
+        "*取件人姓名": o.memberName || "", "*取件人手機": o.phone || "",
+        "*取件門市": String(o.pickupStoreId), "*溫層": "常溫",
+        "*商品": items.map(function (i) { return i.name + " x" + i.qty; }).join("、").slice(0, 60),
+        "*訂單金額": total, "*運費金額": fee,
+        "買家下訂日期": String(o.createdAt || "").slice(0, 10).replace(/-/g, "/"),
+        "商品備註": ((o.pickupStoreName || "") + (o.note ? " " + o.note : "")).slice(0, 200),
+        "其他資訊 (FB/LINE/IG帳號)": ""
       });
     });
     return { rows: rows, skipped: skipped };
