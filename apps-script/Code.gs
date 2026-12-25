@@ -168,6 +168,23 @@ function findMember_(memberId) {
 }
 
 // LINE Login：前端拿到 code 後送來這裡換 token（secret 只放指令碼屬性）
+
+function googleLogin_(credential) {
+  // 用 Google tokeninfo 驗證 ID token；GOOGLE_CLIENT_ID 指令碼屬性有設就核對 aud
+  var res = UrlFetchApp.fetch(
+    'https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential),
+    { muteHttpExceptions: true });
+  var info = JSON.parse(res.getContentText());
+  if (!info.sub) throw new Error('Google 登入驗證失敗');
+  var expected = PropertiesService.getScriptProperties().getProperty('GOOGLE_CLIENT_ID');
+  if (expected && info.aud !== expected) throw new Error('Google Client ID 不符');
+  var member = {
+    memberId: 'google-' + info.sub, provider: 'google', googleSub: info.sub,
+    email: info.email || '', displayName: info.name || '', phone: '', address: ''
+  };
+  return saveMember_(member);
+}
+
 function lineLogin_(code, redirectUri) {
   var props = PropertiesService.getScriptProperties();
   var res = UrlFetchApp.fetch('https://api.line.me/oauth2/v2.1/token', {
@@ -226,6 +243,9 @@ function doPost(e) {
     }
     if (body.action === 'saveMember') {
       return json_({ ok: true, member: saveMember_(body.member) });
+    }
+    if (body.action === 'googleLogin') {
+      return json_({ ok: true, member: googleLogin_(body.credential) });
     }
     if (body.action === 'lineLogin') {
       return json_({ ok: true, member: lineLogin_(body.code, body.redirectUri) });
