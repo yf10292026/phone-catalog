@@ -172,6 +172,10 @@
         </label>
         <label>取件門市店號（超商取貨必填，6 碼）<input name="pickupStoreId" inputmode="numeric" maxlength="6" placeholder="例如 123456"></label>
         <label>取件門市店名（超商取貨必填）<input name="pickupStoreName" placeholder="例如 台中綠川門市"></label>
+        <p>
+          <button id="near711Btn" class="btn-ghost" type="button">地圖找附近 7-ELEVEN</button>
+          <button id="nearFamilyBtn" class="btn-ghost" type="button">地圖找附近全家</button>
+        </p>
         <p class="detail-specs">找附近超商門市（查到店號店名填上面）：
           <a href="https://emap.pcsc.com.tw/emap.aspx" target="_blank" rel="noopener">7-ELEVEN 門市查詢</a> ·
           <a href="https://www.family.com.tw/marketing/inquiry.aspx" target="_blank" rel="noopener">全家門市查詢</a>
@@ -202,13 +206,15 @@
         <button id="myOrdersBtn" class="btn-primary" type="button">我的訂單</button>
         <button id="logoutBtn" class="btn-ghost" type="button">登出</button>
       </div>
+      <details class="member-details"><summary>會員資料（選填，下單時再填也可以）</summary>
       <form id="memberForm" class="checkout-form">
-        <h4>會員資料（第一次填電話，之後自動帶入）</h4>
+        <h4>會員資料（選填，之後自動帶入）</h4>
         <label>姓名<input name="displayName" autocomplete="name"></label>
         <label>電話<input name="phone" autocomplete="tel" inputmode="tel"></label>
         <label>寄件地址<input name="address" autocomplete="street-address"></label>
         <button type="submit" class="btn-primary btn-block">儲存會員資料</button>
       </form>
+      </details>
       <div id="myOrdersList" class="orders-list"></div>
     </div>
   </div>
