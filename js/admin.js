@@ -362,7 +362,7 @@
   function renderStoreForm() {
     var f = $("storeForm");
     ["lineOfficialId", "phone", "address", "mapUrl", "mapQuery", "currency",
-     "appsScriptUrl", "lineLoginChannelId", "adminPassword", "bannerImage", "bannerLink"]
+     "appsScriptUrl", "lineLoginChannelId", "adminPassword", "bannerImage", "bannerLink", "footerAdText", "footerAdLink", "footerAdLine"]
       .forEach(function (name) {
         if (f.elements[name]) f.elements[name].value = storeConfig[name] || "";
       });
@@ -379,7 +379,7 @@
     var f = e.target;
     var next = {};
     ["lineOfficialId", "phone", "address", "mapUrl", "mapQuery", "currency",
-     "appsScriptUrl", "lineLoginChannelId", "adminPassword", "bannerImage", "bannerLink"]
+     "appsScriptUrl", "lineLoginChannelId", "adminPassword", "bannerImage", "bannerLink", "footerAdText", "footerAdLink", "footerAdLine"]
       .forEach(function (name) { next[name] = f.elements[name].value.trim(); });
     STORE_I18N_FIELDS.forEach(function (name) {
       next[name] = readLangFields(f, name);
