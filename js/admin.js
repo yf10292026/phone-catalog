@@ -401,6 +401,27 @@
   }
 
   // ---------- 匯出／匯入 ----------
+  function exportMyship() {
+    var status = $("myshipStatus");
+    var url = gasUrl();
+    if (!url) { status.textContent = "尚未設定 Apps Script 網址，無法讀訂單。"; return; }
+    status.textContent = "讀取訂單中…";
+    fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ action: "listOrders", password: sessionStorage.getItem("admin-password") || "" }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.ok) { status.textContent = "讀訂單失敗：" + (res.error || ""); return; }
+        var out = CatalogCore.myshipRows(res.orders || [], 0);
+        var headers = ["取件人姓名","手機","取件門市店號","溫層","商品","訂單金額","運費","買家下訂日期","備註"];
+        var csv = "\ufeff" + headers.join(",") + "\n" + out.rows.map(function (row) {
+          return headers.map(function (h) { return '"' + String(row[h]).replace(/"/g, '""') + '"'; }).join(",");
+        }).join("\n");
+        download("myship-import.csv", csv);
+        status.textContent = "已匯出 " + out.rows.length + " 筆可匯入賣貨便；不匯入 " + out.skipped.length + " 筆" +
+          (out.skipped.length ? "：" + out.skipped.map(function (s) { return s.orderId + "（" + s.reason + "）"; }).join("、") : "。");
+      })
+      .catch(function (e) { status.textContent = "讀訂單失敗：" + e; });
+  }
   function download(filename, text) {
     var blob = new Blob([text], { type: "application/json" });
     var a = document.createElement("a");
@@ -507,6 +528,7 @@
     $("productForm").elements.color.addEventListener("input", updatePreview);
     $("addCategoryBtn").addEventListener("click", addCategory);
     $("storeForm").addEventListener("submit", submitStore);
+    $("exportMyshipBtn").addEventListener("click", exportMyship);
     $("exportProductsBtn").addEventListener("click", function () {
       download("products.json", productsJsonText());
     });

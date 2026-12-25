@@ -162,6 +162,10 @@
     if (info.pickupMethod === "delivery" && !String(info.address || "").trim()) {
       errors.push("宅配請填寄件地址");
     }
+    if (info.pickupMethod === "convenience") {
+      if (!/^\d{6}$/.test(String(info.pickupStoreId || "").trim())) errors.push("超商取貨請填 6 碼取件門市店號");
+      if (!String(info.pickupStoreName || "").trim()) errors.push("超商取貨請填取件門市店名");
+    }
     return errors;
   }
   function buildOrder(member, cartEntries, info, now) {
@@ -184,6 +188,8 @@
       total: items.reduce(function (sum, i) { return sum + i.subtotal; }, 0),
       pickupMethod: info.pickupMethod || "",
       address: String(info.address || "").trim(),
+      pickupStoreId: String(info.pickupStoreId || "").trim(),
+      pickupStoreName: String(info.pickupStoreName || "").trim(),
       note: String(info.note || "").trim(),
       status: "新訂單"
     };
@@ -197,6 +203,32 @@
     return out;
   }
 
+
+  // 賣貨便匯入列：只店取＋取貨付款、代收 55～20,000、需 6 碼門市店號
+  function myshipRows(orders, shippingFee) {
+    var fee = shippingFee == null ? 0 : shippingFee;
+    var rows = [], skipped = [];
+    (orders || []).forEach(function (o) {
+      var total = Number(o.total) || 0;
+      var cod = total + fee;
+      var reason = "";
+      if (o.pickupMethod !== "convenience") reason = "非超商取貨";
+      else if (!/^\d{6}$/.test(String(o.pickupStoreId || ""))) reason = "缺 6 碼取件門市店號";
+      else if (cod < 55 || cod > 20000) reason = "代收總額 " + cod + " 超出 55～20,000";
+      if (reason) { skipped.push({ orderId: o.orderId, reason: reason }); return; }
+      var items = o.items || [];
+      if (typeof items === "string") { try { items = JSON.parse(items); } catch (e) { items = []; } }
+      rows.push({
+        "取件人姓名": o.memberName || "", "手機": o.phone || "",
+        "取件門市店號": String(o.pickupStoreId), "溫層": "常溫",
+        "商品": items.map(function (i) { return i.name + " x" + i.qty; }).join("、"),
+        "訂單金額": total, "運費": fee,
+        "買家下訂日期": String(o.createdAt || "").slice(0, 10),
+        "備註": (o.pickupStoreName || "") + (o.note ? " " + o.note : "")
+      });
+    });
+    return { rows: rows, skipped: skipped };
+  }
   var api = {
     LANGS: LANGS,
     normalizeI18nField: normalizeI18nField,
@@ -210,7 +242,8 @@
     toBase64Utf8: toBase64Utf8,
     validateCheckout: validateCheckout,
     buildOrder: buildOrder,
-    mergeMember: mergeMember
+    mergeMember: mergeMember,
+    myshipRows: myshipRows
   };
   global.CatalogCore = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

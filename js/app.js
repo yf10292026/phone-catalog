@@ -463,7 +463,8 @@
     var info = {
       name: f.elements.name.value, phone: f.elements.phone.value,
       pickupMethod: f.elements.pickupMethod.value,
-      address: f.elements.address.value, note: f.elements.note.value
+      address: f.elements.address.value, note: f.elements.note.value,
+      pickupStoreId: f.elements.pickupStoreId.value, pickupStoreName: f.elements.pickupStoreName.value
     };
     var msg = document.getElementById("checkoutMsg");
     var entries = cartEntries();
