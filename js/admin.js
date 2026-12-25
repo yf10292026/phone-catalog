@@ -103,8 +103,6 @@
   }
   function loadFromSite() {
     var fallback = false;
-    // 先讀 config；有 Apps Script 網址就以後台與前台同一份試算表商品為準，
-    // 讀不到才退回 products.json 範例，避免前台與後台資料不一致。
     return fetchJson("config.json").then(function (data) {
       storeConfig = Object.assign({}, window.STORE_CONFIG, data);
     }).catch(function () { fallback = true; }).then(function () {
@@ -126,9 +124,7 @@
         products: window.PRODUCTS || []
       });
     }).then(function () {
-      if (fallback) {
-        notice("讀不到試算表／products.json／config.json，目前載入範例資料。請確認後台與資料檔放在同一網站。");
-      }
+      if (fallback) notice("讀不到試算表／products.json／config.json，目前載入範例資料。");
       renderAll();
     });
   }
@@ -401,6 +397,7 @@
   }
 
   // ---------- 匯出／匯入 ----------
+
   function exportMyship() {
     var status = $("myshipStatus");
     var url = gasUrl();
@@ -421,6 +418,25 @@
           (out.skipped.length ? "：" + out.skipped.map(function (s) { return s.orderId + "（" + s.reason + "）"; }).join("、") : "。");
       })
       .catch(function (e) { status.textContent = "讀訂單失敗：" + e; });
+  }
+
+  function showVisitStats() {
+    var box = $("visitStatsBox");
+    var url = gasUrl();
+    if (!url) { box.textContent = "尚未設定 Apps Script 網址。"; return; }
+    fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ action: "visitStats", password: sessionStorage.getItem("admin-password") || "" }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.ok) { box.textContent = "讀統計失敗：" + (res.error || ""); return; }
+        var s = res.stats;
+        box.innerHTML = "<p>總瀏覽次數：" + s.totalVisits + "</p>" +
+          s.members.map(function (m) {
+            return "<p>" + (m.displayName || m.memberId) + "：來訪 " + m.visitCount +
+              " 次，最後來訪 " + (m.lastVisitAt || "—") + "</p>";
+          }).join("");
+      })
+      .catch(function (e) { box.textContent = "讀統計失敗：" + e; });
   }
   function download(filename, text) {
     var blob = new Blob([text], { type: "application/json" });
@@ -528,13 +544,14 @@
     $("productForm").elements.color.addEventListener("input", updatePreview);
     $("addCategoryBtn").addEventListener("click", addCategory);
     $("storeForm").addEventListener("submit", submitStore);
-    $("exportMyshipBtn").addEventListener("click", exportMyship);
     $("exportProductsBtn").addEventListener("click", function () {
       download("products.json", productsJsonText());
     });
     $("exportConfigBtn").addEventListener("click", function () {
       download("config.json", configJsonText());
     });
+    $("exportMyshipBtn").addEventListener("click", exportMyship);
+    $("visitStatsBtn").addEventListener("click", showVisitStats);
     $("importProducts").addEventListener("change", function () {
       importFile(this, function (data) {
         catalog = core.normalizeCatalog(data);
@@ -555,16 +572,13 @@
     $("passwordForm").addEventListener("submit", function (e) {
       e.preventDefault();
       var pw = e.target.elements.password.value;
-      // 密碼只放 Apps Script 指令碼屬性，後端驗證，公開 config 不放密碼
       var gas = (storeConfig.appsScriptUrl || "").trim();
       if (!gas) { $("passwordError").hidden = false; return; }
       fetch(gas, { method: "POST", body: JSON.stringify({ action: "checkAdmin", password: pw }) })
         .then(function (r) { return r.json(); })
         .then(function (data) {
-          if (data.ok) {
-            sessionStorage.setItem("admin-password", pw);
-            $("passwordGate").hidden = true;
-          } else { $("passwordError").hidden = false; }
+          if (data.ok) { sessionStorage.setItem("admin-password", pw); $("passwordGate").hidden = true; }
+          else { $("passwordError").hidden = false; }
         }).catch(function () { $("passwordError").hidden = false; });
     });
     $("adminLang").addEventListener("change", function () {

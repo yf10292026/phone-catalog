@@ -357,7 +357,7 @@
     if (state.member) {
       btn.textContent = state.member.displayName || "會員";
       status.textContent = "已登入：" + (state.member.displayName || "") +
-        (state.member.phone ? "（" + state.member.phone + "）" : "，請填電話完成會員資料");
+        (state.member.phone ? "（" + state.member.phone + "）" : "，下單購買時再填聯絡資料即可");
       var f = document.getElementById("memberForm");
       f.elements.displayName.value = state.member.displayName || "";
       f.elements.phone.value = state.member.phone || "";
@@ -369,7 +369,7 @@
       if (!cf.elements.address.value) cf.elements.address.value = state.member.address || "";
     } else {
       btn.textContent = "會員登入";
-      status.textContent = "用 LINE 或 Google 一鍵登入，第一次只需填電話。" +
+      status.textContent = "用 LINE 或 Google 一鍵登入，瀏覽不用填資料，下單時再填。" +
         (!cfg.lineLoginChannelId && !cfg.googleClientId ? "（目前未設定登入，使用範例假登入展示流程）" : "");
     }
   }
@@ -397,6 +397,15 @@
   var deferredInstall = null;
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault(); deferredInstall = e;
+    var b = document.getElementById("installBtn");
+    if (b) b.textContent = "一鍵加入桌面快捷";
+    var msg = document.getElementById("installMsg");
+    if (msg) msg.textContent = "點按鈕會跳安裝確認，確認後桌面出現圖示。";
+  });
+  window.addEventListener("appinstalled", function () {
+    deferredInstall = null;
+    var msg = document.getElementById("installMsg");
+    if (msg) msg.textContent = "已加入桌面，下次點桌面圖示開啟。";
   });
   function installShortcut() {
     var msg = document.getElementById("installMsg");
@@ -406,11 +415,25 @@
     } else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
       msg.textContent = "iPhone/iPad：點瀏覽器下方「分享」→「加入主畫面」→「新增」，桌面就會出現型錄圖示。";
     } else {
-      msg.textContent = "請點瀏覽器選單（⋮）→「安裝應用程式」或「加入主畫面」。";
+      msg.textContent = "此瀏覽器未提供一鍵安裝（常見於 LINE/Facebook 內建瀏覽器）。最短步驟：複製網址到 Chrome 開啟，再點本按鈕；或瀏覽器選單（⋮）→「安裝應用程式」。";
     }
   }
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
+
+  // 地圖找附近超商
+  function findNearbyStore(keyword) {
+    var search = function (center) {
+      var q = encodeURIComponent(keyword);
+      var url = "https://www.google.com/maps/search/?api=1&query=" + q +
+        (center ? "&center=" + encodeURIComponent(center) : "");
+      window.open(url, "_blank");
+    };
+    if (!navigator.geolocation) { search(""); return; }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      search(pos.coords.latitude + "," + pos.coords.longitude);
+    }, function () { search(""); }, { timeout: 8000, maximumAge: 60000 });
   }
   function lineLogin() {
     if (cfg.lineLoginChannelId) {
@@ -639,6 +662,8 @@
     document.getElementById("navBtn").addEventListener("click", navigateToStore);
     document.getElementById("installBtn").addEventListener("click", installShortcut);
     document.getElementById("detailSaveImg").addEventListener("click", saveProductImage);
+    document.getElementById("near711Btn").addEventListener("click", function () { findNearbyStore("7-ELEVEN"); });
+    document.getElementById("nearFamilyBtn").addEventListener("click", function () { findNearbyStore("全家便利商店"); });
     document.getElementById("logoutBtn").addEventListener("click", function () {
       state.member = null;
       localStorage.removeItem("catalog-member");
@@ -703,6 +728,10 @@
     renderAll();
     renderMember();
     loadCatalog();
+    if (apiUrl() && !sessionStorage.getItem("catalog-visit-recorded")) {
+      sessionStorage.setItem("catalog-visit-recorded", "1");
+      apiPost({ action: "recordVisit", memberId: state.member ? state.member.memberId : "" }).catch(function () {});
+    }
     handleLineCallback();
   }).catch(function () {
     document.getElementById("fallbackNotice").hidden = false;
