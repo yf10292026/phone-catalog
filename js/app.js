@@ -55,8 +55,9 @@
   }
   // LINE 官方帳號預填訊息連結
   function lineLink(text) {
+    var id = String(cfg.lineOfficialId || "").trim().replace(/^@+/, "");
     return "https://line.me/R/oaMessage/%40" +
-      encodeURIComponent(String(cfg.lineOfficialId).replace(/^@+/, "")) + "/?" + encodeURIComponent(text);
+      encodeURIComponent(id) + "/?" + encodeURIComponent(text);
   }
   function stockBadge(p) {
     if (p.stock <= 0) return '<span class="stock-badge stock-out">' + t("outOfStock") + "</span>";
@@ -88,6 +89,17 @@
     phone.textContent = cfg.phone;
     phone.href = "tel:" + cfg.phone.replace(/[^0-9+]/g, "");
     document.getElementById("contactAddress").textContent = cfg.address;
+    document.getElementById("callBtn").href = "tel:" + String(cfg.phone || "").replace(/[^0-9+]/g, "");
+    var bannerText = loc(cfg.bannerText);
+    if (bannerText || cfg.bannerImage) {
+      document.getElementById("banner").hidden = false;
+      document.getElementById("bannerText").textContent = bannerText;
+      var bimg = document.getElementById("bannerImg");
+      if (cfg.bannerImage) { bimg.src = cfg.bannerImage; bimg.hidden = false; }
+      if (cfg.bannerLink) document.getElementById("bannerLink").href = cfg.bannerLink;
+    }
+    document.getElementById("repairShippingBody").textContent = loc(cfg.repairShippingBody);
+    document.getElementById("installmentDocsBody").textContent = loc(cfg.installmentDocsBody);
     document.getElementById("mapLink").href = cfg.mapUrl;
     document.getElementById("mapFrame").src =
       "https://www.google.com/maps?q=" + encodeURIComponent(cfg.mapQuery) + "&output=embed";
@@ -316,6 +328,25 @@
         (!cfg.lineLoginChannelId && !cfg.googleClientId ? "（目前未設定登入，使用範例假登入展示流程）" : "");
     }
   }
+
+  // 導航到門市：偵測客人位置，開 Google Maps 導航；拒絕定位改門市地圖
+  function navigateToStore() {
+    var dest = encodeURIComponent(cfg.mapQuery || cfg.address || "");
+    var fallback = function (msg) {
+      document.getElementById("navMsg").textContent = msg || "";
+      window.open(cfg.mapUrl || ("https://www.google.com/maps/search/?api=1&query=" + dest), "_blank");
+    };
+    if (!navigator.geolocation) { fallback("此裝置不支援定位，已開啟門市地圖。"); return; }
+    document.getElementById("navMsg").textContent = "定位中…";
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      document.getElementById("navMsg").textContent = "";
+      var origin = pos.coords.latitude + "," + pos.coords.longitude;
+      window.open("https://www.google.com/maps/dir/?api=1&origin=" +
+        encodeURIComponent(origin) + "&destination=" + dest + "&travelmode=driving", "_blank");
+    }, function () {
+      fallback("未取得定位，已開啟門市地圖，可在地圖上按導航。");
+    }, { timeout: 8000, maximumAge: 60000 });
+  }
   function lineLogin() {
     if (cfg.lineLoginChannelId) {
       var redirectUri = location.origin + location.pathname;
@@ -539,6 +570,7 @@
     });
     document.getElementById("lineLoginBtn").addEventListener("click", lineLogin);
     document.getElementById("googleLoginBtn").addEventListener("click", googleLogin);
+    document.getElementById("navBtn").addEventListener("click", navigateToStore);
     document.getElementById("logoutBtn").addEventListener("click", function () {
       state.member = null;
       localStorage.removeItem("catalog-member");
