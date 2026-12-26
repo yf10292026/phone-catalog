@@ -191,13 +191,40 @@
   }
 
   // ---------- 商品詳情 ----------
+
+  function productImages(p) {
+    var imgs = (p.images && p.images.length) ? p.images : (p.image ? [p.image] : []);
+    return imgs.filter(Boolean);
+  }
+  var detailImgIdx = 0;
+  function renderDetailImages(p) {
+    var imgs = productImages(p);
+    if (detailImgIdx >= imgs.length) detailImgIdx = 0;
+    var vis = document.getElementById("detailVisual");
+    vis.innerHTML = imgs.length
+      ? '<img src="' + esc(imgs[detailImgIdx]) + '" alt="' + esc(loc(p.name)) + '">'
+      : visualHtml(p, true);
+    document.getElementById("imgCounter").textContent =
+      imgs.length ? (detailImgIdx + 1) + "/" + imgs.length : "";
+    document.getElementById("thumbBar").innerHTML = imgs.map(function (src, i) {
+      return '<button type="button" class="thumb' + (i === detailImgIdx ? " active" : "") +
+        '" data-thumb="' + i + '"><img src="' + esc(src) + '" alt=""></button>';
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-thumb]"), function (el) {
+      el.addEventListener("click", function () {
+        detailImgIdx = Number(el.getAttribute("data-thumb"));
+        renderDetailImages(p);
+      });
+    });
+  }
   function openDetail(id) {
     var p = byId(id);
     if (!p) return;
     state.detailId = id;
     var vis = document.getElementById("detailVisual");
     vis.style.background = p.color || "#888";
-    vis.innerHTML = visualHtml(p, true);
+    detailImgIdx = 0;
+    renderDetailImages(p);
     document.getElementById("detailName").textContent = loc(p.name);
     document.getElementById("detailCode").textContent = p.id;
     document.getElementById("detailSpecs").textContent = loc(p.specs);
@@ -261,7 +288,7 @@
       var img = new Image(); img.crossOrigin = "anonymous";
       img.onload = function () { ctx.drawImage(img, 48, 48, 704, 520); drawText(); };
       img.onerror = function () { ctx.fillStyle = p.color || "#888"; ctx.fillRect(48, 48, 704, 520); drawText(); };
-      img.src = p.image;
+      img.src = imgs[detailImgIdx] || imgs[0];
     } else {
       ctx.fillStyle = p.color || "#888"; ctx.fillRect(48, 48, 704, 520); drawText();
     }
@@ -283,9 +310,9 @@
   }
   function openZoom() {
     var p = byId(state.detailId);
-    if (!p || !p.image) return;
+    var imgs = productImages(p); if (!p || !imgs.length) return;
     var img = document.getElementById("zoomImg");
-    img.src = p.image; img.classList.remove("zoomed");
+    img.src = imgs[detailImgIdx] || imgs[0]; img.classList.remove("zoomed");
     document.getElementById("zoomOverlay").hidden = false;
   }
 
