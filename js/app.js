@@ -153,11 +153,20 @@
   }
 
   function productTags(p){return String(p.tags||"").split(/[,，、]/).map(function(s){return s.trim();}).filter(Boolean);}
+  function brandOf(p){var n=String((p.name&&p.name["zh-Hant"])||p.name||"");return (n.split(" ")[0]||"其他");}
+  function renderBrandPrice(){
+    var brands=["all"];products.forEach(function(p){var b=brandOf(p);if(brands.indexOf(b)<0)brands.push(b);});
+    var bb=document.getElementById("brandBar");if(bb){bb.innerHTML=brands.map(function(b){return '<button type="button" class="chip'+(state.brand===b?" active":"")+'" data-brand="'+b+'">'+(b==="all"?"全部品牌":b)+"</button>";}).join("");
+    bb.querySelectorAll("[data-brand]").forEach(function(btn){btn.addEventListener("click",function(){state.brand=btn.getAttribute("data-brand");renderProducts();});});}
+    var ranges=[["all","全部價格"],["0-5000","5千以下"],["5000-10000","5千-1萬"],["10000-20000","1萬-2萬"],["20000-999999","2萬以上"]];
+    var pb=document.getElementById("priceBar");if(pb){pb.innerHTML=ranges.map(function(r){return '<button type="button" class="chip'+(state.priceRange===r[0]?" active":"")+'" data-price="'+r[0]+'">'+r[1]+"</button>";}).join("");
+    pb.querySelectorAll("[data-price]").forEach(function(btn){btn.addEventListener("click",function(){state.priceRange=btn.getAttribute("data-price");renderProducts();});});}
+  }
   function renderTags(){
     var bar=document.getElementById("tagBar"); if(!bar) return;
     var all=[]; products.forEach(function(p){productTags(p).forEach(function(tg){if(all.indexOf(tg)<0)all.push(tg);});});
     bar.innerHTML=all.length?(['<button type="button" class="chip'+(!state.tag?" active":"")+'" data-tag="">全部標籤</button>'].concat(all.map(function(tg){return '<button type="button" class="chip'+(state.tag===tg?" active":"")+'" data-tag="'+esc(tg)+'">#'+esc(tg)+"</button>";})).join("")):"";
-    bar.querySelectorAll("[data-tag]").forEach(function(btn){btn.addEventListener("click",function(){state.tag=btn.getAttribute("data-tag");renderTags();renderProducts();});});
+    bar.querySelectorAll("[data-tag]").forEach(function(btn){btn.addEventListener("click",function(){state.tag=btn.getAttribute("data-tag");renderBrandPrice();renderTags();renderProducts();});});
   }
   // ---------- 商品列表 ----------
   function visibleProducts() {
