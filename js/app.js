@@ -265,7 +265,7 @@
     document.getElementById("detailShareLine").href =
       "https://line.me/R/msg/text/?" + encodeURIComponent(loc(p.name) + " " + money(p.price) + " " + productUrl(p.id));
     document.getElementById("shareMsg").textContent = "";
-    document.getElementById("detailModal").hidden = false;
+    document.getElementById("detailModal").hidden = false; document.body.classList.add("modal-open");
     updateDetailCounter();
   }
 
@@ -354,7 +354,7 @@
     var id = new URLSearchParams(location.search).get("product");
     if (id && byId(id)) openDetail(id);
   }
-  function closeDetail() { document.getElementById("detailModal").hidden = true; }
+  function closeDetail() { document.getElementById("detailModal").hidden = true; document.body.classList.remove("modal-open"); }
 
   // ---------- 購物車 ----------
   function saveCart() { localStorage.setItem("catalog-cart", JSON.stringify(state.cart)); }
@@ -429,7 +429,7 @@
     });
   }
   function openCart() { document.getElementById("cartDrawer").hidden = false; }
-  function closeCart() { document.getElementById("cartDrawer").hidden = true; }
+  function closeCart() { document.getElementById("cartDrawer").hidden = true; document.body.classList.remove("modal-open"); }
 
   // ---------- 會員與訂單（v3 Google 串接） ----------
   function apiUrl() { return (cfg.appsScriptUrl || "").trim(); }
