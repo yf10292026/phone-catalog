@@ -294,3 +294,22 @@ html, body { overflow-x: hidden; }
 
 .product-visual{position:relative}
 .used-badge{position:absolute;top:10px;left:10px;width:44px;height:44px;border:2px solid #c0392b;color:#c0392b;border-radius:50%;display:grid;place-items:center;font-weight:700;background:rgba(255,255,255,.9);transform:rotate(-8deg)}
+
+/* e3c shop 版面：深酒紅 */
+:root{--accent:#7a1220;--accent-soft:#f7e8ea;--bg:#faf7f5}
+.topbar{background:#5c0d18;color:#fff;text-align:center;padding:8px 16px;font-size:13px}
+.site-header{position:sticky;top:0;z-index:40;background:#fff}
+.hero{background:linear-gradient(135deg,#5c0d18,#8f1d2c);color:#fff;border-radius:16px;padding:36px;display:flex;justify-content:space-between;gap:24px;margin:20px 0;flex-wrap:wrap}
+.hero h2{color:#fff;font-size:36px;margin:10px 0}
+.hero-tag{background:rgba(255,255,255,.2);padding:4px 12px;border-radius:999px;font-size:13px}
+.hero-cta{display:inline-block;background:#fff;color:#7a1220;padding:10px 22px;border-radius:999px;font-weight:700;text-decoration:none;margin-top:14px}
+.hero-cards{display:flex;gap:12px;align-items:center}
+.hero-cards div{background:#fff;color:#7a1220;border-radius:14px;padding:28px 20px;font-weight:700}
+.sync-bar{background:#e6f4ea;color:#14532d;border-radius:12px;padding:12px 18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.sync-bar a{color:#14532d;font-weight:700}
+.service-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:20px 0}
+.service-grid article{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+.site-footer{background:#5c0d18}
+.float-line{position:fixed;right:18px;bottom:18px;z-index:60;background:#06c755;color:#fff;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.chip.active,.btn-primary{background:#7a1220;border-color:#7a1220}
+.product-price{color:#7a1220}
