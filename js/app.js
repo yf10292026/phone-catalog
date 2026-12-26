@@ -89,6 +89,7 @@
     phone.textContent = cfg.phone;
     phone.href = "tel:" + cfg.phone.replace(/[^0-9+]/g, "");
     document.getElementById("contactAddress").textContent = cfg.address;
+    if (cfg.facebookUrl) (document.getElementById("fbLink")||{}).href = cfg.facebookUrl;
     document.getElementById("callBtn").href = "tel:" + String(cfg.phone || "").replace(/[^0-9+]/g, "");
     var bannerText = loc(cfg.bannerText);
     if (bannerText || cfg.bannerImage) {
@@ -103,8 +104,8 @@
     document.getElementById("mapLink").href = cfg.mapUrl;
     document.getElementById("mapFrame").src =
       "https://www.google.com/maps?q=" + encodeURIComponent(cfg.mapQuery) + "&output=embed";
-    var ad=document.getElementById("footerAd"); if(ad&&cfg.footerAdText){ad.innerHTML="";var l=document.createElement("a");l.href=cfg.footerAdLink||"#";l.target="_blank";l.rel="noopener";l.textContent=cfg.footerAdText;ad.appendChild(l);if(cfg.footerAdLine){ad.appendChild(document.createTextNode(" · LINE "+cfg.footerAdLine));}}
-    document.getElementById("footerStore").textContent = loc(cfg.storeName);
+    var ad=document.getElementById("footerAd"); if(ad&&cfg.footerAdText&&cfg.footerAdText.indexOf("椏法")>=0){ad.innerHTML="";var l=document.createElement("a");l.href=cfg.footerAdLink||"#";l.target="_blank";l.rel="noopener";l.textContent=cfg.footerAdText;ad.appendChild(l);if(cfg.footerAdLine){ad.appendChild(document.createTextNode(" · LINE "+cfg.footerAdLine));}}
+    (document.getElementById("footerStore")||{}).textContent = loc(cfg.storeName);
     document.getElementById("qrImg").src =
       "https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=" +
       encodeURIComponent(location.href);
