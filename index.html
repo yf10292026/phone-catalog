@@ -70,6 +70,7 @@
       </select>
     </div>
     <nav id="categoryBar" class="category-bar" aria-label="Categories"></nav>
+    <p id="productCount" class="detail-specs"></p>
     <div id="productGrid" class="product-grid"></div>
     <p id="noResult" class="no-result" data-i18n="noResult" hidden>找不到符合的商品</p>
   </section>
@@ -133,6 +134,7 @@
   <p><span id="footerStore"></span> · <span data-i18n="footerNote"></span></p>
   <p id="footerAd"></p>
   <p><a href="https://www.facebook.com/p/%E6%B3%B0%E4%BF%A1e3c%E9%80%9A%E8%A8%8A-100075931216369/" target="_blank" rel="noopener">泰信e3c通訊 Facebook 粉專</a></p>
+  <p class="footer-credit">網站製作：椏法工作室 Yaffa Studio · LINE @482wdgfp</p>
 </footer>
 
 <!-- 商品詳情 -->
@@ -161,6 +163,9 @@
       <div class="detail-actions">
         <button id="detailAddCart" class="btn-primary" type="button" data-i18n="addCart">加入購物車</button>
         <button id="detailSaveImg" class="btn-ghost" type="button">儲存商品圖片</button>
+        <button id="detailShareBtn" class="btn-ghost" type="button">分享產品連結</button>
+        <a id="detailShareLine" class="btn-line" href="#" target="_blank" rel="noopener">傳 LINE 給好友</a>
+        <p id="shareMsg" class="detail-specs"></p>
         <a id="detailAskLine" class="btn-line" href="#" target="_blank" rel="noopener" data-i18n="askLine">在 LINE 詢問</a>
       </div>
     </div>
