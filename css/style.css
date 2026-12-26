@@ -327,3 +327,9 @@ img{max-width:100%}
 @media(max-width:640px){.hero{padding:22px}.hero h2{font-size:28px}.hero-img{min-width:0;width:100%}}
 
 body.modal-open .float-line,body.modal-open .float-wa{display:none}
+.hero{min-height:380px;align-items:center;padding-bottom:64px}
+.hero-text{flex:1;min-width:280px}
+.hero-img{height:320px;display:grid;place-items:center}
+.hero-img img{height:100%;width:auto;max-width:100%}
+.hero-controls{bottom:14px;right:18px;z-index:5}
+@media(max-width:640px){.hero{min-height:0;padding-bottom:64px}.hero-img{height:240px}}
