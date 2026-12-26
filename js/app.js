@@ -810,7 +810,11 @@
         .then(function (r) { return r.json(); })
         .then(function (res) {
           if (!res.ok) throw new Error(res.error || "apps script error");
-          apply(res.catalog);
+          fetchJson("demo-products.json").then(function(demo){
+            var cat=res.catalog; var ids={}; (cat.products||[]).forEach(function(p){ids[p.id]=1;});
+            (demo.products||[]).forEach(function(p){if(!ids[p.id])cat.products.push(p);});
+            apply(cat);
+          }).catch(function(){apply(res.catalog);});
         })
         .catch(function () {
           fetchJson("products.json").then(apply).catch(function () {
