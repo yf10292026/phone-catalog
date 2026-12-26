@@ -70,11 +70,17 @@
     return '<div><span class="pv-emoji">' + emoji + '</span>' +
       '<span class="pv-code">' + esc(p.id) + "</span></div>";
   }
+  function installmentTerms(p) {
+    var min = Number(cfg.installmentMin) || 5000;
+    var high = Number(cfg.installmentHigh) || 10000;
+    if (p.price < min) return 0;
+    if (p.price >= high) return Number(cfg.installmentHighTerms) || 12;
+    return Number(cfg.installmentMidTerms) || 3;
+  }
   function installmentText(p) {
-    var ins = p.installment || {};
-    if (!ins.monthly) return "";
-    return t("down") + " " + money(ins.down) + " · " +
-      t("monthly") + " " + money(ins.monthly) + " × " + ins.terms + " " + t("terms");
+    var n = installmentTerms(p);
+    if (!n) return "";
+    return "分期 " + money(Math.ceil(p.price / n)) + " × " + n + " 期";
   }
 
   // ---------- 靜態文字與店家資訊 ----------
@@ -242,13 +248,14 @@
     document.getElementById("detailStock").innerHTML =
       p.stock > 0 ? p.stock + " " + stockBadge(p) : stockBadge(p);
     var ins = p.installment || {};
-    var hasIns = !!ins.monthly;
+    var insTerms = installmentTerms(p);
+    var hasIns = insTerms > 0;
     document.getElementById("detailInstallmentRow").style.display = hasIns ? "" : "none";
     document.getElementById("detailMonthlyRow").style.display = hasIns ? "" : "none";
     if (hasIns) {
-      document.getElementById("detailDown").textContent = money(ins.down);
+      document.getElementById("detailDown").textContent = money(0);
       document.getElementById("detailMonthly").textContent =
-        money(ins.monthly) + " × " + ins.terms + " " + t("terms");
+        money(Math.ceil(p.price / insTerms)) + " × " + insTerms + " 期";
     }
     var addBtn = document.getElementById("detailAddCart");
     addBtn.disabled = p.stock <= 0;
@@ -263,12 +270,11 @@
 
   // 分期試算表（0 頭期，現金價均分，實際依店家確認）
   function installmentTableHtml(p) {
-    var terms = [3, 6, 9, 12, 18, 24];
-    var rows = terms.map(function (n) {
-      return "<tr><td>" + n + " 期</td><td>" + money(Math.ceil(p.price / n)) + "／期</td></tr>";
-    }).join("");
-    return "<h4>分期試算（0 頭期）</h4><table class=\"ins-table\">" + rows +
-      "</table><p class=\"detail-specs\">試算僅供參考，實際期數與金額依店家確認。</p>";
+    var n = installmentTerms(p);
+    if (!n) return "<h4>分期</h4><p class=\"detail-specs\">本商品未達分期門檻，不提供分期。</p>";
+    return "<h4>分期試算（0 頭期）</h4><table class=\"ins-table\"><tr><td>" + n + " 期</td><td>" +
+      money(Math.ceil(p.price / n)) + "／期</td></tr></table>" +
+      "<p class=\"detail-specs\">試算僅供參考，實際金額依店家確認。</p>";
   }
   // 商品摘要圖下載（canvas 產生 PNG）
   function saveProductImage() {

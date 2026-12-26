@@ -360,7 +360,7 @@
   function renderStoreForm() {
     var f = $("storeForm");
     ["lineOfficialId", "phone", "address", "mapUrl", "mapQuery", "currency",
-     "appsScriptUrl", "lineLoginChannelId", "bannerImage", "bannerLink", "footerAdText", "footerAdLink", "footerAdLine", "facebookUrl"]
+     "appsScriptUrl", "lineLoginChannelId", "bannerImage", "bannerLink", "footerAdText", "footerAdLink", "footerAdLine", "facebookUrl", "installmentMin", "installmentMidTerms", "installmentHigh", "installmentHighTerms"]
       .forEach(function (name) {
         if (f.elements[name]) f.elements[name].value = storeConfig[name] || "";
       });
@@ -377,7 +377,7 @@
     var f = e.target;
     var next = {};
     ["lineOfficialId", "phone", "address", "mapUrl", "mapQuery", "currency",
-     "appsScriptUrl", "lineLoginChannelId", "bannerImage", "bannerLink", "footerAdText", "footerAdLink", "footerAdLine", "facebookUrl"]
+     "appsScriptUrl", "lineLoginChannelId", "bannerImage", "bannerLink", "footerAdText", "footerAdLink", "footerAdLine", "facebookUrl", "installmentMin", "installmentMidTerms", "installmentHigh", "installmentHighTerms"]
       .forEach(function (name) { next[name] = f.elements[name].value.trim(); });
     STORE_I18N_FIELDS.forEach(function (name) {
       next[name] = readLangFields(f, name);
