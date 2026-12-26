@@ -260,6 +260,7 @@
     var addBtn = document.getElementById("detailAddCart");
     addBtn.disabled = p.stock <= 0;
     document.getElementById("detailAskLine").href = lineLink(askText(p));
+    var wa=document.getElementById("detailAskWa"); if(wa) wa.href="https://wa.me/886911732437?text="+encodeURIComponent(askText(p));
     document.getElementById("installmentTable").innerHTML = installmentTableHtml(p);
     document.getElementById("detailShareLine").href =
       "https://line.me/R/msg/text/?" + encodeURIComponent(loc(p.name) + " " + money(p.price) + " " + productUrl(p.id));
