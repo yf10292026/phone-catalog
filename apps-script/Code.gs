@@ -178,7 +178,11 @@ function saveMember_(member) {
   });
   var now = new Date();
   var phone = normalizePhone_(member.phone);
-  var row = [member.memberId, member.lineUserId || '', member.displayName || '',
+  var existingDisplayName = idx >= 0 ? String(rows[idx].displayName || '') : '';
+  var displayName = member.updateDisplayName === true
+    ? String(member.displayName || existingDisplayName)
+    : (existingDisplayName || String(member.displayName || ''));
+  var row = [member.memberId, member.lineUserId || '', displayName,
     phone, member.address || '',
     idx >= 0 ? rows[idx].createdAt : now, now];
   if (idx >= 0) {
@@ -188,6 +192,7 @@ function saveMember_(member) {
     sheet.appendRow(row);
     sheet.getRange(sheet.getLastRow(), 4).setNumberFormat('@').setValue(phone);
   }
+  member.displayName = displayName;
   return member;
 }
 function findMember_(memberId) {
@@ -211,7 +216,8 @@ function googleLogin_(credential) {
   if (expected && info.aud !== expected) throw new Error('Google Client ID 不符');
   var member = {
     memberId: 'google-' + info.sub, provider: 'google', googleSub: info.sub,
-    email: info.email || '', displayName: info.name || '', phone: '', address: ''
+    email: info.email || '', displayName: info.name || '', phone: '', address: '',
+    updateDisplayName: true
   };
   return saveMember_(member);
 }
@@ -242,6 +248,7 @@ function lineLogin_(code, redirectUri) {
     phone: '', address: ''
   };
   member.displayName = profile.displayName;
+  member.updateDisplayName = true;
   saveMember_(member);
   return member;
 }

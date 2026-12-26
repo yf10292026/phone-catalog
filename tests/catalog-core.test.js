@@ -23,6 +23,15 @@ assert.strictEqual(order.phone, "0900000000");
 assert.strictEqual(order.createdAt, "2026-12-27T01:30:00+08:00");
 assert.strictEqual(core.formatTaipeiDate("2026-12-26T17:30:00Z"), "2026-12-27");
 
+const loggedInMember = { memberId: "line-1", displayName: "登入名稱", phone: "", address: "" };
+const checkoutMember = core.mergeMember(loggedInMember, {
+  phone: "900000000",
+  address: "測試地址"
+});
+assert.strictEqual(checkoutMember.displayName, "登入名稱");
+assert.strictEqual(checkoutMember.phone, "0900000000");
+assert.strictEqual(checkoutMember.address, "測試地址");
+
 const myship = core.myshipRows([{
   memberName: "測試",
   phone: "900000000",

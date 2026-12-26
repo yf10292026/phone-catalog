@@ -1149,6 +1149,7 @@
       phone: f.elements.phone.value.trim(),
       address: f.elements.address.value.trim()
     });
+    member.updateDisplayName = true;
     saveMemberLocal(member);
     if (apiUrl()) {
       apiPost({ action: "saveMember", member: member }).catch(function () {});
@@ -1171,10 +1172,13 @@
     var order = core.buildOrder(state.member, entries, info);
     // 會員寄件資料自動保存，下次帶入
     if (state.member) {
-      saveMemberLocal(core.mergeMember(state.member, {
-        displayName: info.name, phone: info.phone, address: info.address
-      }));
-      if (apiUrl()) apiPost({ action: "saveMember", member: state.member }).catch(function () {});
+      var member = core.mergeMember(state.member, {
+        phone: info.phone,
+        address: info.address
+      });
+      member.updateDisplayName = false;
+      saveMemberLocal(member);
+      if (apiUrl()) apiPost({ action: "saveMember", member: member }).catch(function () {});
     }
     function done(text) {
       msg.textContent = text;
