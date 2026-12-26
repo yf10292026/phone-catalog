@@ -29,7 +29,7 @@ window.STORE_CONFIG = {
   },
   "appsScriptUrl": "https://script.google.com/macros/s/AKfycbwNri56YtbFx61Y_z-xhaQ-LPH8pW-131I_fs4nE6K8MZsH5DeGZ74bDasizJgve7cw/exec",
   "lineLoginChannelId": "",
-  "googleClientId": "",
+  "googleClientId": "1077842887853-cs9hcm14fsfokhjc9ml3ad51oq59ve9m.apps.googleusercontent.com",
   "bannerText": {
     "zh-Hant": "節慶活動：指定機型分期 0 利率，詳情洽門市"
   },

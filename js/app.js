@@ -947,13 +947,29 @@
     localStorage.setItem("catalog-member", JSON.stringify(member));
     renderMember();
   }
+  var memberToastTimer = null;
+  function showMemberToast(message) {
+    var toast = document.getElementById("memberToast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.hidden = false;
+    if (memberToastTimer) clearTimeout(memberToastTimer);
+    memberToastTimer = setTimeout(function () { toast.hidden = true; }, 3500);
+  }
   function renderMember() {
     var btn = document.getElementById("memberBtn");
     var status = document.getElementById("memberStatus");
+    var logoutBtn = document.getElementById("logoutBtn");
+    var lineBtn = document.getElementById("lineLoginBtn");
+    var googleBtn = document.getElementById("googleLoginBtn");
     if (state.member) {
       btn.textContent = state.member.displayName || "會員";
       status.textContent = "已登入：" + (state.member.displayName || "") +
         (state.member.phone ? "（" + state.member.phone + "）" : "，下單購買時再填聯絡資料即可");
+      logoutBtn.hidden = false;
+      logoutBtn.disabled = false;
+      lineBtn.hidden = true;
+      googleBtn.hidden = true;
       var f = document.getElementById("memberForm");
       f.elements.displayName.value = state.member.displayName || "";
       f.elements.phone.value = state.member.phone || "";
@@ -965,8 +981,18 @@
       if (!cf.elements.address.value) cf.elements.address.value = state.member.address || "";
     } else {
       btn.textContent = "會員登入";
-      status.textContent = "用 LINE 或 Google 一鍵登入，瀏覽不用填資料，下單時再填。" +
-        (!cfg.lineLoginChannelId && !cfg.googleClientId ? "（目前未設定登入，使用範例假登入展示流程）" : "");
+      status.textContent = "用 LINE 或 Google 登入。";
+      logoutBtn.hidden = true;
+      logoutBtn.disabled = true;
+      lineBtn.hidden = false;
+      googleBtn.hidden = false;
+      if (!cfg.lineLoginChannelId && !cfg.googleClientId) {
+        status.textContent = "目前尚未設定 LINE Login 或 Google 登入。";
+      } else if (!cfg.lineLoginChannelId) {
+        status.textContent = "LINE Login 尚未設定；可使用 Google 登入。";
+      } else if (!cfg.googleClientId) {
+        status.textContent = "Google 登入尚未設定；可使用 LINE 登入。";
+      }
     }
   }
 
@@ -1040,13 +1066,8 @@
         "&state=catalog&scope=profile%20openid";
       location.href = url;
     } else {
-      // 範例假登入（未設定 LINE Login 頻道時展示流程）
-      var name = prompt("範例假登入：請輸入顯示名稱", "範例會員");
-      if (!name) return;
-      saveMemberLocal({
-        memberId: "demo-" + Date.now().toString(36),
-        lineUserId: "", displayName: name, phone: "", address: "", demo: true
-      });
+      showMemberToast("LINE Login 尚未設定，無法開啟登入流程。");
+      document.getElementById("memberStatus").textContent = "LINE Login 尚未設定。";
     }
   }
 
@@ -1061,26 +1082,27 @@
         { theme: "outline", size: "large", text: "signin_with" });
       google.accounts.id.prompt();
     } else {
-      // 範例假登入（未設定 Google Client ID 時展示流程）
-      var name = prompt("範例假登入（Google）：請輸入顯示名稱", "範例會員");
-      if (!name) return;
-      saveMemberLocal({
-        memberId: "demo-google-" + Date.now().toString(36),
-        provider: "google", googleSub: "", email: "",
-        displayName: name, phone: "", address: "", demo: true
-      });
+      var message = !cfg.googleClientId
+        ? "Google 登入尚未設定，無法開啟登入流程。"
+        : "Google 登入元件尚未載入，請稍後再試。";
+      showMemberToast(message);
+      document.getElementById("memberStatus").textContent = message;
     }
   }
   function handleGoogleCredential(response) {
     var finish = function (member) {
       saveMemberLocal(member);
       if (apiUrl()) apiPost({ action: "saveMember", member: member }).catch(function () {});
+      showMemberToast("Google 登入成功。");
     };
     if (apiUrl()) {
       // 交 Apps Script 驗證 ID token 後寫入會員分頁
       apiPost({ action: "googleLogin", credential: response.credential })
-        .then(function (res) { if (res.ok && res.member) finish(res.member); })
-        .catch(function () {});
+        .then(function (res) {
+          if (res.ok && res.member) finish(res.member);
+          else showMemberToast("Google 登入失敗：" + (res.error || "未取得會員資料"));
+        })
+        .catch(function () { showMemberToast("Google 登入失敗，請稍後再試。"); });
     } else {
       try {
         var payload = JSON.parse(atob(response.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
@@ -1089,19 +1111,32 @@
           googleSub: payload.sub, email: payload.email || "",
           displayName: payload.name || "", phone: "", address: ""
         });
-      } catch (e) { /* 忽略無法解析的憑證 */ }
+      } catch (e) { showMemberToast("無法讀取 Google 登入資料，請稍後再試。"); }
     }
   }
   function handleLineCallback() {
     var params = new URLSearchParams(location.search);
     var code = params.get("code");
-    if (!code || !apiUrl()) return;
+    if (!code) return;
+    if (!apiUrl()) {
+      showMemberToast("LINE 登入驗證無法完成：尚未設定後端服務。");
+      history.replaceState({}, "", location.pathname);
+      return;
+    }
     apiPost({ action: "lineLogin", code: code, redirectUri: location.origin + location.pathname })
       .then(function (res) {
-        if (res.ok && res.member) saveMemberLocal(res.member);
+        if (res.ok && res.member) {
+          saveMemberLocal(res.member);
+          showMemberToast("LINE 登入成功。");
+        } else {
+          showMemberToast("LINE 登入失敗：" + (res.error || "未取得會員資料"));
+        }
         history.replaceState({}, "", location.pathname);
       })
-      .catch(function () { history.replaceState({}, "", location.pathname); });
+      .catch(function () {
+        showMemberToast("LINE 登入失敗，請稍後再試。");
+        history.replaceState({}, "", location.pathname);
+      });
   }
   function submitMemberForm(e) {
     e.preventDefault();
@@ -1316,10 +1351,16 @@
     document.getElementById("zoomImg").addEventListener("click", function () { this.classList.toggle("zoomed"); });
     document.getElementById("detailShareBtn").addEventListener("click", shareProduct);
     document.getElementById("logoutBtn").addEventListener("click", function () {
+      if (!state.member) {
+        showMemberToast("目前沒有已登入的會員。");
+        return;
+      }
       state.member = null;
       localStorage.removeItem("catalog-member");
       renderMember();
       document.getElementById("myOrdersList").innerHTML = "";
+      document.getElementById("memberModal").hidden = true;
+      showMemberToast("登出成功，會員狀態已清除。");
     });
     document.getElementById("memberForm").addEventListener("submit", submitMemberForm);
     document.getElementById("myOrdersBtn").addEventListener("click", showMyOrders);
