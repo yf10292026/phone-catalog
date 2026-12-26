@@ -140,7 +140,12 @@
   <div class="modal-backdrop" data-close-detail></div>
   <div class="modal-card" role="dialog" aria-modal="true">
     <button class="modal-close" type="button" data-close-detail aria-label="Close">✕</button>
-    <div id="detailVisual" class="detail-visual"></div>
+    <div id="detailVisual" class="detail-visual" title="點圖放大"></div>
+    <div class="detail-nav">
+      <button id="prevProductBtn" class="btn-ghost" type="button">‹ 上一款</button>
+      <span id="detailCounter" class="detail-specs"></span>
+      <button id="nextProductBtn" class="btn-ghost" type="button">下一款 ›</button>
+    </div>
     <div class="detail-body">
       <h3 id="detailName"></h3>
       <p class="detail-code"><span data-i18n="code">編號</span>：<span id="detailCode"></span></p>
@@ -148,6 +153,7 @@
       <dl class="detail-rows">
         <div><dt data-i18n="cashPrice">現金價</dt><dd id="detailPrice"></dd></div>
         <div><dt data-i18n="stockQty">庫存</dt><dd id="detailStock"></dd></div>
+        <p class="detail-specs">價格可能隨市場變動 · 庫存請向店家確認</p>
         <div id="detailInstallmentRow"><dt data-i18n="down">首付</dt><dd id="detailDown"></dd></div>
         <div id="detailMonthlyRow"><dt data-i18n="monthly">月付</dt><dd id="detailMonthly"></dd></div>
       </dl>
@@ -159,6 +165,12 @@
       </div>
     </div>
   </div>
+</div>
+
+<div id="zoomOverlay" class="zoom-overlay" hidden>
+  <button id="zoomClose" class="modal-close" type="button" aria-label="Close">✕</button>
+  <img id="zoomImg" alt="">
+  <p class="zoom-hint">點圖片可放大／縮小，✕ 關閉</p>
 </div>
 
 <!-- 購物車 -->
