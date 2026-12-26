@@ -49,6 +49,7 @@
       </button>
     </div>
   </div>
+  <nav id="catalogNav" class="catalog-nav" aria-label="商品導覽"></nav>
 </header>
 
 <main>
@@ -107,7 +108,7 @@
     <nav id="brandBar" class="category-bar" aria-label="Brands"></nav><nav id="priceBar" class="category-bar" aria-label="Price"></nav><nav id="tagBar" class="category-bar" aria-label="Tags"></nav>
     <p id="productCount" class="detail-specs"></p>
     <div id="productGrid" class="product-grid"></div>
-    <p id="noResult" class="no-result" data-i18n="noResult" hidden>找不到符合的商品</p>
+    <p id="noResult" class="no-result" hidden><span id="noResultText" data-i18n="noResult">找不到符合的商品</span><br><button id="noResultReset" class="btn-ghost" type="button">回全部商品</button></p>
   </section>
 
   <section class="info-grid">

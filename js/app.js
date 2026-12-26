@@ -39,6 +39,7 @@
     tag: "",
     keyword: "",
     sort: "default",
+    navFilter: "all",
     cart: JSON.parse(localStorage.getItem("catalog-cart") || "{}"), // {id: qty}
     checkoutStep: 1,
     detailId: null,
@@ -383,6 +384,52 @@
     });
   }
 
+  function navItemLabels() {
+    return [
+      { key: "all", label: t("navAll") },
+      { key: "used-phone", label: t("navUsedPhone") },
+      { key: "used-laptop", label: t("navUsedLaptop") },
+      { key: "used-tablet", label: t("navUsedTablet") },
+      { key: "new-phone", label: t("navNewPhone") },
+      { key: "new-tablet", label: t("navNewTablet") },
+      { key: "speaker", label: t("navSpeaker") },
+      { key: "headphones", label: t("navHeadphones") },
+      { key: "watch", label: t("navWatch") },
+      { key: "phone-accessory", label: t("navPhoneAccessory") },
+      { key: "computer-accessory", label: t("navComputerAccessory") },
+      { key: "repair", label: t("navRepair") }
+    ];
+  }
+  function renderCatalogNav() {
+    var bar = document.getElementById("catalogNav");
+    if (!bar) return;
+    var resetButton = document.getElementById("noResultReset");
+    if (resetButton) resetButton.textContent = t("navReset");
+    bar.innerHTML = navItemLabels().map(function (item) {
+      return '<button type="button" class="catalog-nav-item' +
+        (item.key === "repair" ? " repair-nav" : "") +
+        (state.navFilter === item.key ? " active" : "") +
+        '" data-nav="' + item.key + '">' + esc(item.label) + "</button>";
+    }).join("");
+    bar.querySelectorAll("[data-nav]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-nav");
+        if (key === "repair") {
+          var serviceGrid = document.querySelector(".service-grid");
+          if (serviceGrid) serviceGrid.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        state.navFilter = key;
+        if (key === "all") state.category = "all";
+        renderCatalogNav();
+        renderCategories();
+        renderProducts();
+        var catalogSection = document.querySelector(".catalog");
+        if (catalogSection) catalogSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }
+
   function productTags(p){return String(p.tags||"").split(/[,，、]/).map(function(s){return s.trim();}).filter(Boolean);}
   function brandOf(p){var n=String((p.name&&p.name["zh-Hant"])||p.name||"");return (n.split(" ")[0]||"其他");}
   function renderBrandPrice(){
@@ -402,6 +449,32 @@
   // ---------- 商品列表 ----------
   function visibleProducts() {
     var list = core.filterProducts(products, state.keyword, state.category);
+    if (state.navFilter !== "all") {
+      list = list.filter(function (p) {
+        var name = String((p.name && p.name["zh-Hant"]) || loc(p.name) || "").toLowerCase();
+        var tags = productTags(p);
+        var used = tags.indexOf("二手") >= 0;
+        var phone = p.category === "apple" || p.category === "samsung" || p.category === "android" ||
+          /iphone|galaxy|pixel|xiaomi|oppo|reno|手機|智慧型手機|smartphone/i.test(name);
+        var laptop = /macbook|筆電|laptop|電腦/i.test(name);
+        var tablet = /ipad|平板|tablet/i.test(name);
+        var speaker = /藍牙喇叭|卡拉ok|karaoke|藍牙音響|speaker/i.test(name);
+        var headphones = /藍牙耳機|耳機|headphone|airpods/i.test(name);
+        var watch = /智慧手錶|智能手錶|手錶|watch|穿戴/i.test(name);
+        var accessory = p.category === "accessory";
+        if (state.navFilter === "used-phone") return used && phone;
+        if (state.navFilter === "used-laptop") return used && laptop;
+        if (state.navFilter === "used-tablet") return used && tablet;
+        if (state.navFilter === "new-phone") return !used && phone;
+        if (state.navFilter === "new-tablet") return !used && tablet;
+        if (state.navFilter === "speaker") return speaker;
+        if (state.navFilter === "headphones") return headphones;
+        if (state.navFilter === "watch") return watch;
+        if (state.navFilter === "phone-accessory") return accessory && !laptop && !tablet && !watch && !headphones && !speaker;
+        if (state.navFilter === "computer-accessory") return accessory && (laptop || /鍵盤|滑鼠|轉接|dock|mouse|keyboard|computer|電腦/i.test(name));
+        return true;
+      });
+    }
     if (state.brand !== "all") {
       list = list.filter(function (p) { return brandOf(p) === state.brand; });
     }
@@ -428,7 +501,11 @@
     renderTags();
     var list = visibleProducts();
     var grid = document.getElementById("productGrid");
-    document.getElementById("noResult").hidden = list.length > 0;
+    var noResult = document.getElementById("noResult");
+    noResult.hidden = list.length > 0;
+    if (list.length === 0) {
+      document.getElementById("noResultText").textContent = state.navFilter === "all" ? t("noResult") : t("navEmpty");
+    }
     document.getElementById("productCount").textContent = "共 " + list.length + " 項商品";
     grid.innerHTML = list.map(function (p) {
       var ins = installmentText(p);
@@ -1058,6 +1135,18 @@
 
   // ---------- 事件綁定 ----------
   function bind() {
+    var noResultReset = document.getElementById("noResultReset");
+    if (noResultReset) noResultReset.addEventListener("click", function () {
+      state.navFilter = "all";
+      state.category = "all";
+      state.brand = "all";
+      state.priceRange = "all";
+      state.tag = "";
+      renderCatalogNav();
+      renderCategories();
+      renderProducts();
+      document.querySelector(".catalog").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     document.querySelectorAll("[data-service]").forEach(function (card) {
       card.addEventListener("click", function () {
         openServiceModal(card.getAttribute("data-service"));
@@ -1081,6 +1170,7 @@
       state.lang = e.target.value;
       localStorage.setItem("catalog-lang", state.lang);
       applyStatic();
+      renderCatalogNav();
       renderCategories();
       renderProducts();
       renderCart();
@@ -1174,6 +1264,7 @@
 
   function renderAll() {
     applyStatic();
+    renderCatalogNav();
     renderCategories();
     renderProducts();
     renderCart();

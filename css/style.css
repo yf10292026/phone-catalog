@@ -64,6 +64,43 @@ h2 { font-size: 24px; font-weight: 600; letter-spacing: .04em; margin: 0 0 20px;
   -webkit-overflow-scrolling: touch; scrollbar-width: none;
 }
 .category-bar::-webkit-scrollbar { display: none; }
+.catalog-nav {
+  position: relative;
+  display: flex; align-items: center; gap: 4px;
+  width: 100%; max-width: 1080px; margin: 10px auto 0;
+  overflow-x: auto; white-space: nowrap;
+  margin-top: 14px; padding: 8px 2px;
+  background: rgba(255,255,255,.96);
+  border-bottom: 1px solid var(--line);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.catalog-nav::-webkit-scrollbar { display: none; }
+.catalog-nav-item {
+  flex: 1 0 auto; min-width: 0;
+  border: none; background: transparent; color: var(--ink);
+  padding: 7px 8px; cursor: pointer;
+  font-size: 13.5px; font-weight: 600;
+  text-align: center;
+}
+.catalog-nav-item.active {
+  color: #7a1220;
+  border-bottom: 2px solid #7a1220;
+}
+.catalog-nav-item.repair-nav { color: #b91c1c; }
+.catalog-nav-item.repair-nav.active { color: #7a1220; }
+@media (max-width: 760px) {
+  .catalog-nav {
+    gap: 2px;
+    scroll-snap-type: x proximity;
+  }
+  .catalog-nav-item {
+    flex: 0 0 auto;
+    min-width: max-content;
+    padding: 7px 10px;
+    scroll-snap-align: start;
+  }
+}
 .chip {
   flex: none; border: 1px solid var(--line); background: #fff; color: var(--ink);
   padding: 7px 18px; border-radius: 999px; font-size: 15px; cursor: pointer;
