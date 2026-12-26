@@ -216,6 +216,7 @@
     document.getElementById("detailAskLine").href = lineLink(askText(p));
     document.getElementById("installmentTable").innerHTML = installmentTableHtml(p);
     document.getElementById("detailModal").hidden = false;
+    updateDetailCounter();
   }
 
   // 分期試算表（0 頭期，現金價均分，實際依店家確認）
@@ -259,6 +260,28 @@
     } else {
       ctx.fillStyle = p.color || "#888"; ctx.fillRect(48, 48, 704, 520); drawText();
     }
+  }
+
+  // 上一款／下一款（依目前列表順序）與放大圖片
+  function stepDetail(delta) {
+    var list = visibleProducts();
+    if (!list.length) return;
+    var idx = list.map(function (p) { return p.id; }).indexOf(state.detailId);
+    idx = (idx + delta + list.length) % list.length;
+    openDetail(list[idx].id);
+  }
+  function updateDetailCounter() {
+    var list = visibleProducts();
+    var idx = list.map(function (p) { return p.id; }).indexOf(state.detailId);
+    document.getElementById("detailCounter").textContent =
+      list.length ? (idx + 1) + " / " + list.length : "";
+  }
+  function openZoom() {
+    var p = byId(state.detailId);
+    if (!p || !p.image) return;
+    var img = document.getElementById("zoomImg");
+    img.src = p.image; img.classList.remove("zoomed");
+    document.getElementById("zoomOverlay").hidden = false;
   }
   function closeDetail() { document.getElementById("detailModal").hidden = true; }
 
@@ -664,6 +687,11 @@
     document.getElementById("detailSaveImg").addEventListener("click", saveProductImage);
     document.getElementById("near711Btn").addEventListener("click", function () { findNearbyStore("7-ELEVEN"); });
     document.getElementById("nearFamilyBtn").addEventListener("click", function () { findNearbyStore("全家便利商店"); });
+    document.getElementById("prevProductBtn").addEventListener("click", function () { stepDetail(-1); });
+    document.getElementById("nextProductBtn").addEventListener("click", function () { stepDetail(1); });
+    document.getElementById("detailVisual").addEventListener("click", openZoom);
+    document.getElementById("zoomClose").addEventListener("click", function () { document.getElementById("zoomOverlay").hidden = true; });
+    document.getElementById("zoomImg").addEventListener("click", function () { this.classList.toggle("zoomed"); });
     document.getElementById("logoutBtn").addEventListener("click", function () {
       state.member = null;
       localStorage.removeItem("catalog-member");
