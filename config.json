@@ -36,6 +36,11 @@
   },
   "bannerImage": "",
   "bannerLink": "",
+  "hero1Img": "assets/ads/mobile-new-test.jpg",
+  "hero2Img": "assets/ads/used-mobile-test.jpg",
+  "hero3Img": "assets/ads/remax-wearable-test.jpg",
+  "hero4Img": "assets/ads/tablet-test.jpg",
+  "hero5Img": "assets/ads/laptop-test.jpg",
   "repairShippingBody": {
     "zh-Hant": "外縣市維修可寄送：先傳 LINE 確認型號與故障，包裝防撞後寄至門市地址，附姓名電話；維修完成寄回，運費另計。"
   },

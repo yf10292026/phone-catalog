@@ -21,6 +21,17 @@ window.I18N = {
     share: "分享型錄", shareCopy: "複製連結", copied: "連結已複製！", scanQr: "掃描 QR 開啟型錄",
     lineGreeting: "您好，我想詢問以下商品：", lineAskOne: "您好，我想詢問這件商品：",
     footerNote: "價格與庫存以門市即時回覆為準。"
+    , serviceScreenTitle:"螢幕維修", serviceScreenDesc:"先傳照片與型號，檢測後報價。",
+    serviceBatteryTitle:"電池更換", serviceBatteryDesc:"確認才動工，維修有保固。",
+    serviceBoardTitle:"主機板維修", serviceBoardDesc:"免費檢測、快速報價。",
+    serviceDataTitle:"資料救援", serviceDataDesc:"私訊我們評估狀況。",
+    servicePickupTitle:"門市自取", servicePickupDesc:"台中市中區綠川西街135號3樓",
+    serviceConvenienceTitle:"超商取貨", serviceConvenienceDesc:"賣貨便下單，超商取貨付款。",
+    serviceDeliveryTitle:"宅配到府", serviceDeliveryDesc:"先透過 LINE 確認庫存與價格。",
+    serviceViewFlow:"查看流程 ›", serviceViewPickup:"查看門市資訊 ›",
+    serviceSteps:"服務流程", serviceLineAsk:"透過 LINE 詢問", serviceCall:"一鍵撥打",
+    serviceNavigate:"查看路線並開始導航", serviceShipping:"寄送商品維修", serviceEnlarge:"放大收件資料給店員看", serviceShippingAddress:"寄送維修收件資料",
+    serviceClose:"關閉"
   },
   "th": {
     catalog: "แคตตาล็อกสินค้า", searchPh: "ค้นหาสินค้า…",
@@ -40,6 +51,17 @@ window.I18N = {
     share: "แชร์แคตตาล็อก", shareCopy: "คัดลอกลิงก์", copied: "คัดลอกแล้ว!", scanQr: "สแกน QR",
     lineGreeting: "สวัสดีครับ สอบถามสินค้าต่อไปนี้:", lineAskOne: "สวัสดีครับ สอบถามสินค้านี้:",
     footerNote: "ราคาและสต็อกเป็นไปตามที่ร้านยืนยัน"
+    , serviceScreenTitle:"ซ่อมหน้าจอ", serviceScreenDesc:"ส่งรูปและรุ่นก่อน ตรวจสอบและเสนอราคา",
+    serviceBatteryTitle:"เปลี่ยนแบตเตอรี่", serviceBatteryDesc:"ยืนยันก่อนซ่อม มีรับประกันงานซ่อม",
+    serviceBoardTitle:"ซ่อมเมนบอร์ด", serviceBoardDesc:"ตรวจเช็คฟรี รายงานราคาสำหรับการซ่อม",
+    serviceDataTitle:"กู้ข้อมูล", serviceDataDesc:"ส่งข้อความหาเราเพื่อประเมินสถานะ",
+    servicePickupTitle:"รับสินค้าหน้าร้าน", servicePickupDesc:"135 ถนนลู่ชวนตะวันตก เขตกลาง ไทจง ชั้น 3",
+    serviceConvenienceTitle:"รับที่ร้านสะดวกซื้อ", serviceConvenienceDesc:"สั่งผ่านระบบแล้วชำระเมื่อรับของ",
+    serviceDeliveryTitle:"จัดส่งถึงบ้าน", serviceDeliveryDesc:"ยืนยันสต็อกและราคากับร้านผ่าน LINE",
+    serviceViewFlow:"ดูขั้นตอน ›", serviceViewPickup:"ดูข้อมูลร้าน ›",
+    serviceSteps:"ขั้นตอนบริการ", serviceLineAsk:"สอบถามผ่าน LINE", serviceCall:"โทรทันที",
+    serviceNavigate:"ดูเส้นทางและเริ่มนำทาง", serviceShipping:"ส่งสินค้ามาซ่อม", serviceEnlarge:"ขยายข้อมูลผู้รับ", serviceShippingAddress:"ข้อมูลผู้รับสำหรับส่งสินค้ามาซ่อม",
+    serviceClose:"ปิด"
   },
   "vi": {
     catalog: "Danh mục sản phẩm", searchPh: "Tìm sản phẩm…",
@@ -59,6 +81,17 @@ window.I18N = {
     share: "Chia sẻ", shareCopy: "Sao chép liên kết", copied: "Đã sao chép!", scanQr: "Quét QR",
     lineGreeting: "Xin chào, tôi muốn hỏi các sản phẩm sau:", lineAskOne: "Xin chào, tôi muốn hỏi sản phẩm này:",
     footerNote: "Giá và tồn kho theo xác nhận của cửa hàng."
+    , serviceScreenTitle:"Sửa màn hình", serviceScreenDesc:"Gửi ảnh và mẫu máy trước, kiểm tra rồi báo giá",
+    serviceBatteryTitle:"Thay pin", serviceBatteryDesc:"Xác nhận mới tiến hành, sửa chữa có bảo hành",
+    serviceBoardTitle:"Sửa bo mạch", serviceBoardDesc:"Kiểm tra miễn phí, báo giá nhanh",
+    serviceDataTitle:"Cứu dữ liệu", serviceDataDesc:"Nhắn tin để chúng tôi đánh giá tình trạng",
+    servicePickupTitle:"Tự đến cửa hàng", servicePickupDesc:"135 Đường Lục Xuyên Tây, Trung tâm Đài Trung, tầng 3",
+    serviceConvenienceTitle:"Nhận tại cửa hàng tiện lợi", serviceConvenienceDesc:"Đặt hàng, nhận tại cửa hàng tiện lợi và thanh toán",
+    serviceDeliveryTitle:"Giao tận nhà", serviceDeliveryDesc:"Xác nhận hàng tồn kho và giá qua LINE",
+    serviceViewFlow:"Xem quy trình ›", serviceViewPickup:"Xem thông tin cửa hàng ›",
+    serviceSteps:"Quy trình dịch vụ", serviceLineAsk:"Hỏi qua LINE", serviceCall:"Gọi ngay",
+    serviceNavigate:"Xem tuyến đường và bắt đầu dẫn đường", serviceShipping:"Gửi hàng sửa", serviceEnlarge:"Phóng to địa chỉ nhận", serviceShippingAddress:"Thông tin người nhận hàng gửi sửa",
+    serviceClose:"Đóng"
   },
   "id": {
     catalog: "Katalog Produk", searchPh: "Cari produk…",
@@ -78,5 +111,16 @@ window.I18N = {
     share: "Bagikan katalog", shareCopy: "Salin tautan", copied: "Tersalin!", scanQr: "Pindai QR",
     lineGreeting: "Halo, saya ingin bertanya produk berikut:", lineAskOne: "Halo, saya ingin bertanya produk ini:",
     footerNote: "Harga dan stok sesuai konfirmasi toko."
+    , serviceScreenTitle:"Perbaikan layar", serviceScreenDesc:"Kirim foto dan model terlebih dahulu, diperiksa lalu dihargai",
+    serviceBatteryTitle:"Penggantian baterai", serviceBatteryDesc:"Dikerjakan setelah konfirmasi, perbaikan memiliki garansi",
+    serviceBoardTitle:"Perbaikan papan utama", serviceBoardDesc:"Pemeriksaan gratis, penawaran cepat",
+    serviceDataTitle:"Pemulihan data", serviceDataDesc:"Kirim pesan untuk penilaian kondisi",
+    servicePickupTitle:"Ambil di toko", servicePickupDesc:"135 Jalan Lüchuan Barat, distrik tengah Taichung, lantai 3",
+    serviceConvenienceTitle:"Ambil di minimarket", serviceConvenienceDesc:"Pesan lalu ambil dan bayar di minimarket",
+    serviceDeliveryTitle:"Diantar ke rumah", serviceDeliveryDesc:"Konfirmasi stok dan harga melalui LINE",
+    serviceViewFlow:"Lihat proses ›", serviceViewPickup:"Lihat info toko ›",
+    serviceSteps:"Proses layanan", serviceLineAsk:"Tanya lewat LINE", serviceCall:"Telepon sekarang",
+    serviceNavigate:"Lihat rute dan mulai navigasi", serviceShipping:"Kirim barang untuk diperbaiki", serviceEnlarge:"Perbesar alamat penerima", serviceShippingAddress:"Data penerima untuk pengiriman perbaikan",
+    serviceClose:"Tutup"
   }
 };

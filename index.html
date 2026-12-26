@@ -63,21 +63,33 @@
     <div class="hero-text"><span class="hero-tag" id="heroTag">本週主推</span>
       <h2 id="heroTitle">泰信e3c通訊</h2><p id="heroDesc">手機 · 電腦 · 3C產品專賣店，現金價、庫存、分期一次看。</p>
       <a class="hero-cta" href="#productGrid">立即選購</a></div>
-    <div class="hero-img"><img id="heroImg" src="https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/iphone17-pro-max/orange-9456.jpg" alt=""></div>
+    <div class="hero-img"><img id="heroImg" src="assets/ads/mobile-new-test.jpg" alt=""></div>
     <div class="hero-controls"><button id="heroPause" type="button">⏸</button><button id="heroPrev" type="button">‹</button><button id="heroNext" type="button">›</button></div>
   </section>
   <nav class="hero-tabs" id="heroTabs"></nav>
   <div class="sync-bar"><span id="syncText">價格與庫存以門市即時回覆為準</span><button id="refreshBtn" type="button">🔄 即時更新資訊</button><a href="https://line.me/R/ti/p/@482wdgfp" target="_blank" rel="noopener">LINE 確認庫存</a></div>
-  <section class="service-grid">
-    <article><h3>📱 螢幕維修</h3><p>先傳照片與型號，檢測後報價。</p></article>
-    <article><h3>🔋 電池更換</h3><p>確認才動工，維修有保固。</p></article>
-    <article><h3>🛠 主機板維修</h3><p>免費檢測、快速報價。</p></article>
-    <article><h3>💾 資料救援</h3><p>私訊我們評估狀況。</p></article>
-  </section>
-  <section class="service-grid">
-    <article><h3>🏪 門市自取</h3><p>台中市中區綠川西街135號3樓</p></article>
-    <article><h3>🏪 超商取貨</h3><p>賣貨便下單，超商取貨付款。</p></article>
-    <article><h3>🚚 宅配到府</h3><p>先透過 LINE 確認庫存與價格。</p></article>
+  <section class="service-grid" aria-label="服務項目">
+    <button class="service-card" type="button" data-service="screen" aria-haspopup="dialog" title="查看螢幕維修流程">
+      <span class="service-card-icon" aria-hidden="true">📱</span><span class="service-card-title">螢幕維修</span><span class="service-card-desc">先傳照片與型號，檢測後報價。</span><span class="service-card-action">查看流程 ›</span>
+    </button>
+    <button class="service-card" type="button" data-service="battery" aria-haspopup="dialog" title="查看電池更換流程">
+      <span class="service-card-icon" aria-hidden="true">🔋</span><span class="service-card-title">電池更換</span><span class="service-card-desc">確認才動工，維修有保固。</span><span class="service-card-action">查看流程 ›</span>
+    </button>
+    <button class="service-card" type="button" data-service="board" aria-haspopup="dialog" title="查看主機板維修流程">
+      <span class="service-card-icon" aria-hidden="true">🛠</span><span class="service-card-title">主機板維修</span><span class="service-card-desc">免費檢測、快速報價。</span><span class="service-card-action">查看流程 ›</span>
+    </button>
+    <button class="service-card" type="button" data-service="data" aria-haspopup="dialog" title="查看資料救援流程">
+      <span class="service-card-icon" aria-hidden="true">💾</span><span class="service-card-title">資料救援</span><span class="service-card-desc">私訊我們評估狀況。</span><span class="service-card-action">查看流程 ›</span>
+    </button>
+    <button class="service-card" type="button" data-service="pickup" aria-haspopup="dialog" title="查看門市自取資訊與導航">
+      <span class="service-card-icon" aria-hidden="true">🏪</span><span class="service-card-title">門市自取</span><span class="service-card-desc">台中市中區綠川西街135號3樓</span><span class="service-card-action">查看門市資訊 ›</span>
+    </button>
+    <button class="service-card" type="button" data-service="convenience" aria-haspopup="dialog" title="查看超商取貨流程">
+      <span class="service-card-icon" aria-hidden="true">🏪</span><span class="service-card-title">超商取貨</span><span class="service-card-desc">賣貨便下單，超商取貨付款。</span><span class="service-card-action">查看流程 ›</span>
+    </button>
+    <button class="service-card" type="button" data-service="delivery" aria-haspopup="dialog" title="查看宅配到府流程">
+      <span class="service-card-icon" aria-hidden="true">🚚</span><span class="service-card-title">宅配到府</span><span class="service-card-desc">先透過 LINE 確認庫存與價格。</span><span class="service-card-action">查看流程 ›</span>
+    </button>
   </section>
   <section class="catalog">
     <h2 data-i18n="catalog">商品型錄</h2>
@@ -159,6 +171,31 @@
 </footer>
 <a class="float-wa" href="https://wa.me/886911732437?text=%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E8%A9%A2%E5%95%8F%E6%89%8B%E6%A9%9F" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></a>
 <a class="float-line" href="https://line.me/R/ti/p/@482wdgfp" target="_blank" rel="noopener" aria-label="LINE">LINE</a>
+
+<!-- 服務流程彈窗 -->
+<div id="serviceModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close-service></div>
+  <div class="modal-card service-modal-card" role="dialog" aria-modal="true" aria-labelledby="serviceModalTitle">
+    <button class="modal-close" type="button" data-close-service aria-label="關閉">✕</button>
+    <div class="detail-body service-modal-body">
+      <h3 id="serviceModalTitle"></h3>
+      <p id="serviceModalIntro" class="service-modal-intro"></p>
+      <ol id="serviceModalSteps" class="service-steps"></ol>
+      <div id="serviceModalExtra"></div>
+      <div id="serviceModalActions" class="service-modal-actions"></div>
+    </div>
+  </div>
+</div>
+
+<div id="shippingAddressOverlay" class="address-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="shippingAddressTitle">
+  <button id="shippingAddressClose" class="modal-close address-close" type="button" aria-label="關閉">✕</button>
+  <div class="address-overlay-card">
+    <h3 id="shippingAddressTitle" data-i18n="serviceShippingAddress">寄送維修收件資料</h3>
+    <div class="address-big"><strong>收件地址</strong><span>402 台中市南區工學路59巷13號7樓之2</span></div>
+    <div class="address-big"><strong>收件人</strong><span>李秀春先生</span></div>
+    <div class="address-big"><strong>電話</strong><a href="tel:0930693069">0930693069</a></div>
+  </div>
+</div>
 
 <!-- 商品詳情 -->
 <div id="detailModal" class="modal" hidden>
@@ -327,6 +364,7 @@
 <script src="js/products.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/catalog-core.js"></script>
+<script src="js/image-utils.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

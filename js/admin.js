@@ -258,7 +258,7 @@
     var img = f.elements.image.value.trim();
     var box = $("imagePreview");
     if (img) {
-      box.innerHTML = '<img src="' + esc(img) + '" alt="預覽">';
+      box.innerHTML = '<img src="' + esc(window.CatalogImageUtils.normalizeImageUrl(img, 1200)) + '" alt="預覽">';
       box.style.background = "#f7f7f5";
     } else {
       box.innerHTML = "📱";

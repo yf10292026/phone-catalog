@@ -56,7 +56,7 @@
       "category": "accessory",
       "price": 35900,
       "stock": 1,
-      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/macbook-air-m5/front.jpg",
+      "image": "assets/demo/macbook-air-test.jpg",
       "tags": "",
       "published": true
     },
@@ -71,7 +71,7 @@
       "category": "apple",
       "price": 44900,
       "stock": 1,
-      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/iphone17-pro-max/orange-9456.jpg",
+      "image": "assets/demo/iphone-new-test.jpg",
       "tags": "熱門",
       "published": true
     },
@@ -86,7 +86,7 @@
       "category": "samsung",
       "price": 39900,
       "stock": 1,
-      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/products/9636.jpg",
+      "image": "assets/demo/samsung-phone-test.jpg",
       "tags": "",
       "published": true
     },
@@ -101,7 +101,7 @@
       "category": "samsung",
       "price": 18900,
       "stock": 1,
-      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/products/9620.jpg",
+      "image": "assets/demo/used-phone-test.jpg",
       "tags": "二手",
       "published": true
     },
@@ -116,7 +116,7 @@
       "category": "samsung",
       "price": 9900,
       "stock": 1,
-      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/products/9613-adjusted.jpg",
+      "image": "assets/demo/charging-phone-test.jpg",
       "tags": "",
       "published": true
     },
@@ -131,7 +131,7 @@
       "category": "samsung",
       "price": 7900,
       "stock": 1,
-      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/products/9607.jpg",
+      "image": "assets/demo/samsung-phone-test.jpg",
       "tags": "",
       "published": true
     },
@@ -146,7 +146,7 @@
       "category": "apple",
       "price": 13900,
       "stock": 1,
-      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/products/9601.jpg",
+      "image": "assets/demo/tablet-test.jpg",
       "tags": "",
       "published": true
     },
@@ -161,7 +161,7 @@
       "category": "apple",
       "price": 11900,
       "stock": 1,
-      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/products/9596.jpg",
+      "image": "assets/demo/used-phone-test.jpg",
       "tags": "二手",
       "published": true
     },
@@ -176,7 +176,7 @@
       "category": "apple",
       "price": 6900,
       "stock": 1,
-      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/products/9585.jpg",
+      "image": "assets/demo/charging-phone-test.jpg",
       "tags": "二手",
       "published": true
     }

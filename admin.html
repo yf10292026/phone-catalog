@@ -58,25 +58,26 @@
   <form id="productForm" class="card" hidden>
     <h2 id="formTitle">新增商品</h2>
     <div class="form-grid">
-      <label><span data-at="fId">編號</span> *<input name="id" required placeholder="例如 IP16P-256"></label>
+      <label><span data-at="fId">編號</span> *<input name="id" required placeholder="例如 IP16P-256"><span class="hint">必填；英文小寫或數字與連字號，勿改既有編號避免舊連結失效。</span></label>
       <div class="wide"><span class="field-label" data-at="fName">名稱</span> *<span class="hint" data-at="requiredZh"></span><div id="nameFields" class="lang-fields"></div></div>
       <label><span data-at="fCategory">分類</span> *
         <span class="inline-row">
           <select name="category" id="formCategory"></select>
           <button type="button" id="addCategoryBtn" class="btn-ghost" data-at="newCategory">＋ 新分類</button>
         </span>
+        <span class="hint">分類選項會改前台分類篩選；品牌請統一用 Apple／Samsung，不要填 iPhone／MacBook 型號名。</span>
       </label>
-      <label><span data-at="fPrice">現金價 NT$</span> *<input name="price" type="number" min="0" step="1" required></label>
+      <label><span data-at="fPrice">現金價 NT$</span> *<input name="price" type="number" min="0" step="1" required><span class="hint">必填；輸入純數字，不含 NT$、逗號或小數；商品卡與詳情顯示。</span></label>
       <label><span data-at="fStock">庫存</span> *<input name="stock" type="number" min="0" step="1" required>
         <span class="hint" data-at="stockHint">填 0 前台顯示缺貨</span></label>
-      <label><span data-at="fImage">圖片網址</span><input name="image" type="url" placeholder="https://…（留空用色塊）"></label>
+      <label><span data-at="fImage">圖片網址</span><input name="image" placeholder="貼上 Google Drive 共用連結"><span class="hint">上傳 Google Drive 圖片並設為「知道連結的任何人可檔案檢視」，再複製連結貼這裡；商品圖建議 1200×1200、單張小於 500KB。未開共用會破圖。</span></label>
       <label><span data-at="fColor">色塊顏色</span><input name="color" type="color" value="#5a6b7a"></label>
-      <label><span data-at="fDown">分期首付</span><input name="down" type="number" min="0" step="1" value="0"></label>
+      <label><span data-at="fDown">分期首付</span><input name="down" type="number" min="0" step="1" value="0"><span class="hint">選填；分期首付純數字，配件可填 0。</span></label>
       <label><span data-at="fMonthly">分期月付</span><input name="monthly" type="number" min="0" step="1" value="0">
         <span class="hint" data-at="monthlyHint">配件等不分期填 0</span></label>
-      <label><span data-at="fTerms">分期期數</span><input name="terms" type="number" min="0" step="1" value="0"></label>
+      <label><span data-at="fTerms">分期期數</span><input name="terms" type="number" min="0" step="1" value="0"><span class="hint">選填；填期數，例如 3、12、24；配件可填 0。</span></label>
       <button id="usedTemplateBtn" type="button" class="btn-ghost">二手手機範本</button>
-      <label class="wide">標籤（逗號分隔，例如：熱門,新品,分期0利率）<input name="tags" placeholder="熱門,新品"></label>
+      <label class="wide">標籤（逗號分隔，例如：熱門,新品,分期0利率）<input name="tags" placeholder="熱門,新品"><span class="hint">選填；以中文逗號或英文逗號分隔，前台顯示標籤篩選列。</span></label>
       <div class="wide"><span class="field-label" data-at="fSpecs">規格</span><div id="specsFields" class="lang-fields"></div></div>
       <label class="check-row wide">
         <input name="published" type="checkbox" checked> <span data-at="fPublished">上架（取消勾選 = 下架，前台不顯示）</span>
@@ -109,33 +110,33 @@
   <form id="storeForm" class="card">
     <h2 data-at="storeTitle">店家設定</h2>
     <div class="form-grid">
-      <div class="wide"><span class="field-label" data-at="fStoreName">手機行名稱</span> *<div id="storeNameFields" class="lang-fields"></div></div>
-      <div class="wide"><span class="field-label" data-at="fSlogan">標語</span><div id="sloganFields" class="lang-fields"></div></div>
-      <div class="wide"><span class="field-label" data-at="fHours">營業時間</span><div id="businessHoursFields" class="lang-fields"></div></div>
-      <label><span data-at="fLineId">LINE 官方帳號 ID</span> *<input name="lineOfficialId" required placeholder="不含 @，例如 example123"></label>
-      <label><span data-at="fPhone">電話</span><input name="phone"></label>
-      <label class="wide"><span data-at="fAddress">地址</span><input name="address"></label>
-      <label>分期門檻（以下不提供分期）<input name="installmentMin" type="number" min="0" step="100"></label>
-      <label>中額期數<input name="installmentMidTerms" type="number" min="1" step="1"></label>
-      <label>高額門檻<input name="installmentHigh" type="number" min="0" step="100"></label>
-      <label>高額期數<input name="installmentHighTerms" type="number" min="1" step="1"></label>
-      <label class="wide">Facebook 粉專連結<input name="facebookUrl" type="url" placeholder="https://www.facebook.com/…"></label>
-      <label class="wide"><span data-at="fMapUrl">Google 地圖連結</span><input name="mapUrl" type="url"></label>
-      <label class="wide"><span data-at="fMapQuery">地圖嵌入查詢（地址或店名）</span><input name="mapQuery"></label>
-      <label><span data-at="fCurrency">幣別</span><input name="currency" value="NT$"></label>
+      <div class="wide"><span class="field-label" data-at="fStoreName">手機行名稱</span> *<span class="hint">必填；繁中必填，前台頁首與頁尾顯示，可填四語。</span><div id="storeNameFields" class="lang-fields"></div></div>
+      <div class="wide"><span class="field-label" data-at="fSlogan">標語</span><span class="hint">選填；會顯示在頁首店名下方，可填四語。</span><div id="sloganFields" class="lang-fields"></div></div>
+      <div class="wide"><span class="field-label" data-at="fHours">營業時間</span><span class="hint">選填；可填四語，前台頁首與聯絡區顯示。</span><div id="businessHoursFields" class="lang-fields"></div></div>
+      <label><span data-at="fLineId">LINE 官方帳號 ID</span> *<input name="lineOfficialId" required placeholder="不含 @，例如 example123"><span class="hint">必填；只填不含 @ 的帳號 ID，不要貼完整網址。</span></label>
+      <label><span data-at="fPhone">電話</span><input name="phone" placeholder="0926-074-055"><span class="hint">選填；前台撥打與聯絡區顯示；請保留門市實際號碼。</span></label>
+      <label class="wide"><span data-at="fAddress">地址</span><input name="address" placeholder="台中市中區綠川西街135號"><span class="hint">選填；完整中文地址，前台聯絡區與地圖查詢使用。</span></label>
+      <label>分期門檻（以下不提供分期）<input name="installmentMin" type="number" min="0" step="100"><span class="hint">低於此金額不提供分期，純數字。</span></label>
+      <label>中額期數<input name="installmentMidTerms" type="number" min="1" step="1"><span class="hint">達門檻但低於高額門檻時使用，例如 3 或 6 期。</span></label>
+      <label>高額門檻<input name="installmentHigh" type="number" min="0" step="100"><span class="hint">達此金額以上套用高額期數。</span></label>
+      <label>高額期數<input name="installmentHighTerms" type="number" min="1" step="1"><span class="hint">高額商品的期數，例如 12 或 24 期。</span></label>
+      <label class="wide">Facebook 粉專連結<input name="facebookUrl" type="url" placeholder="https://www.facebook.com/…"><span class="hint">選填；填完整 https 粉專頁網址，前台聯絡區顯示。</span></label>
+      <label class="wide"><span data-at="fMapUrl">Google 地圖連結</span><input name="mapUrl" type="url"><span class="hint">選填；填 Google Maps https 完整連結，前台「導航」使用。</span></label>
+      <label class="wide"><span data-at="fMapQuery">地圖嵌入查詢（地址或店名）</span><input name="mapQuery"><span class="hint">選填；填完整地址或店名，前台地圖嵌入與地圖查詢使用。</span></label>
+      <label><span data-at="fCurrency">幣別</span><input name="currency" value="NT$"><span class="hint">建議 NT$；會加在商品價格與合計前。</span></label>
       <label class="wide">Apps Script 網址<input name="appsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
       <label>LINE Login 頻道 ID<input name="lineLoginChannelId" placeholder="沒填用範例假登入"></label>
-      <label class="wide">頁尾廣告文字<input name="footerAdText"></label>
-      <label class="wide">頁尾廣告連結<input name="footerAdLink" type="url"></label>
-      <label>頁尾廣告 LINE<input name="footerAdLine"></label>
-      <label class="wide">活動橫幅圖片網址<input name="bannerImage" type="url" placeholder="留空只顯示文字"></label>
-      <label class="wide">活動橫幅連結<input name="bannerLink" type="url"></label>
-      <p class="wide muted">廣告輪播（5則）：建議圖檔 1200×800px（3:2）、JPG/PNG/WebP、單張小於 500KB；圖片等比例縮入框內不裁切，重要內容置中。留空用預設。</p>
-<label>廣告1標籤<input name="hero1Tag"></label><label>廣告1分頁名稱<input name="hero1Tab"></label><label class="wide">廣告1標題<input name="hero1Title"></label><label class="wide">廣告1描述<input name="hero1Desc"></label><label class="wide">廣告1圖檔連結<input name="hero1Img" type="url"></label>
-<label>廣告2標籤<input name="hero2Tag"></label><label>廣告2分頁名稱<input name="hero2Tab"></label><label class="wide">廣告2標題<input name="hero2Title"></label><label class="wide">廣告2描述<input name="hero2Desc"></label><label class="wide">廣告2圖檔連結<input name="hero2Img" type="url"></label>
-<label>廣告3標籤<input name="hero3Tag"></label><label>廣告3分頁名稱<input name="hero3Tab"></label><label class="wide">廣告3標題<input name="hero3Title"></label><label class="wide">廣告3描述<input name="hero3Desc"></label><label class="wide">廣告3圖檔連結<input name="hero3Img" type="url"></label>
-<label>廣告4標籤<input name="hero4Tag"></label><label>廣告4分頁名稱<input name="hero4Tab"></label><label class="wide">廣告4標題<input name="hero4Title"></label><label class="wide">廣告4描述<input name="hero4Desc"></label><label class="wide">廣告4圖檔連結<input name="hero4Img" type="url"></label>
-<label>廣告5標籤<input name="hero5Tag"></label><label>廣告5分頁名稱<input name="hero5Tab"></label><label class="wide">廣告5標題<input name="hero5Title"></label><label class="wide">廣告5描述<input name="hero5Desc"></label><label class="wide">廣告5圖檔連結<input name="hero5Img" type="url"></label>
+      <label class="wide">頁尾廣告文字<input name="footerAdText"><span class="hint">選填；頁尾顯示的廣告文案，例如工作室名稱。</span></label>
+      <label class="wide">頁尾廣告連結<input name="footerAdLink" type="url"><span class="hint">選填；完整 https 網址，點頁尾廣告文字時開啟。</span></label>
+      <label>頁尾廣告 LINE<input name="footerAdLine"><span class="hint">選填；填 LINE 帳號或顯示文字，不是密碼或 token。</span></label>
+      <label class="wide">活動橫幅圖片網址<input name="bannerImage" placeholder="貼上 Google Drive 共用連結"><span class="hint">上傳圖片到 Google Drive、共用為「知道連結的任何人可檔案檢視」、複製連結貼這裡；建議 1200×800、單張小於 500KB。</span></label>
+      <label class="wide">活動橫幅連結<input name="bannerLink" type="url"><span class="hint">選填；完整 https 網址，點橫幅時開啟。</span></label>
+      <p class="wide muted">廣告輪播（5則）：上傳到 Google Drive，共用為「知道連結的任何人可檔案檢視」，複製連結貼下面；建議 1200×800、單張小於 500KB。Drive 流量大可能限流，維護者可將主廣告放專案較穩定。儲存後按發布，前台重新整理確認；可在 https://drive.google.com/drive/quota 查看儲存空間與流量資訊。</p>
+<label>廣告1標籤<input name="hero1Tag"><span class="hint">標籤會在輪播上顯示。</span></label><label>廣告1分頁名稱<input name="hero1Tab"><span class="hint">底部切換名稱。</span></label><label class="wide">廣告1標題<input name="hero1Title"></label><label class="wide">廣告1描述<input name="hero1Desc"></label><label class="wide">廣告1圖檔連結<input name="hero1Img" placeholder="貼上 Google Drive 共用連結"><span class="hint">手機新機主圖；建議 1200×800。</span></label>
+<label>廣告2標籤<input name="hero2Tag"></label><label>廣告2分頁名稱<input name="hero2Tab"></label><label class="wide">廣告2標題<input name="hero2Title"></label><label class="wide">廣告2描述<input name="hero2Desc"></label><label class="wide">廣告2圖檔連結<input name="hero2Img" placeholder="貼上 Google Drive 共用連結"><span class="hint">二手手機主圖；建議 1200×800。</span></label>
+<label>廣告3標籤<input name="hero3Tag"></label><label>廣告3分頁名稱<input name="hero3Tab"></label><label class="wide">廣告3標題<input name="hero3Title"></label><label class="wide">廣告3描述<input name="hero3Desc"></label><label class="wide">廣告3圖檔連結<input name="hero3Img" placeholder="貼上 Google Drive 共用連結"><span class="hint">穿戴／配件主圖；建議 1200×800。</span></label>
+<label>廣告4標籤<input name="hero4Tag"></label><label>廣告4分頁名稱<input name="hero4Tab"></label><label class="wide">廣告4標題<input name="hero4Title"></label><label class="wide">廣告4描述<input name="hero4Desc"></label><label class="wide">廣告4圖檔連結<input name="hero4Img" placeholder="貼上 Google Drive 共用連結"><span class="hint">平板主圖；建議 1200×800。</span></label>
+<label>廣告5標籤<input name="hero5Tag"></label><label>廣告5分頁名稱<input name="hero5Tab"></label><label class="wide">廣告5標題<input name="hero5Title"></label><label class="wide">廣告5描述<input name="hero5Desc"></label><label class="wide">廣告5圖檔連結<input name="hero5Img" placeholder="貼上 Google Drive 共用連結"><span class="hint">筆電主圖；建議 1200×800。</span></label>
 <div class="wide"><span class="field-label">活動橫幅文字</span><div id="bannerTextFields" class="lang-fields"></div></div>
       <div class="wide"><span class="field-label">維修寄送說明</span><div id="repairShippingBodyFields" class="lang-fields"></div></div>
       <div class="wide"><span class="field-label">分期文件清單</span><div id="installmentDocsBodyFields" class="lang-fields"></div></div>
@@ -195,6 +196,7 @@
 <script src="js/config.js"></script>
 <script src="js/products.js"></script>
 <script src="js/catalog-core.js"></script>
+<script src="js/image-utils.js"></script>
 <script src="js/admin-i18n.js"></script>
 <script src="js/admin.js"></script>
 </body>

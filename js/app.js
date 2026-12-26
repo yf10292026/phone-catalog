@@ -6,6 +6,10 @@
 (function () {
   "use strict";
   var core = window.CatalogCore;
+  var imageUtils = window.CatalogImageUtils;
+  function displayImageUrl(value, size) {
+    return imageUtils ? imageUtils.normalizeImageUrl(value, size) : value;
+  }
   var cfg = window.STORE_CONFIG;
   var fallbackCatalog = core.normalizeCatalog({
     categories: (window.CATEGORIES || []).filter(function (c) { return c !== "all"; })
@@ -77,7 +81,7 @@
   }
   function visualHtml(p) {
     if (p.image) {
-      return '<img data-product-image="' + esc(p.id) + '" src="' + esc(p.image) +
+      return '<img data-product-image="' + esc(p.id) + '" src="' + esc(displayImageUrl(p.image, 1200)) +
         '" alt="' + esc(loc(p.name)) + '">';
     }
     return fallbackVisualHtml(p);
@@ -123,7 +127,7 @@
       document.getElementById("banner").hidden = false;
       document.getElementById("bannerText").textContent = bannerText;
       var bimg = document.getElementById("bannerImg");
-      if (cfg.bannerImage) { bimg.src = cfg.bannerImage; bimg.hidden = false; }
+      if (cfg.bannerImage) { bimg.src = displayImageUrl(cfg.bannerImage, 1600); bimg.hidden = false; }
       if (cfg.bannerLink) document.getElementById("bannerLink").href = cfg.bannerLink;
     }
     document.getElementById("repairShippingBody").textContent = loc(cfg.repairShippingBody);
@@ -145,7 +149,213 @@
     document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
       el.placeholder = t(el.getAttribute("data-i18n-ph"));
     });
+    var shippingAddressTitle = document.getElementById("shippingAddressTitle");
+    if (shippingAddressTitle) shippingAddressTitle.textContent = t("serviceShippingAddress");
     document.getElementById("langSelect").value = state.lang;
+    var serviceCardKeys = {
+      screen: ["serviceScreenTitle", "serviceScreenDesc", "serviceViewFlow"],
+      battery: ["serviceBatteryTitle", "serviceBatteryDesc", "serviceViewFlow"],
+      board: ["serviceBoardTitle", "serviceBoardDesc", "serviceViewFlow"],
+      data: ["serviceDataTitle", "serviceDataDesc", "serviceViewFlow"],
+      pickup: ["servicePickupTitle", "servicePickupDesc", "serviceViewPickup"],
+      convenience: ["serviceConvenienceTitle", "serviceConvenienceDesc", "serviceViewFlow"],
+      delivery: ["serviceDeliveryTitle", "serviceDeliveryDesc", "serviceViewFlow"]
+    };
+    document.querySelectorAll("[data-service]").forEach(function (card) {
+      var keys = serviceCardKeys[card.getAttribute("data-service")];
+      if (!keys) return;
+      card.querySelector(".service-card-title").textContent = t(keys[0]);
+      card.querySelector(".service-card-desc").textContent = t(keys[1]);
+      card.querySelector(".service-card-action").textContent = t(keys[2]);
+    });
+  }
+
+  // ---------- 服務流程彈窗 ----------
+  var serviceStoreAddressActual = "台中市中區綠川西街135號3樓265&275室";
+  var serviceStoreCoords = { lat: 24.1369, lng: 120.6841 };
+  var lastServiceKey = "";
+
+  var serviceContent = {
+    screen: {
+      "zh-Hant": { intro: "先傳照片與型號，檢測後報價。", steps: ["LINE 傳損傷照片與型號","店家檢測並報價","確認後維修（到店或寄送）","維修完成通知取件"], reminder: "維修費用與可行性以檢測結果為準。" },
+      "th": { intro: "ส่งรูปและรุ่นเครื่องก่อน ตรวจสอบแล้วเสนอราคา", steps: ["ส่งรูปความเสียหายและรุ่นผ่าน LINE","ร้านตรวจสอบและเสนอราคา","ยืนยันแล้วซ่อมที่ร้านหรือส่งมาซ่อม","แจ้งรับสินค้าหลังซ่อมเสร็จ"], reminder: "ค่าซ่อมและความเป็นไปได้ขึ้นอยู่กับผลตรวจสอบ" },
+      "vi": { intro: "Gửi ảnh và mẫu máy trước, kiểm tra rồi báo giá.", steps: ["Gửi ảnh hư hỏng và mẫu máy qua LINE","Cửa hàng kiểm tra và báo giá","Xác nhận rồi sửa tại cửa hàng hoặc gửi hàng","Thông báo nhận máy sau khi sửa xong"], reminder: "Chi phí và khả năng sửa chữa dựa trên kết quả kiểm tra." },
+      "id": { intro: "Kirim foto dan model terlebih dahulu, diperiksa lalu ditawarkan harganya.", steps: ["Kirim foto kerusakan dan model lewat LINE","Toko memeriksa dan memberikan penawaran","Konfirmasi lalu perbaiki di toko atau kirim barang","Diberitahu untuk mengambil setelah selesai"], reminder: "Biaya dan kelayakan perbaikan mengikuti hasil pemeriksaan." }
+    },
+    battery: {
+      "zh-Hant": { intro: "確認才動工，維修有保固。", steps: ["告知手機型號與電池狀況","確認報價","更換電池並檢測","取件"], reminder: "電池膨脹提醒：請勿擠壓或自行拆解，盡快聯絡店家。" },
+      "th": { intro: "ยืนยันก่อนดำเนินการ งานซ่อมมีรับประกัน", steps: ["แจ้งรุ่นและสภาพแบตเตอรี่","ยืนยันราคาก่อนดำเนินการ","เปลี่ยนและทดสอบแบตเตอรี่","มารับสินค้า"], reminder: "หากแบตเตอรี่บวม ห้ามกดหรือแยกชิ้นส่วน ให้ติดต่อร้านโดยเร็ว" },
+      "vi": { intro: "Chỉ làm khi khách xác nhận, dịch vụ sửa chữa có bảo hành.", steps: ["Cho biết loại máy và tình trạng pin","Xác nhận báo giá","Thay pin và kiểm tra","Nhận lại máy"], reminder: "Pin bị phồng: không bóp hoặc tháo rời, hãy liên hệ cửa hàng sớm." },
+      "id": { intro: "Pekerjaan dilakukan setelah konfirmasi, perbaikan memiliki garansi.", steps: ["Beritahu model dan kondisi baterai","Konfirmasi penawaran harga","Ganti baterai dan uji","Ambil barang"], reminder: "Baterai mengembang: jangan ditekan atau dibongkar; segera hubungi toko." }
+    },
+    board: {
+      "zh-Hant": { intro: "免費檢測、快速報價。", steps: ["描述故障狀況","店家檢測","確認報價後才維修","維修完成通知取件"], reminder: "檢測前請先備份資料；資料風險與可救程度由店家檢測後說明。" },
+      "th": { intro: "ตรวจเช็คฟรี รายงานราคาสำหรับการซ่อม", steps: ["บรรยายอาการเสีย","ร้านตรวจสอบ","ยืนยันราคาแล้วจึงซ่อม","แจ้งรับสินค้าหลังซ่อมเสร็จ"], reminder: "สำรองข้อมูลก่อนตรวจสอบ ความเสี่ยงข้อมูลจะอธิบายหลังตรวจสอบ" },
+      "vi": { intro: "Kiểm tra miễn phí, báo giá nhanh.", steps: ["Mô tả tình trạng hư hỏng","Cửa hàng kiểm tra","Xác nhận báo giá rồi mới sửa","Thông báo nhận máy sau khi sửa xong"], reminder: "Hãy sao lưu dữ liệu trước khi kiểm tra; rủi ro dữ liệu sẽ được giải thích sau kiểm tra." },
+      "id": { intro: "Pemeriksaan gratis dan penawaran cepat.", steps: ["Jelaskan kondisi kerusakan","Toko melakukan pemeriksaan","Konfirmasi harga sebelum diperbaiki","Diberitahu setelah selesai"], reminder: "Cadangkan data sebelum pemeriksaan; risiko data dijelaskan setelah pemeriksaan." }
+    },
+    data: {
+      "zh-Hant": { intro: "先私訊評估狀況。", steps: ["透過 LINE 說明裝置與故障狀況","店家評估可行性與報價","確認後進行救援","交付救回資料"], reminder: "請避免反覆開機、格式化或寫入新資料，以降低風險。" },
+      "th": { intro: "ส่งข้อความเพื่อประเมินสถานะก่อน", steps: ["อธิบายอุปกรณ์และอาการผ่าน LINE","ร้านประเมินความเป็นไปได้และราคา","ยืนยันแล้วเริ่มกู้ข้อมูล","ส่งมอบข้อมูลที่กู้ได้"], reminder: "หลีกเลี่ยงการเปิดเครื่องซ้ำ ฟอร์แมต หรือเขียนข้อมูลใหม่" },
+      "vi": { intro: "Nhắn tin riêng để chúng tôi đánh giá tình trạng.", steps: ["Qua LINE mô tả thiết bị và tình trạng","Cửa hàng đánh giá khả năng và báo giá","Xác nhận rồi tiến hành cứu dữ liệu","Giao dữ liệu đã cứu"], reminder: "Tránh khởi động lại nhiều lần, định dạng hoặc ghi dữ liệu mới." },
+      "id": { intro: "Hubungi terlebih dahulu untuk menilai kondisi.", steps: ["Jelaskan perangkat dan kondisi lewat LINE","Toko menilai kelayakan dan harga","Konfirmasi lalu mulai pemulihan","Serahkan data yang dipulihkan"], reminder: "Hindari menyalakan berulang, memformat, atau menulis data baru." }
+    },
+    pickup: {
+      "zh-Hant": { intro: "門市自取商品。", steps: ["LINE 確認庫存","約定取件時間","到店取件付款／驗機"], reminder: "" },
+      "th": { intro: "รับสินค้าหน้าร้าน", steps: ["ยืนยันสต็อกผ่าน LINE","นัดเวลามารับสินค้า","มารับสินค้าและชำระเงิน／ตรวจสอบเครื่องหน้าร้าน"], reminder: "" },
+      "vi": { intro: "Tự đến cửa hàng nhận hàng.", steps: ["Xác nhận tồn kho qua LINE","Hẹn thời gian nhận hàng","Đến cửa hàng nhận hàng, thanh toán và kiểm tra máy"], reminder: "" },
+      "id": { intro: "Ambil barang langsung di toko.", steps: ["Konfirmasi stok lewat LINE","Sepakati waktu pengambilan","Datang ke toko untuk mengambil, membayar, dan memeriksa perangkat"], reminder: "" }
+    },
+    convenience: {
+      "zh-Hant": { intro: "賣貨便下單、超商取貨付款。", steps: ["選商品並下單","填寫取件門市","等待出貨通知","到指定超商取貨並付款"], reminder: "" },
+      "th": { intro: "สั่งซื้อผ่านระบบ รับที่ร้านสะดวกซื้อและชำระเงิน", steps: ["เลือกสินค้าและสั่งซื้อ","กรอกสาขารับสินค้า","รอแจ้งจัดส่ง","ไปชำระเงินและรับสินค้าที่ร้านสะดวกซื้อ"], reminder: "" },
+      "vi": { intro: "Đặt hàng, nhận tại cửa hàng tiện lợi và thanh toán.", steps: ["Chọn sản phẩm và đặt hàng","Điền cửa hàng tiện lợi nhận hàng","Chờ thông báo xuất hàng","Nhận hàng và thanh toán tại cửa hàng"], reminder: "" },
+      "id": { intro: "Pesan, ambil di minimarket, lalu bayar.", steps: ["Pilih produk dan pesan","Isi minimarket tempat mengambil","Terima pemberitahuan pengiriman","Ambil dan bayar di minimarket"], reminder: "" }
+    },
+    delivery: {
+      "zh-Hant": { intro: "先透過 LINE 確認庫存與價格。", steps: ["透過 LINE 確認商品、庫存與價格","確認收件資料與付款方式（依店家回覆）","等待出貨通知","收貨時檢查商品"], reminder: "" },
+      "th": { intro: "ยืนยันสต็อกและราคากับร้านผ่าน LINE ก่อน", steps: ["ยืนยันสินค้า สต็อก และราคาผ่าน LINE","ยืนยันที่อยู่ผู้รับและวิธีชำระตามร้าน","รอแจ้งจัดส่ง","ตรวจสอบสินค้าเมื่อได้รับ"], reminder: "" },
+      "vi": { intro: "Trước tiên xác nhận tồn kho và giá qua LINE.", steps: ["Qua LINE xác nhận sản phẩm, tồn kho và giá","Xác nhận địa chỉ nhận và thanh toán theo cửa hàng","Chờ thông báo xuất hàng","Kiểm tra hàng khi nhận"], reminder: "" },
+      "id": { intro: "Konfirmasi stok dan harga melalui LINE terlebih dahulu.", steps: ["Konfirmasi produk, stok, dan harga lewat LINE","Konfirmasi alamat dan cara bayar sesuai toko","Terima pemberitahuan pengiriman","Periksa barang saat diterima"], reminder: "" }
+    }
+  };
+
+  function shippingBlockHtml() {
+    var zh = state.lang === "zh-Hant";
+    var heading = zh ? t("serviceShipping") : (state.lang === "th" ? "ส่งสินค้ามาซ่อม" : (state.lang === "vi" ? "Gửi hàng sửa chữa" : "Kirim barang untuk diperbaiki"));
+    var copy = zh ? "重要提醒：寄送維修前請先通知店家；請拍下要送修的商品或手機，或已包裝好的包裹，並在寄出前透過 LINE 將照片傳給店家，以便確認寄件客戶。請妥善裝箱，再選擇寄送方式：" :
+      state.lang === "th" ? "คำเตือนสำคัญ: แจ้งร้านก่อนส่งซ่อม ถ่ายรูปสินค้า หรือโทรศัพท์ที่จะส่งซ่อมหรือพัสดุที่แพ็กแล้ว แล้วส่งรูปผ่าน LINE ให้ร้านก่อนส่ง เพื่อยืนยันผู้ส่ง กรุณาแพ็กให้เรียบร้อยและเลือกวิธีจัดส่ง:" :
+      state.lang === "vi" ? "Nhắc quan trọng: Hãy thông báo cửa hàng trước khi gửi sửa; chụp thiết bị hoặc điện thoại cần sửa hoặc kiện hàng đã đóng gói, rồi gửi ảnh qua LINE cho cửa hàng trước khi gửi để xác nhận người gửi. Vui lòng đóng gói cẩn thận, sau đó chọn cách gửi:" :
+      "Peringatan penting: Hubungi toko sebelum mengirim barang untuk diperbaiki; foto barang atau ponsel yang akan diperbaiki atau paket yang sudah dikemas, lalu kirim foto melalui LINE kepada toko sebelum pengiriman untuk mengonfirmasi pengirim. Kemasan harus aman, lalu pilih cara pengiriman:";
+    var shopInstruction = zh ? '<p>也可依門市服務在 7-ELEVEN（黑貓）或全家（黑貓／宅配通）交寄，或至郵局寄件，皆使用同一收件地址。請出示中文收件資料，請店員協助填寫。</p>' :
+      state.lang === "th" ? '<p>หากร้านให้บริการ สามารถส่งผ่าน 7-ELEVEN (Black Cat) หรือ FamilyMart (Black Cat / T-cat) หรือที่ไปรษณีย์ โดยใช้ข้อมูลผู้รับเดียวกัน กรุณาเปิดข้อมูลผู้รับภาษาจีนและให้พนักงานช่วยกรอก</p>' :
+      state.lang === "vi" ? '<p>Nếu cửa hàng hỗ trợ, có thể gửi tại 7-ELEVEN (Black Cat) hoặc FamilyMart (Black Cat / T-Cat), hoặc đến bưu điện, đều dùng cùng địa chỉ người nhận. Hãy xuất trình dữ liệu người nhận bằng tiếng Trung để nhân viên cửa hàng hỗ trợ điền.</p>' :
+      '<p>Jika dilayani oleh toko, dapat dikirim melalui 7-ELEVEN (Black Cat) atau FamilyMart (Black Cat / T-Cat), atau ke kantor pos dengan alamat penerima yang sama. Tunjukkan data penerima berbahasa Mandarin dan mintalah staf toko membantu mengisi.</p>';
+    return '<section class="shipping-block"><h4>' + esc(heading) + '</h4><p>' +
+      esc(copy) + '</p><div class="shipping-logistics"><span>黑貓宅急便</span><span>宅配通</span><span>中華郵政（郵局）</span></div>' +
+      shopInstruction +
+      '<p><strong>402 台中市南區工學路59巷13號7樓之2</strong><br>收件人：李秀春先生<br>電話：0930693069</p>' +
+      '<button type="button" class="btn-primary" data-enlarge-shipping>' + esc(t("serviceEnlarge")) + '</button></section>';
+  }
+
+  function openServiceModal(key) {
+    lastServiceKey = key;
+    var isPickup = key === "pickup";
+    var content = serviceContent[key] && serviceContent[key][state.lang] ? serviceContent[key][state.lang] : null;
+    var titleKey = key === "screen" ? "serviceScreenTitle" : key === "battery" ? "serviceBatteryTitle" :
+      key === "board" ? "serviceBoardTitle" : key === "data" ? "serviceDataTitle" :
+      key === "pickup" ? "servicePickupTitle" : key === "convenience" ? "serviceConvenienceTitle" : "serviceDeliveryTitle";
+    document.getElementById("serviceModalTitle").textContent = t(titleKey);
+    document.getElementById("serviceModalIntro").textContent = content ? content.intro : "";
+    document.getElementById("serviceModalSteps").innerHTML = content ? content.steps.map(function (step) {
+      return "<li>" + esc(step) + "</li>";
+    }).join("") : "";
+
+    var extra = "";
+    if (isPickup) {
+      var storeName = "泰信e3c通訊";
+      var walkingLabel = state.lang === "th" ? "เดิน" : state.lang === "vi" ? "Đi bộ" : state.lang === "id" ? "Berjalan" : "步行";
+      var motorbikeLabel = state.lang === "th" ? "รถจักรยานยนต์（เปิดด้วยเส้นทางรถยนต์）" : state.lang === "vi" ? "Xe máy（mở bằng tuyến đường ô tô）" : state.lang === "id" ? "Sepeda motor（dibuka sebagai rute mobil）" : "機車（以汽車路線開啟）";
+      var carLabel = state.lang === "th" ? "รถยนต์" : state.lang === "vi" ? "Ô tô" : state.lang === "id" ? "Mobil" : "汽車";
+      var transitLabel = state.lang === "th" ? "ขนส่งสาธารณะ" : state.lang === "vi" ? "Phương tiện công cộng" : state.lang === "id" ? "Transportasi umum" : "大眾運輸";
+      var stationText = state.lang === "th" ? "ร้านอยู่ใกล้สถานีรถไฟไทจง เดินไป 135 ถนนLüchuanตะวันตก แล้วขึ้นชั้น 3 ห้อง 265 และ 275" :
+        state.lang === "vi" ? "Cửa hàng gần Ga Đài Trung. Đi bộ đến 135 Đường Lục Xuyên Tây, vào cửa rồi lên tầng 3 tìm phòng 265 và 275." :
+        state.lang === "id" ? "Toko dekat Stasiun Taichung. Berjalan ke Jalan Lüchuan Barat 135, masuk lalu naik ke lantai 3 dan cari ruang 265 serta 275." :
+        "店家靠近臺中車站。步行至綠川西街135號，進門上3樓找265&275室。";
+      var distanceLabel = state.lang === "th" ? "คำนวณระยะทางจากตำแหน่งของฉัน" : state.lang === "vi" ? "Tính khoảng cách từ vị trí của tôi" : state.lang === "id" ? "Hitung jarak dari lokasi saya" : "從我的位置計算距離";
+      var mapLabel = state.lang === "th" ? "ดูร้านใน Google Maps" : state.lang === "vi" ? "Xem cửa hàng trên Google Maps" : state.lang === "id" ? "Lihat toko di Google Maps" : "在 Google 地圖查看店家";
+      var stationRouteLabel = state.lang === "th" ? "ดูเส้นทางเดินจากสถานีรถไฟไทจง" : state.lang === "vi" ? "Xem tuyến đi bộ từ Ga Đài Trung" : state.lang === "id" ? "Lihat rute jalan kaki dari Stasiun Taichung" : "查看從臺中車站步行路線";
+      var hoursLabel = state.lang === "th" ? "เวลาทำการ" : state.lang === "vi" ? "Giờ mở cửa" : state.lang === "id" ? "Jam buka" : "營業時間";
+      var phoneLabel = state.lang === "th" ? "โทรศัพท์" : state.lang === "vi" ? "Điện thoại" : state.lang === "id" ? "Telepon" : "電話";
+      extra = '<div class="store-info-grid"><p><strong>' + esc(storeName) + '</strong></p>' +
+        '<p class="service-store-address">' + esc(serviceStoreAddressActual) + '</p>' +
+        '<p>' + esc(hoursLabel) + '：週一至週六 10:00-20:00</p><p>' + esc(phoneLabel) + '：<a href="tel:0926074055">0926-074-055</a></p></div>' +
+        '<p class="distance-status" id="serviceDistanceStatus"></p>' +
+        '<button type="button" class="btn-ghost" id="serviceDistanceBtn">' + esc(distanceLabel) + '</button>' +
+        '<div class="travel-modes"><button type="button" class="btn-ghost" data-travel="walking">' + esc(walkingLabel) + '</button>' +
+        '<button type="button" class="btn-ghost" data-travel="motorbike">' + esc(motorbikeLabel) + '</button>' +
+        '<button type="button" class="btn-ghost" data-travel="driving">' + esc(carLabel) + '</button>' +
+        '<button type="button" class="btn-ghost" data-travel="transit">' + esc(transitLabel) + '</button></div>' +
+        '<p>' + esc(stationText) + '</p>' +
+        '<p><a class="btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' +
+        encodeURIComponent(serviceStoreAddressActual) + '">' + esc(mapLabel) + '</a></p>' +
+        '<a class="btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=' +
+        encodeURIComponent("臺中車站") + '&destination=' + encodeURIComponent(serviceStoreAddressActual) + '&travelmode=walking">' + esc(stationRouteLabel) + '</a>';
+    } else if (key === "convenience") {
+      extra = '<p><button type="button" class="btn-ghost" id="serviceNear711">7-ELEVEN 附近門市查詢</button> ' +
+        '<button type="button" class="btn-ghost" id="serviceNearFamily">全家附近門市查詢</button></p>';
+    }
+    if (["screen", "battery", "board", "data"].indexOf(key) >= 0) {
+      if (content && content.reminder) extra += '<p class="service-modal-intro">' + esc(content.reminder) + '</p>';
+      extra += shippingBlockHtml();
+    }
+    document.getElementById("serviceModalExtra").innerHTML = extra;
+
+    var actions = "";
+    if (isPickup) {
+      actions = '<a class="btn-primary" href="tel:0926074055">' + esc(t("serviceCall")) + '</a>' +
+        '<button type="button" class="btn-line" id="serviceNavigateBtn">' + esc(t("serviceNavigate")) + '</button>';
+    } else if (key === "convenience") {
+      actions = '<a class="btn-line" href="' + esc(lineLink("您好，我想詢問超商取貨流程")) + '" target="_blank" rel="noopener">' + esc(t("serviceLineAsk")) + '</a>';
+    } else {
+      actions = '<a class="btn-line" href="' + esc(lineLink("您好，我想詢問" + document.getElementById("serviceModalTitle").textContent)) + '" target="_blank" rel="noopener">' + esc(t("serviceLineAsk")) + '</a>';
+    }
+    document.getElementById("serviceModalActions").innerHTML = actions;
+
+    var enlarge = document.querySelector("[data-enlarge-shipping]");
+    if (enlarge) enlarge.addEventListener("click", function () { document.getElementById("shippingAddressOverlay").hidden = false; });
+    var distanceBtn = document.getElementById("serviceDistanceBtn");
+    if (distanceBtn) distanceBtn.addEventListener("click", calculateStoreDistance);
+    document.querySelectorAll("[data-travel]").forEach(function (btn) {
+      btn.addEventListener("click", function () { openStoreRoute(btn.getAttribute("data-travel")); });
+    });
+    var navBtn = document.getElementById("serviceNavigateBtn");
+    if (navBtn) navBtn.addEventListener("click", function () { openStoreRoute("driving"); });
+    var near711 = document.getElementById("serviceNear711");
+    var nearFamily = document.getElementById("serviceNearFamily");
+    if (near711) near711.addEventListener("click", function () { findNearbyStore("7-ELEVEN"); });
+    if (nearFamily) nearFamily.addEventListener("click", function () { findNearbyStore("全家便利商店"); });
+
+    document.getElementById("serviceModal").hidden = false;
+    document.body.classList.add("modal-open");
+  }
+
+  function closeServiceModal() {
+    document.getElementById("serviceModal").hidden = true;
+    document.getElementById("shippingAddressOverlay").hidden = true;
+    document.body.classList.remove("modal-open");
+  }
+
+  function openStoreRoute(mode) {
+    var travelmode = mode === "walking" ? "walking" : (mode === "transit" ? "transit" : "driving");
+    var url = "https://www.google.com/maps/dir/?api=1&destination=" +
+      encodeURIComponent(serviceStoreAddressActual) + "&travelmode=" + travelmode;
+    window.open(url, "_blank", "noopener");
+  }
+
+  function calculateStoreDistance() {
+    var status = document.getElementById("serviceDistanceStatus");
+    var unsupported = state.lang === "th" ? "อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง" : state.lang === "vi" ? "Thiết bị này không hỗ trợ định vị." : state.lang === "id" ? "Perangkat ini tidak mendukung lokasi." : "此裝置不支援定位。";
+    var loading = state.lang === "th" ? "กำลังขอตำแหน่งของคุณ…" : state.lang === "vi" ? "Đang lấy vị trí của bạn…" : state.lang === "id" ? "Sedang mengambil lokasi Anda…" : "正在取得您的位置…僅計算時使用，不會傳送或保存座標";
+    var denied = state.lang === "th" ? "ไม่ได้รับตำแหน่ง คุณสามารถปฏิเสธการระบุตำแหน่งแล้วดูแผนที่หรือเลือกวิธีเดินทางได้" : state.lang === "vi" ? "Không lấy được vị trí. Bạn có thể từ chối định vị rồi xem bản đồ cửa hàng hoặc chọn phương tiện." : state.lang === "id" ? "Lokasi tidak diperoleh. Anda dapat menolak lokasi, lalu melihat peta toko atau memilih moda transportasi." : "未取得定位：您可拒絕定位後直接查看門市地圖或選擇交通方式。";
+    if (!navigator.geolocation) { if (status) status.textContent = unsupported; return; }
+    if (status) status.textContent = loading;
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var lat1 = pos.coords.latitude * Math.PI / 180;
+      var lat2 = serviceStoreCoords.lat * Math.PI / 180;
+      var dLat = (serviceStoreCoords.lat - pos.coords.latitude) * Math.PI / 180;
+      var dLng = (serviceStoreCoords.lng - pos.coords.longitude) * Math.PI / 180;
+      var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      var km = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      var result = state.lang === "th" ? "ระยะทางประมาณ " + km.toFixed(1) + " กม. (ระยะทางโดยประมาณ ไม่ใช่ระยะตามเส้นทาง)" :
+        state.lang === "vi" ? "Khoảng cách xấp xỉ " + km.toFixed(1) + " km（khoảng cách gần đúng, không phải theo tuyến đường）" :
+        state.lang === "id" ? "Jarak sekitar " + km.toFixed(1) + " km（perkiraan, bukan jarak rute）" :
+        "距離約 " + km.toFixed(1) + " 公里（約略距離，非路線距離）";
+      if (status) status.textContent = result;
+    }, function () {
+      if (status) status.textContent = denied;
+    }, { timeout: 8000, maximumAge: 60000 });
   }
 
   // ---------- 分類列 ----------
@@ -264,7 +474,7 @@
     if (detailImgIdx >= imgs.length) detailImgIdx = 0;
     var vis = document.getElementById("detailVisual");
     vis.innerHTML = imgs.length
-      ? '<img data-product-image="' + esc(p.id) + '" src="' + esc(imgs[detailImgIdx]) +
+      ? '<img data-product-image="' + esc(p.id) + '" src="' + esc(displayImageUrl(imgs[detailImgIdx], 1200)) +
         '" alt="' + esc(loc(p.name)) + '">'
       : visualHtml(p, true);
     bindProductImageFallbacks(vis);
@@ -272,7 +482,7 @@
       imgs.length ? (detailImgIdx + 1) + "/" + imgs.length : "";
     document.getElementById("thumbBar").innerHTML = imgs.map(function (src, i) {
       return '<button type="button" class="thumb' + (i === detailImgIdx ? " active" : "") +
-        '" data-thumb="' + i + '"><img src="' + esc(src) + '" alt=""></button>';
+        '" data-thumb="' + i + '"><img src="' + esc(displayImageUrl(src, 1200)) + '" alt=""></button>';
     }).join("");
     Array.prototype.forEach.call(document.querySelectorAll("[data-thumb]"), function (el) {
       el.querySelector("img").addEventListener("error", function () { el.hidden = true; });
@@ -354,7 +564,7 @@
       var img = new Image(); img.crossOrigin = "anonymous";
       img.onload = function () { ctx.drawImage(img, 48, 48, 704, 520); drawText(); };
       img.onerror = function () { ctx.fillStyle = p.color || "#888"; ctx.fillRect(48, 48, 704, 520); drawText(); };
-      img.src = imgs[detailImgIdx] || imgs[0];
+      img.src = displayImageUrl(imgs[detailImgIdx] || imgs[0], 1200);
     } else {
       ctx.fillStyle = p.color || "#888"; ctx.fillRect(48, 48, 704, 520); drawText();
     }
@@ -378,7 +588,7 @@
     var p = byId(state.detailId);
     var imgs = productImages(p); if (!p || !imgs.length) return;
     var img = document.getElementById("zoomImg");
-    img.src = imgs[detailImgIdx] || imgs[0]; img.classList.remove("zoomed");
+    img.src = displayImageUrl(imgs[detailImgIdx] || imgs[0], 1600); img.classList.remove("zoomed");
     document.getElementById("zoomOverlay").hidden = false;
   }
 
@@ -583,6 +793,7 @@
   function openCart() {
     setCheckoutStep(1);
     document.getElementById("cartDrawer").hidden = false;
+    document.body.classList.add("modal-open");
   }
   function closeCart() { document.getElementById("cartDrawer").hidden = true; document.body.classList.remove("modal-open"); }
 
@@ -847,6 +1058,17 @@
 
   // ---------- 事件綁定 ----------
   function bind() {
+    document.querySelectorAll("[data-service]").forEach(function (card) {
+      card.addEventListener("click", function () {
+        openServiceModal(card.getAttribute("data-service"));
+      });
+    });
+    document.querySelectorAll("[data-close-service]").forEach(function (el) {
+      el.addEventListener("click", closeServiceModal);
+    });
+    document.getElementById("shippingAddressClose").addEventListener("click", function () {
+      document.getElementById("shippingAddressOverlay").hidden = true;
+    });
     document.getElementById("searchInput").addEventListener("input", function (e) {
       state.keyword = e.target.value;
       renderProducts();
@@ -862,6 +1084,9 @@
       renderCategories();
       renderProducts();
       renderCart();
+      if (!document.getElementById("serviceModal").hidden && lastServiceKey) {
+        openServiceModal(lastServiceKey);
+      }
       if (!document.getElementById("detailModal").hidden && state.detailId) {
         openDetail(state.detailId);
       }
@@ -941,7 +1166,7 @@
     document.getElementById("checkoutForm").addEventListener("submit", submitCheckout);
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
-        closeDetail(); closeCart();
+        closeDetail(); closeCart(); closeServiceModal();
         document.getElementById("memberModal").hidden = true;
       }
     });
@@ -1009,17 +1234,30 @@
     loadCatalog();
   });
   var heroSlides=[
-    {tag:"主打推薦 · 新機",title:"全新 iPhone 17 Pro Max",desc:"現金價、庫存、分期一次看，價格以店內確認為準。",img:"https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/iphone17-pro-max/orange-9456.jpg",tab:"iPhone 17 Pro Max"},
-    {tag:"主打推薦 · 二手手機",title:"二手好機，超值入手",desc:"精選二手手機，依照品牌、型號與容量查找適合你的機款。",img:"https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/products/9636.jpg",tab:"二手手機"},
-    {tag:"主打推薦 · 配件",title:"REMAX Watch 31",desc:"磁吸智慧手錶，配件一起帶更划算。",img:"https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/watch31/colors.jpg",tab:"REMAX WATCH31"},
-    {tag:"主打推薦 · 平板",title:"CCIT Tab G18 Pro",desc:"大螢幕平板，追劇上課都方便。",img:"https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/ccit-tab-g18-pro/colors.png",tab:"CCIT Tab G18 Pro"},
-    {tag:"主打推薦 · 筆電",title:"MacBook Air 13 吋 M5",desc:"輕薄筆電，門市現貨確認中。",img:"https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/macbook-air-m5/front.jpg",tab:"MacBook Air M5"}];
-  for(var hi=1;hi<=5;hi++){var hs=heroSlides[hi-1];
-    if(cfg["hero"+hi+"Tag"])hs.tag=cfg["hero"+hi+"Tag"];
-    if(cfg["hero"+hi+"Tab"])hs.tab=cfg["hero"+hi+"Tab"];
-    if(cfg["hero"+hi+"Title"])hs.title=cfg["hero"+hi+"Title"];
-    if(cfg["hero"+hi+"Desc"])hs.desc=cfg["hero"+hi+"Desc"];
-    if(cfg["hero"+hi+"Img"])hs.img=cfg["hero"+hi+"Img"];}
+    {tag:"主打推薦 · 新機",title:"全新 iPhone 17 Pro Max",desc:"現金價、庫存、分期一次看，價格以店內確認為準。",img:"assets/ads/mobile-new-test.jpg",tab:"iPhone 17 Pro Max"},
+    {tag:"主打推薦 · 二手手機",title:"二手好機，超值入手",desc:"精選二手手機，依照品牌、型號與容量查找適合你的機款。",img:"assets/ads/used-mobile-test.jpg",tab:"二手手機"},
+    {tag:"主打推薦 · 配件",title:"REMAX Watch 31",desc:"磁吸智慧手錶，配件一起帶更划算。",img:"assets/ads/remax-wearable-test.jpg",tab:"REMAX WATCH31"},
+    {tag:"主打推薦 · 平板",title:"CCIT Tab G18 Pro",desc:"大螢幕平板，追劇上課都方便。",img:"assets/ads/tablet-test.jpg",tab:"CCIT Tab G18 Pro"},
+    {tag:"主打推薦 · 筆電",title:"MacBook Air 13 吋 M5",desc:"輕薄筆電，門市現貨確認中。",img:"assets/ads/laptop-test.jpg",tab:"MacBook Air M5"}];
+  var heroDefaults=[
+    {tag:"主打推薦 · 新機",tab:"iPhone 17 Pro Max",title:"全新 iPhone 17 Pro Max",desc:"現金價、庫存、分期一次看，價格以店內確認為準。",img:"assets/ads/mobile-new-test.jpg"},
+    {tag:"主打推薦 · 二手手機",tab:"二手手機",title:"二手好機，超值入手",desc:"精選二手手機，依照品牌、型號與容量查找適合你的機款。",img:"assets/ads/used-mobile-test.jpg"},
+    {tag:"主打推薦 · 配件",tab:"REMAX WATCH31",title:"REMAX Watch 31",desc:"磁吸智慧手錶，配件一起帶更划算。",img:"assets/ads/remax-wearable-test.jpg"},
+    {tag:"主打推薦 · 平板",tab:"CCIT Tab G18 Pro",title:"CCIT Tab G18 Pro",desc:"大螢幕平板，追劇上課都方便。",img:"assets/ads/tablet-test.jpg"},
+    {tag:"主打推薦 · 筆電",tab:"MacBook Air M5",title:"MacBook Air 13 吋 M5",desc:"輕薄筆電，門市現貨確認中。",img:"assets/ads/laptop-test.jpg"}
+  ];
+  function applyHeroConfig(){
+    heroSlides.forEach(function(slide,i){
+      var defaults=heroDefaults[i];
+      var n=i+1;
+      slide.tag=cfg["hero"+n+"Tag"]||defaults.tag;
+      slide.tab=cfg["hero"+n+"Tab"]||defaults.tab;
+      slide.title=cfg["hero"+n+"Title"]||defaults.title;
+      slide.desc=cfg["hero"+n+"Desc"]||defaults.desc;
+      slide.img=cfg["hero"+n+"Img"]||defaults.img;
+    });
+  }
+  applyHeroConfig();
   var heroIdx=0,heroTimer=null;
   function showHero(i){heroIdx=(i+heroSlides.length)%heroSlides.length;var s=heroSlides[heroIdx];
     var t=document.getElementById("heroTag");if(!t)return;
@@ -1031,7 +1269,7 @@
       heroFallback.className="hero-image-fallback";heroImg.parentNode.appendChild(heroFallback);}
     heroFallback.hidden=true;heroImg.hidden=false;
     heroImg.onerror=function(){heroImg.hidden=true;heroFallback.textContent="圖片暫不可用："+s.title;heroFallback.hidden=false;};
-    heroImg.src=s.img;
+    heroImg.src=displayImageUrl(s.img, 1600);
     document.querySelectorAll("#heroTabs button").forEach(function(b,j){b.classList.toggle("active",j===heroIdx);});}
   var tabs=document.getElementById("heroTabs");
   if(tabs){heroSlides.forEach(function(s,i){var b=document.createElement("button");b.type="button";b.textContent=s.tab;
@@ -1045,7 +1283,7 @@
       else{heroTimer=setInterval(function(){showHero(heroIdx+1);},5000);e.target.textContent="⏸";}});}
   var rb=document.getElementById("refreshBtn");
   if(rb) rb.addEventListener("click",function(){rb.disabled=true;rb.textContent="更新中…";
-    fetchJson("config.json?t="+Date.now()).then(function(data){cfg=Object.assign({},window.STORE_CONFIG,data);renderAll();}).catch(function(){});
+    fetchJson("config.json?t="+Date.now()).then(function(data){cfg=Object.assign({},window.STORE_CONFIG,data);applyHeroConfig();renderAll();showHero(heroIdx);}).catch(function(){});
     loadCatalog();
     setTimeout(function(){rb.disabled=false;rb.textContent="🔄 即時更新資訊";
       var st=document.getElementById("syncText"); if(st) st.textContent="已更新 "+new Date().toLocaleTimeString("zh-TW")+" · 價格與庫存以門市即時回覆為準";},1200);});
