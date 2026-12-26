@@ -848,6 +848,12 @@
     {tag:"主打推薦 · 配件",title:"REMAX Watch 31",desc:"磁吸智慧手錶，配件一起帶更划算。",img:"https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/watch31/colors.jpg",tab:"REMAX WATCH31"},
     {tag:"主打推薦 · 平板",title:"CCIT Tab G18 Pro",desc:"大螢幕平板，追劇上課都方便。",img:"https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/ccit-tab-g18-pro/colors.png",tab:"CCIT Tab G18 Pro"},
     {tag:"主打推薦 · 筆電",title:"MacBook Air 13 吋 M5",desc:"輕薄筆電，門市現貨確認中。",img:"https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/macbook-air-m5/front.jpg",tab:"MacBook Air M5"}];
+  for(var hi=1;hi<=5;hi++){var hs=heroSlides[hi-1];
+    if(cfg["hero"+hi+"Tag"])hs.tag=cfg["hero"+hi+"Tag"];
+    if(cfg["hero"+hi+"Tab"])hs.tab=cfg["hero"+hi+"Tab"];
+    if(cfg["hero"+hi+"Title"])hs.title=cfg["hero"+hi+"Title"];
+    if(cfg["hero"+hi+"Desc"])hs.desc=cfg["hero"+hi+"Desc"];
+    if(cfg["hero"+hi+"Img"])hs.img=cfg["hero"+hi+"Img"];}
   var heroIdx=0,heroTimer=null;
   function showHero(i){heroIdx=(i+heroSlides.length)%heroSlides.length;var s=heroSlides[heroIdx];
     var t=document.getElementById("heroTag");if(!t)return;
