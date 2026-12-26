@@ -1,0 +1,184 @@
+{
+  "products": [
+    {
+      "id": "DEMO-01",
+      "name": {
+        "zh-Hant": "REMAX Watch 31 磁吸智慧手錶"
+      },
+      "specs": {
+        "zh-Hant": "模擬資料，價格庫存以店內確認為準"
+      },
+      "category": "accessory",
+      "price": 1990,
+      "stock": 1,
+      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/watch31/colors.jpg",
+      "tags": "",
+      "published": true
+    },
+    {
+      "id": "DEMO-02",
+      "name": {
+        "zh-Hant": "CCIT V69 Pro 智慧型手機"
+      },
+      "specs": {
+        "zh-Hant": "模擬資料，價格庫存以店內確認為準"
+      },
+      "category": "android",
+      "price": 5990,
+      "stock": 1,
+      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/ccit-v69pro/colors.webp",
+      "tags": "",
+      "published": true
+    },
+    {
+      "id": "DEMO-03",
+      "name": {
+        "zh-Hant": "CCIT Tab G18 Pro 平板電腦"
+      },
+      "specs": {
+        "zh-Hant": "模擬資料，價格庫存以店內確認為準"
+      },
+      "category": "accessory",
+      "price": 7990,
+      "stock": 1,
+      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/ccit-tab-g18-pro/colors.png",
+      "tags": "",
+      "published": true
+    },
+    {
+      "id": "DEMO-04",
+      "name": {
+        "zh-Hant": "MacBook Air 13 吋 M5"
+      },
+      "specs": {
+        "zh-Hant": "模擬資料，價格庫存以店內確認為準"
+      },
+      "category": "accessory",
+      "price": 35900,
+      "stock": 1,
+      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/macbook-air-m5/front.jpg",
+      "tags": "",
+      "published": true
+    },
+    {
+      "id": "DEMO-05",
+      "name": {
+        "zh-Hant": "iPhone 17 Pro Max"
+      },
+      "specs": {
+        "zh-Hant": "模擬資料，價格庫存以店內確認為準"
+      },
+      "category": "apple",
+      "price": 44900,
+      "stock": 1,
+      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/iphone17-pro-max/orange-9456.jpg",
+      "tags": "熱門",
+      "published": true
+    },
+    {
+      "id": "DEMO-06",
+      "name": {
+        "zh-Hant": "Samsung Galaxy S25 Ultra"
+      },
+      "specs": {
+        "zh-Hant": "模擬資料，價格庫存以店內確認為準"
+      },
+      "category": "samsung",
+      "price": 39900,
+      "stock": 1,
+      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/products/9636.jpg",
+      "tags": "",
+      "published": true
+    },
+    {
+      "id": "DEMO-07",
+      "name": {
+        "zh-Hant": "Samsung Galaxy S23 Ultra"
+      },
+      "specs": {
+        "zh-Hant": "模擬資料，價格庫存以店內確認為準"
+      },
+      "category": "samsung",
+      "price": 18900,
+      "stock": 1,
+      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/products/9620.jpg",
+      "tags": "二手",
+      "published": true
+    },
+    {
+      "id": "DEMO-08",
+      "name": {
+        "zh-Hant": "Samsung Galaxy A35 5G"
+      },
+      "specs": {
+        "zh-Hant": "模擬資料，價格庫存以店內確認為準"
+      },
+      "category": "samsung",
+      "price": 9900,
+      "stock": 1,
+      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/products/9613-adjusted.jpg",
+      "tags": "",
+      "published": true
+    },
+    {
+      "id": "DEMO-09",
+      "name": {
+        "zh-Hant": "Samsung Galaxy A25 5G"
+      },
+      "specs": {
+        "zh-Hant": "模擬資料，價格庫存以店內確認為準"
+      },
+      "category": "samsung",
+      "price": 7900,
+      "stock": 1,
+      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/products/9607.jpg",
+      "tags": "",
+      "published": true
+    },
+    {
+      "id": "DEMO-10",
+      "name": {
+        "zh-Hant": "Apple iPad mini（第 6 代）"
+      },
+      "specs": {
+        "zh-Hant": "模擬資料，價格庫存以店內確認為準"
+      },
+      "category": "apple",
+      "price": 13900,
+      "stock": 1,
+      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/products/9601.jpg",
+      "tags": "",
+      "published": true
+    },
+    {
+      "id": "DEMO-11",
+      "name": {
+        "zh-Hant": "iPhone 12 Pro"
+      },
+      "specs": {
+        "zh-Hant": "模擬資料，價格庫存以店內確認為準"
+      },
+      "category": "apple",
+      "price": 11900,
+      "stock": 1,
+      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/products/9596.jpg",
+      "tags": "二手",
+      "published": true
+    },
+    {
+      "id": "DEMO-12",
+      "name": {
+        "zh-Hant": "iPhone 11"
+      },
+      "specs": {
+        "zh-Hant": "模擬資料，價格庫存以店內確認為準"
+      },
+      "category": "apple",
+      "price": 6900,
+      "stock": 1,
+      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/products/9585.jpg",
+      "tags": "二手",
+      "published": true
+    }
+  ]
+}
