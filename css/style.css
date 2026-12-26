@@ -265,3 +265,10 @@ html, body { overflow-x: hidden; }
   .modal-card { width: calc(100vw - 20px); }
   .cart-foot, .cart-items { padding-left: 16px; padding-right: 16px; }
 }
+.detail-nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px 0; }
+.detail-visual { cursor: zoom-in; }
+.zoom-overlay { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.92); display: grid; place-items: center; overflow: auto; }
+.zoom-overlay[hidden] { display: none; }
+.zoom-overlay img { max-width: 96vw; max-height: 88vh; object-fit: contain; cursor: zoom-in; transition: transform .2s; }
+.zoom-overlay img.zoomed { transform: scale(2); cursor: zoom-out; }
+.zoom-hint { color: #ddd; font-size: 13px; }
