@@ -333,3 +333,5 @@ body.modal-open .float-line,body.modal-open .float-wa{display:none}
 .hero-img img{height:100%;width:auto;max-width:100%}
 .hero-controls{bottom:14px;right:18px;z-index:5}
 @media(max-width:640px){.hero{min-height:0;padding-bottom:64px}.hero-img{height:240px}}
+.hero-img{overflow:hidden;box-sizing:border-box}
+.hero-img img{max-height:100%;object-fit:contain}
