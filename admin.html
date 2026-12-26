@@ -114,6 +114,10 @@
       <label><span data-at="fLineId">LINE 官方帳號 ID</span> *<input name="lineOfficialId" required placeholder="不含 @，例如 example123"></label>
       <label><span data-at="fPhone">電話</span><input name="phone"></label>
       <label class="wide"><span data-at="fAddress">地址</span><input name="address"></label>
+      <label>分期門檻（以下不提供分期）<input name="installmentMin" type="number" min="0" step="100"></label>
+      <label>中額期數<input name="installmentMidTerms" type="number" min="1" step="1"></label>
+      <label>高額門檻<input name="installmentHigh" type="number" min="0" step="100"></label>
+      <label>高額期數<input name="installmentHighTerms" type="number" min="1" step="1"></label>
       <label class="wide">Facebook 粉專連結<input name="facebookUrl" type="url" placeholder="https://www.facebook.com/…"></label>
       <label class="wide"><span data-at="fMapUrl">Google 地圖連結</span><input name="mapUrl" type="url"></label>
       <label class="wide"><span data-at="fMapQuery">地圖嵌入查詢（地址或店名）</span><input name="mapQuery"></label>
