@@ -35,7 +35,7 @@
       "price": 36900,
       "stock": 8,
       "color": "#3b3f4a",
-      "image": "",
+      "image": "assets/demo/demo-ip16p-iphone.jpg",
       "installment": {
         "down": 6900,
         "monthly": 1390,
@@ -215,7 +215,7 @@
       "price": 490,
       "stock": 50,
       "color": "#666666",
-      "image": "",
+      "image": "assets/demo/demo-protective-case.jpg",
       "installment": {
         "down": 0,
         "monthly": 0,

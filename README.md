@@ -145,3 +145,9 @@ README.md           本說明
 
 後台「發布與備份」可匯出／匯入 products.json、config.json；
 試算表本身也可以「檔案 → 建立副本」備份。
+
+## DEMO 圖片來源與授權
+
+商品與輪播的本機測試圖片放在 `assets/demo/` 與 `assets/ads/`；圖片來自 Unsplash，依 [Unsplash License](https://unsplash.com/license) 可免費用於網站測試與商用版面。
+
+逐張來源頁面、photo id、攝影者（可得時）與授權記錄於 [`assets/SOURCES.md`](assets/SOURCES.md)。下載檔案均驗證 HTTP 200、`image/jpeg` 與合理方形尺寸；圖片僅作模擬商品示意，不代表真實商品外觀或品牌官方照。

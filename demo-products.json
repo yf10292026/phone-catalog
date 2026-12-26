@@ -11,7 +11,7 @@
       "category": "accessory",
       "price": 1990,
       "stock": 1,
-      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/watch31/colors.jpg",
+      "image": "assets/demo/demo-remax-watch31.jpg",
       "tags": "",
       "published": true
     },
@@ -26,7 +26,7 @@
       "category": "android",
       "price": 5990,
       "stock": 1,
-      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/ccit-v69pro/colors.webp",
+      "image": "assets/demo/demo-ccit-v69-android.jpg",
       "tags": "",
       "published": true
     },
@@ -41,7 +41,7 @@
       "category": "accessory",
       "price": 7990,
       "stock": 1,
-      "image": "https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/ccit-tab-g18-pro/colors.png",
+      "image": "assets/demo/demo-ccit-tab.jpg",
       "tags": "",
       "published": true
     },
@@ -56,7 +56,7 @@
       "category": "accessory",
       "price": 35900,
       "stock": 1,
-      "image": "assets/demo/macbook-air-test.jpg",
+      "image": "assets/demo/demo-macbook-air-m5.jpg",
       "tags": "",
       "published": true
     },
@@ -71,7 +71,7 @@
       "category": "apple",
       "price": 44900,
       "stock": 1,
-      "image": "assets/demo/iphone-new-test.jpg",
+      "image": "assets/demo/demo-iphone17.jpg",
       "tags": "熱門",
       "published": true
     },
@@ -86,7 +86,7 @@
       "category": "samsung",
       "price": 39900,
       "stock": 1,
-      "image": "assets/demo/samsung-phone-test.jpg",
+      "image": "assets/demo/demo-s25-android.jpg",
       "tags": "",
       "published": true
     },
@@ -101,7 +101,7 @@
       "category": "samsung",
       "price": 18900,
       "stock": 1,
-      "image": "assets/demo/used-phone-test.jpg",
+      "image": "assets/demo/demo-s23-android.jpg",
       "tags": "二手",
       "published": true
     },
@@ -116,7 +116,7 @@
       "category": "samsung",
       "price": 9900,
       "stock": 1,
-      "image": "assets/demo/charging-phone-test.jpg",
+      "image": "assets/demo/demo-a35-android.jpg",
       "tags": "",
       "published": true
     },
@@ -131,7 +131,7 @@
       "category": "samsung",
       "price": 7900,
       "stock": 1,
-      "image": "assets/demo/samsung-phone-test.jpg",
+      "image": "assets/demo/demo-a25-samsung.jpg",
       "tags": "",
       "published": true
     },
@@ -146,7 +146,7 @@
       "category": "apple",
       "price": 13900,
       "stock": 1,
-      "image": "assets/demo/tablet-test.jpg",
+      "image": "assets/demo/demo-ipad-mini.jpg",
       "tags": "",
       "published": true
     },
@@ -161,7 +161,7 @@
       "category": "apple",
       "price": 11900,
       "stock": 1,
-      "image": "assets/demo/used-phone-test.jpg",
+      "image": "assets/demo/demo-iphone12.jpg",
       "tags": "二手",
       "published": true
     },
@@ -176,7 +176,7 @@
       "category": "apple",
       "price": 6900,
       "stock": 1,
-      "image": "assets/demo/charging-phone-test.jpg",
+      "image": "assets/demo/demo-iphone11.jpg",
       "tags": "二手",
       "published": true
     }

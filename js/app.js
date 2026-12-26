@@ -74,11 +74,7 @@
     return '<span class="stock-badge stock-in">' + t("inStock") + "</span>";
   }
   function fallbackVisualHtml(p) {
-    var title = String((p.name && p.name["zh-Hant"]) || "").toLowerCase();
-    var emoji = /macbook|ipad|tablet|筆電|平板/.test(title)
-      ? "💻" : (p.category === "accessory" ? "🎧" : "📱");
-    return '<div class="image-fallback"><span class="pv-emoji">' + emoji + '</span>' +
-      '<span class="pv-code">' + esc(p.id) + "</span></div>";
+    return '<div class="image-fallback"><span class="pv-code">' + esc(p.id) + "</span></div>";
   }
   function visualHtml(p) {
     if (p.image) {
@@ -509,12 +505,14 @@
     document.getElementById("productCount").textContent = "共 " + list.length + " 項商品";
     grid.innerHTML = list.map(function (p) {
       var ins = installmentText(p);
+      var demoBadge = /^DEMO-|模擬資料/.test(String(p.specs && p.specs["zh-Hant"] || "") + p.id)
+        ? '<span class="tag-badge">DEMO 示意圖</span>' : "";
       return '<article class="product-card">' +
         '<div class="product-visual" data-detail="' + esc(p.id) + '" style="background:' + esc(p.color || "#888") + '">' +
           visualHtml(p) + (productTags(p).indexOf("二手")>=0 ? '<span class="used-badge">二手</span>' : "") + "</div>" +
         '<div class="product-body">' +
           '<div class="product-name" data-detail="' + esc(p.id) + '">' + esc(loc(p.name)) + "</div>" +
-          productTags(p).map(function(tg){return '<span class="tag-badge">#'+esc(tg)+'</span>';}).join("")+'<div class="product-code">' + t("code") + "：" + esc(p.id) + "</div>" +
+          demoBadge + productTags(p).map(function(tg){return '<span class="tag-badge">#'+esc(tg)+'</span>';}).join("")+'<div class="product-code">' + t("code") + "：" + esc(p.id) + "</div>" +
           '<div class="product-price">' + money(p.price) + "</div>" +
           (ins ? '<div class="product-monthly">' + esc(ins) + "</div>" : "") +
           stockBadge(p) +
@@ -574,7 +572,7 @@
     if (!p) return;
     state.detailId = id;
     var vis = document.getElementById("detailVisual");
-    vis.style.background = p.color || "#888";
+    vis.style.background = "#fff";
     detailImgIdx = 0;
     renderDetailImages(p);
     document.getElementById("detailName").textContent = loc(p.name);
@@ -1281,6 +1279,18 @@
     });
   }
   function loadCatalog() {
+    function applyLocalTargetCatalog(localCatalog, demoCatalog) {
+      var formal = (localCatalog.products || []).filter(function(p) {
+        return p.id === "IP16P-256" || p.id === "AC-CASE01";
+      });
+      var demos = (demoCatalog.products || []).filter(function(p) {
+        return /^DEMO-(0[1-9]|1[0-2])$/.test(p.id);
+      });
+      apply({
+        categories: localCatalog.categories || [],
+        products: formal.concat(demos)
+      });
+    }
     function apply(data) {
       catalog = core.normalizeCatalog(data);
       products = core.publishedProducts(catalog.products); // 下架商品前台不顯示
@@ -1293,21 +1303,52 @@
         .then(function (r) { return r.json(); })
         .then(function (res) {
           if (!res.ok) throw new Error(res.error || "apps script error");
-          fetchJson("demo-products.json").then(function(demo){
-            var cat=res.catalog; var ids={}; (cat.products||[]).forEach(function(p){ids[p.id]=1;});
-            (demo.products||[]).forEach(function(p){if(!ids[p.id])cat.products.push(p);});
-            apply(cat);
-          }).catch(function(){apply(res.catalog);});
+          Promise.all([
+            fetchJson("products.json").catch(function(){ return {categories: [], products: []}; }),
+            fetchJson("demo-products.json").catch(function(){ return {products: []}; })
+          ]).then(function(results){
+            var localCatalog=results[0], demoCatalog=results[1], cat=res.catalog;
+            var localById={}, demoById={};
+            (localCatalog.products||[]).forEach(function(p){ localById[p.id]=p; });
+            (demoCatalog.products||[]).forEach(function(p){ demoById[p.id]=p; });
+            (cat.products||[]).forEach(function(p){
+              var local=localById[p.id];
+              var demo=demoById[p.id];
+              if(local && local.image) p.image=local.image;
+              if(demo && demo.image) p.image=demo.image;
+            });
+            var apiFormalById={};
+            (cat.products||[]).forEach(function(p){
+              if(p.id==="IP16P-256"||p.id==="AC-CASE01") apiFormalById[p.id]=p;
+            });
+            var apiFormal=(cat.products||[]).filter(function(p){
+              return p.id==="IP16P-256"||p.id==="AC-CASE01";
+            });
+            ["IP16P-256","AC-CASE01"].forEach(function(id){
+              if(!apiFormalById[id]){
+                var local=(localCatalog.products||[]).filter(function(p){return p.id===id;})[0];
+                if(local) apiFormal.push(local);
+              }
+            });
+            var demos=(demoCatalog.products||[]).filter(function(p){
+              return /^DEMO-(0[1-9]|1[0-2])$/.test(p.id);
+            });
+            apply({categories: cat.categories||[], products: apiFormal.concat(demos)});
+          });
         })
         .catch(function () {
-          fetchJson("products.json").then(apply).catch(function () {
-            document.getElementById("fallbackNotice").hidden = false;
-          });
+          Promise.all([
+            fetchJson("products.json").catch(function(){ return {categories: [], products: []}; }),
+            fetchJson("demo-products.json").catch(function(){ return {products: []}; })
+          ]).then(function(results){ applyLocalTargetCatalog(results[0], results[1]); })
+            .catch(function(){ document.getElementById("fallbackNotice").hidden = false; });
         });
     } else {
-      fetchJson("products.json").then(apply).catch(function () {
-        document.getElementById("fallbackNotice").hidden = false;
-      });
+      Promise.all([
+        fetchJson("products.json").catch(function(){ return {categories: [], products: []}; }),
+        fetchJson("demo-products.json").catch(function(){ return {products: []}; })
+      ]).then(function(results){ applyLocalTargetCatalog(results[0], results[1]); })
+        .catch(function(){ document.getElementById("fallbackNotice").hidden = false; });
     }
   }
   fetchJson("config.json").then(function (data) {
