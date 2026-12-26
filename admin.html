@@ -41,6 +41,7 @@
 
 <nav class="tabs" role="tablist">
   <button type="button" class="tab active" data-tab="products" data-at="tabProducts">商品</button>
+  <button type="button" class="tab" data-tab="orders" data-at="tabOrders">訂單</button>
   <button type="button" class="tab" data-tab="store" data-at="tabStore">店家設定</button>
   <button type="button" class="tab" data-tab="publish" data-at="tabPublish">發布與備份</button>
 </nav>
@@ -102,6 +103,26 @@
     <div class="form-actions">
       <button type="button" id="saveCategoriesBtn" class="btn-primary" data-at="saveCategories">儲存分類名稱</button>
     </div>
+  </div>
+</section>
+
+<!-- ============ 訂單 ============ -->
+<section id="tab-orders" class="tab-panel" hidden>
+  <div class="card">
+    <h2 data-at="tabOrders">訂單管理</h2>
+    <p class="muted">不用去試算表刪資料，在這裡取消就好；取消不會真的刪掉，之後還可以還原為新訂單。</p>
+    <div class="toolbar">
+      <select id="orderStatusFilter" aria-label="訂單狀態篩選">
+        <option value="">全部訂單</option>
+        <option value="新訂單">新訂單</option>
+        <option value="已出貨">已出貨</option>
+        <option value="已完成">已完成</option>
+        <option value="已取消">已取消</option>
+      </select>
+      <button type="button" id="refreshOrdersBtn" class="btn-ghost">重新整理</button>
+    </div>
+    <p id="ordersStatus" class="muted" role="status"></p>
+    <div id="ordersList" class="admin-list"></div>
   </div>
 </section>
 
@@ -192,6 +213,17 @@
 </section>
 
 <footer class="admin-footer muted" data-at="footer"></footer>
+</div>
+
+<div id="confirmModal" class="confirm-modal" hidden>
+  <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <h2 id="confirmModalTitle">確認操作</h2>
+    <p id="confirmModalMessage" class="muted"></p>
+    <div id="confirmModalActions" class="form-actions">
+      <button type="button" id="confirmModalCancel" class="btn-ghost">取消</button>
+      <button type="button" id="confirmModalOk" class="btn-danger">確認取消</button>
+    </div>
+  </div>
 </div>
 
 <script src="js/config.js"></script>

@@ -242,12 +242,29 @@
     return out;
   }
 
+  function normalizeOrderStatus(status) {
+    var value = String(status == null ? "" : status).trim();
+    return value || "新訂單";
+  }
+  function filterOrdersByStatus(orders, status) {
+    var selected = status == null ? "" : String(status).trim();
+    return (orders || []).filter(function (order) {
+      var orderStatus = normalizeOrderStatus(order.status);
+      return !selected || selected === "全部" || orderStatus === selected;
+    });
+  }
+  function isNewOrder(order) {
+    return normalizeOrderStatus(order && order.status) === "新訂單";
+  }
+
 
   // 賣貨便匯入列：只店取＋取貨付款、代收 55～20,000、需 6 碼門市店號
   function myshipRows(orders, shippingFee) {
     var fee = shippingFee == null ? 0 : shippingFee;
     var rows = [], skipped = [];
-    (orders || []).forEach(function (o) {
+    (orders || []).filter(isNewOrder).forEach(function (o) {
+      var status = normalizeOrderStatus(o.status);
+      if (status !== "新訂單") return;
       var total = Number(o.total) || 0;
       var cod = total + fee;
       var reason = "";
@@ -286,6 +303,9 @@
     normalizePhone: normalizePhone,
     formatTaipeiDateTime: formatTaipeiDateTime,
     formatTaipeiDate: formatTaipeiDate,
+    normalizeOrderStatus: normalizeOrderStatus,
+    filterOrdersByStatus: filterOrdersByStatus,
+    isNewOrder: isNewOrder,
     myshipRows: myshipRows
   };
   global.CatalogCore = api;

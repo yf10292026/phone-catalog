@@ -46,4 +46,24 @@ const myship = core.myshipRows([{
 assert.strictEqual(myship.rows[0]["*取件人手機"], "0900000000");
 assert.strictEqual(myship.rows[0]["買家下訂日期"], "2026/12/27");
 
+const statusOrders = [
+  { orderId: "A", status: "" },
+  { orderId: "B", status: "新訂單" },
+  { orderId: "C", status: "已出貨" },
+  { orderId: "D", status: "已取消" },
+  { orderId: "E", status: "已完成" }
+];
+assert.strictEqual(core.normalizeOrderStatus(""), "新訂單");
+assert.strictEqual(core.filterOrdersByStatus(statusOrders, "新訂單").length, 2);
+assert.strictEqual(core.filterOrdersByStatus(statusOrders, "已取消")[0].orderId, "D");
+
+const exportOrders = [
+  { orderId: "NEW1", status: "", pickupMethod: "sevenEleven", pickupStoreId: "123456", total: 100, phone: "0900000000", items: [{ name: "測試", qty: 1 }] },
+  { orderId: "NEW2", status: "新訂單", pickupMethod: "sevenEleven", pickupStoreId: "123456", total: 100, phone: "0900000000", items: [{ name: "測試", qty: 1 }] },
+  { orderId: "SHIP", status: "已出貨", pickupMethod: "sevenEleven", pickupStoreId: "123456", total: 100, phone: "0900000000", items: [{ name: "測試", qty: 1 }] },
+  { orderId: "DONE", status: "已完成", pickupMethod: "sevenEleven", pickupStoreId: "123456", total: 100, phone: "0900000000", items: [{ name: "測試", qty: 1 }] },
+  { orderId: "CANCEL", status: "已取消", pickupMethod: "sevenEleven", pickupStoreId: "123456", total: 100, phone: "0900000000", items: [{ name: "測試", qty: 1 }] }
+];
+assert.strictEqual(core.myshipRows(exportOrders, 0).rows.length, 2);
+
 console.log("Catalog core phone and Taipei date tests passed");

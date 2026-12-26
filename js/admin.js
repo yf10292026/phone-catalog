@@ -71,6 +71,8 @@
   var catalog = core.normalizeCatalog({ categories: [], products: [] });
   var storeConfig = Object.assign({}, window.STORE_CONFIG);
   var editingId = null; // null = 新增
+  var orders = [];
+  var orderFilter = "";
 
   // ---------- 本機草稿 ----------
   function saveDraft() {
@@ -407,6 +409,119 @@
     notice("店家設定已存本機草稿，到「發布與備份」發布 config.json 後前台更新。");
   }
 
+  // ---------- 訂單管理 ----------
+  function openConfirmModal(options) {
+    $("confirmModalTitle").textContent = options.title || "確認操作";
+    $("confirmModalMessage").textContent = options.message || "";
+    $("confirmModalOk").textContent = options.confirmText || "確認";
+    $("confirmModalCancel").textContent = options.cancelText || "取消";
+    $("confirmModalOk").className = options.danger === false ? "btn-primary" : "btn-danger";
+    $("confirmModalCancel").hidden = options.canClose === false;
+    $("confirmModal").hidden = false;
+    $("confirmModalOk").onclick = function () {
+      closeConfirmModal();
+      if (typeof options.onConfirm === "function") options.onConfirm();
+    };
+  }
+  function closeConfirmModal() {
+    $("confirmModal").hidden = true;
+  }
+  function loadOrders() {
+    var url = gasUrl();
+    if (!url) {
+      $("ordersStatus").textContent = "尚未設定 Apps Script 網址，無法載入訂單。";
+      return;
+    }
+    $("ordersStatus").textContent = "載入訂單中…";
+    fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ action: "listOrders", password: sessionStorage.getItem("admin-password") || "" }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.error || "載入訂單失敗");
+        orders = res.orders || [];
+        $("ordersStatus").textContent = "共 " + orders.length + " 筆訂單";
+        renderOrders();
+      })
+      .catch(function (err) {
+        $("ordersStatus").textContent = "載入訂單失敗：" + err.message;
+        $("ordersList").innerHTML = '<p class="errors">無法載入訂單，請確認 Apps Script 網址與後台密碼。</p>';
+      });
+  }
+  function pickupLabel(order) {
+    var method = String(order.pickupMethod || "");
+    var labels = {
+      store: "店取",
+      delivery: "宅配",
+      sevenEleven: "7-ELEVEN",
+      family: "全家",
+      convenience: "超商取貨"
+    };
+    var label = labels[method] || method || "未填";
+    if (order.pickupStoreName) label += "／" + order.pickupStoreName;
+    if (order.pickupStoreId) label += "（" + order.pickupStoreId + "）";
+    if (method === "delivery" && order.address) label += "／" + order.address;
+    return label;
+  }
+  function renderOrders() {
+    var filtered = core.filterOrdersByStatus(orders, orderFilter);
+    if (!filtered.length) {
+      $("ordersList").innerHTML = '<p class="muted">目前沒有符合狀態的訂單。</p>';
+      return;
+    }
+    $("ordersList").innerHTML = filtered.map(function (order) {
+      var status = core.normalizeOrderStatus(order.status);
+      var items = order.items || [];
+      if (typeof items === "string") {
+        try { items = JSON.parse(items); } catch (e) { items = []; }
+      }
+      var summary = items.map(function (item) {
+        return (item.name || item.id || "商品") + " x" + (item.qty || 1);
+      }).join("、") || "無商品資料";
+      var actions = "";
+      if (status === "新訂單") {
+        actions = '<button type="button" class="btn-primary" data-order-action="已出貨" data-order-id="' + esc(order.orderId) + '">標記已出貨</button>' +
+          '<button type="button" class="btn-danger" data-order-action="已取消" data-order-id="' + esc(order.orderId) + '">取消訂單</button>';
+      } else if (status === "已出貨") {
+        actions = '<button type="button" class="btn-primary" data-order-action="已完成" data-order-id="' + esc(order.orderId) + '">標記已完成</button>' +
+          '<button type="button" class="btn-danger" data-order-action="已取消" data-order-id="' + esc(order.orderId) + '">取消訂單</button>';
+      } else if (status === "已取消") {
+        actions = '<button type="button" class="btn-ghost" data-order-action="新訂單" data-order-id="' + esc(order.orderId) + '">還原為新訂單</button>';
+      }
+      return '<article class="admin-item order-item">' +
+        '<div class="ai-head"><div class="order-summary"><strong>' + esc(order.orderId) + '</strong><span class="ai-meta">' + esc(core.formatTaipeiDateTime(order.createdAt)) + '</span></div>' +
+        '<span class="badge">' + esc(status) + '</span></div>' +
+        '<div class="order-grid">' +
+        '<span>姓名：' + esc(order.memberName || "未填") + '</span>' +
+        '<span>電話：' + esc(core.normalizePhone(order.phone)) + '</span>' +
+        '<span>商品：' + esc(summary) + '</span>' +
+        '<span>金額：NT$ ' + esc(Number(order.total) || 0) + '</span>' +
+        '<span>取件：' + esc(pickupLabel(order)) + '</span>' +
+        '</div>' +
+        '<div class="ai-actions">' + actions + '</div></article>';
+    }).join("");
+  }
+  function updateOrderStatus(orderId, status) {
+    var url = gasUrl();
+    if (!url) { $("ordersStatus").textContent = "尚未設定 Apps Script 網址。"; return; }
+    $("ordersStatus").textContent = "更新訂單狀態中…";
+    fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({
+        action: "updateOrderStatus",
+        password: sessionStorage.getItem("admin-password") || "",
+        orderId: orderId,
+        status: status
+      }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.error || "更新失敗");
+        $("ordersStatus").textContent = "訂單 " + orderId + " 已更新為「" + status + "」。";
+        loadOrders();
+      })
+      .catch(function (err) {
+        $("ordersStatus").textContent = "更新訂單失敗：" + err.message;
+      });
+  }
+
   // ---------- 匯出／匯入 ----------
 
   function exportMyship() {
@@ -419,14 +534,39 @@
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res.ok) { status.textContent = "讀訂單失敗：" + (res.error || ""); return; }
-        var out = CatalogCore.myshipRows(res.orders || [], 0);
-        var headers = ["*取件人姓名","*取件人手機","*取件門市","*溫層","*商品","*訂單金額","*運費金額","買家下訂日期","商品備註","其他資訊 (FB/LINE/IG帳號)"];
-        var csv = "\ufeff" + headers.join(",") + "\n" + out.rows.map(function (row) {
-          return headers.map(function (h) { return '"' + String(row[h]).replace(/"/g, '""') + '"'; }).join(",");
-        }).join("\n");
-        download("myship-import.csv", csv);
-        status.textContent = "已匯出 " + out.rows.length + " 筆可匯入賣貨便；不匯入 " + out.skipped.length + " 筆" +
-          (out.skipped.length ? "：" + out.skipped.map(function (s) { return s.orderId + "（" + s.reason + "）"; }).join("、") : "。");
+        var allOrders = res.orders || [];
+        var newOrders = core.filterOrdersByStatus(allOrders, "新訂單");
+        if (!newOrders.length) {
+          status.textContent = "目前沒有新訂單，未下載任何檔案。";
+          return;
+        }
+        var out = core.myshipRows(newOrders, 0);
+        if (!out.rows.length) {
+          status.textContent = "目前有 " + newOrders.length + " 筆新訂單，但沒有可匯出的賣貨便資料列（可能因非賣貨便取件或缺門市店號），未下載任何檔案。" +
+            (out.skipped.length ? " 另有 " + out.skipped.length + " 筆新訂單未匯出。" : "");
+          return;
+        }
+        var skippedMessage = out.skipped.length
+          ? "\n另有 " + out.skipped.length + " 筆新訂單因非賣貨便取件或缺門市未匯出。"
+          : "";
+        openConfirmModal({
+          title: "確認匯出賣貨便",
+          message: "將匯出 " + out.rows.length + " 筆賣貨便資料列。" + skippedMessage +
+            "\n已出貨、已完成或已取消訂單不會匯出。",
+          confirmText: "確認匯出",
+          cancelText: "取消",
+          canClose: true,
+          danger: false,
+          onConfirm: function () {
+            var headers = ["*取件人姓名","*取件人手機","*取件門市","*溫層","*商品","*訂單金額","*運費金額","買家下訂日期","商品備註","其他資訊 (FB/LINE/IG帳號)"];
+            var csv = "\ufeff" + headers.join(",") + "\n" + out.rows.map(function (row) {
+              return headers.map(function (h) { return '"' + String(row[h]).replace(/"/g, '""') + '"'; }).join(",");
+            }).join("\n");
+            download("myship-import.csv", csv);
+            status.textContent = "已匯出 " + out.rows.length + " 筆可匯入賣貨便；不匯入 " + out.skipped.length + " 筆" +
+              (out.skipped.length ? "：" + out.skipped.map(function (s) { return s.orderId + "（" + s.reason + "）"; }).join("、") : "。");
+          }
+        });
       })
       .catch(function (e) { status.textContent = "讀訂單失敗：" + e; });
   }
@@ -541,11 +681,39 @@
       tab.addEventListener("click", function () {
         document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
         tab.classList.add("active");
-        ["products", "store", "publish"].forEach(function (name) {
+        ["products", "orders", "store", "publish"].forEach(function (name) {
           $("tab-" + name).hidden = name !== tab.getAttribute("data-tab");
         });
+        if (tab.getAttribute("data-tab") === "orders") loadOrders();
       });
     });
+    $("orderStatusFilter").addEventListener("change", function () {
+      orderFilter = this.value;
+      renderOrders();
+    });
+    $("refreshOrdersBtn").addEventListener("click", loadOrders);
+    $("ordersList").addEventListener("click", function (e) {
+      var button = e.target.closest("[data-order-action]");
+      if (!button) return;
+      var orderId = button.getAttribute("data-order-id");
+      var status = button.getAttribute("data-order-action");
+      var order = orders.find(function (o) { return String(o.orderId) === String(orderId); });
+      if (status === "已取消") {
+        openConfirmModal({
+          title: "確認取消訂單",
+          message: "訂單編號：" + orderId + "\n姓名：" + ((order && order.memberName) || "未填") +
+            "\n\n取消後不會真的刪除訂單；之後可以在「已取消」狀態還原為新訂單。",
+          confirmText: "確認取消",
+          cancelText: "先不要",
+          canClose: false,
+          danger: true,
+          onConfirm: function () { updateOrderStatus(orderId, status); }
+        });
+      } else {
+        updateOrderStatus(orderId, status);
+      }
+    });
+    $("confirmModalCancel").addEventListener("click", closeConfirmModal);
     $("adminSearch").addEventListener("input", renderList);
     $("adminCategoryFilter").addEventListener("change", renderList);
     $("addProductBtn").addEventListener("click", function () { openForm(null); });

@@ -2,7 +2,7 @@
 window.ADMIN_I18N = {
   "zh-Hant": {
     title: "型錄後台", sub: "填寫資料、上架下架，不用改程式。改完記得「發布」或「匯出」。",
-    viewFront: "看前台 →", tabProducts: "商品", tabStore: "店家設定", tabPublish: "發布與備份",
+    viewFront: "看前台 →", tabProducts: "商品", tabOrders: "訂單", tabStore: "店家設定", tabPublish: "發布與備份",
     searchPh: "搜尋商品名稱或編號…", allCategories: "全部分類", addProduct: "＋ 新增商品",
     edit: "編輯", copy: "複製", publish: "上架", unpublish: "下架", del: "刪除",
     onShelf: "上架中", offShelf: "已下架", outOfStock: "缺貨", stock: "庫存",

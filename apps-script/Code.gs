@@ -289,6 +289,28 @@ function doPost(e) {
       });
       return json_({ ok: true, orders: orders });
     }
+    if (body.action === 'updateOrderStatus') {
+      if (!checkAdmin_(body.password)) return json_({ ok: false, error: '後台密碼不正確' });
+      var allowedStatuses = ['新訂單', '已出貨', '已完成', '已取消'];
+      if (allowedStatuses.indexOf(body.status) === -1) {
+        return json_({ ok: false, error: '不支援的訂單狀態' });
+      }
+      var orderSheet = sheet_(SHEETS.orders);
+      ensureOrderHeaders_(orderSheet);
+      var orderValues = orderSheet.getDataRange().getValues();
+      if (orderValues.length < 2) return json_({ ok: false, error: '找不到訂單' });
+      var orderHeaders = orderValues[0];
+      var orderIdColumn = orderHeaders.indexOf('orderId') + 1;
+      var statusColumn = orderHeaders.indexOf('status') + 1;
+      if (!orderIdColumn || !statusColumn) return json_({ ok: false, error: '訂單欄位不存在' });
+      for (var r = 1; r < orderValues.length; r++) {
+        if (String(orderValues[r][orderIdColumn - 1]) === String(body.orderId)) {
+          orderSheet.getRange(r + 1, statusColumn).setValue(body.status);
+          return json_({ ok: true, orderId: body.orderId, status: body.status });
+        }
+      }
+      return json_({ ok: false, error: '找不到訂單' });
+    }
     if (body.action === 'saveMember') {
       return json_({ ok: true, member: saveMember_(body.member) });
     }

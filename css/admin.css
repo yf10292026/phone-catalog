@@ -138,3 +138,22 @@ body {
   padding: 11px 14px; font-size: 16px; border: 1px solid var(--line); border-radius: 10px;
 }
 .btn-block { display: block; width: 100%; }
+
+.confirm-modal {
+  position: fixed; inset: 0; background: rgba(26,26,26,.38); z-index: 70;
+  display: grid; place-items: center; padding: 20px;
+}
+.confirm-modal[hidden] { display: none; }
+.confirm-card {
+  width: min(440px, 100%); background: #fff; border-radius: var(--radius);
+  border: 1px solid var(--line); padding: 20px; box-shadow: 0 16px 40px rgba(0,0,0,.16);
+}
+.confirm-card h2 { margin: 0 0 8px; }
+.confirm-card p { margin: 0; white-space: pre-line; }
+.order-item { grid-template-columns: 1fr; }
+.order-summary { display: grid; gap: 4px; }
+.order-summary strong { font-size: 16px; }
+.order-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px 16px; color: var(--muted); font-size: 13.5px;
+}
