@@ -40,6 +40,7 @@
     keyword: "",
     sort: "default",
     navFilter: "all",
+    filterGroup: "",
     cart: JSON.parse(localStorage.getItem("catalog-cart") || "{}"), // {id: qty}
     checkoutStep: 1,
     detailId: null,
@@ -169,6 +170,9 @@
 
   // ---------- 服務流程彈窗 ----------
   var serviceStoreAddressActual = "台中市中區綠川西街135號3樓265&275室";
+  var serviceShippingName = "泰信e3c通訊";
+  var serviceShippingPhone = "0926-074-055";
+  var serviceShippingPhoneHref = "0926074055";
   var serviceStoreCoords = { lat: 24.1369, lng: 120.6841 };
   var lastServiceKey = "";
 
@@ -231,7 +235,8 @@
     return '<section class="shipping-block"><h4>' + esc(heading) + '</h4><p>' +
       esc(copy) + '</p><div class="shipping-logistics"><span>黑貓宅急便</span><span>宅配通</span><span>中華郵政（郵局）</span></div>' +
       shopInstruction +
-      '<p><strong>402 台中市南區工學路59巷13號7樓之2</strong><br>收件人：李秀春先生<br>電話：0930693069</p>' +
+      '<p><strong>' + esc(serviceStoreAddressActual) + '</strong><br>收件人：' + esc(serviceShippingName) +
+      '<br>電話：<a href="tel:' + esc(serviceShippingPhoneHref) + '">' + esc(serviceShippingPhone) + '</a></p>' +
       '<button type="button" class="btn-primary" data-enlarge-shipping>' + esc(t("serviceEnlarge")) + '</button></section>';
   }
 
@@ -375,6 +380,7 @@
       btn.addEventListener("click", function () {
         state.category = btn.getAttribute("data-cat");
         renderCategories();
+        renderFilterEntries();
         renderProducts();
       });
     });
@@ -430,17 +436,71 @@
   function brandOf(p){var n=String((p.name&&p.name["zh-Hant"])||p.name||"");return (n.split(" ")[0]||"其他");}
   function renderBrandPrice(){
     var brands=["all"];products.forEach(function(p){var b=brandOf(p);if(brands.indexOf(b)<0)brands.push(b);});
-    var bb=document.getElementById("brandBar");if(bb){bb.innerHTML=brands.map(function(b){return '<button type="button" class="chip'+(state.brand===b?" active":"")+'" data-brand="'+b+'">'+(b==="all"?"全部品牌":b)+"</button>";}).join("");
-    bb.querySelectorAll("[data-brand]").forEach(function(btn){btn.addEventListener("click",function(){state.brand=btn.getAttribute("data-brand");renderProducts();});});}
-    var ranges=[["all","全部價格"],["0-5000","5千以下"],["5000-10000","5千-1萬"],["10000-20000","1萬-2萬"],["20000-999999","2萬以上"]];
+    var bb=document.getElementById("brandBar");if(bb){bb.innerHTML=brands.map(function(b){return '<button type="button" class="chip'+(state.brand===b?" active":"")+'" data-brand="'+b+'">'+(b==="all"?t("filterBrandAll"):b)+"</button>";}).join("");
+    bb.querySelectorAll("[data-brand]").forEach(function(btn){btn.addEventListener("click",function(){state.brand=btn.getAttribute("data-brand");renderBrandPrice();renderFilterEntries();renderProducts();});});}
+    var priceLabels = state.lang === "th"
+      ? ["ทุกราคา","ต่ำกว่า 5พัน","5พัน-1หมื่น","1หมื่น-2หมื่น","มากกว่า 2หมื่น"]
+      : state.lang === "vi"
+        ? ["Tất cả mức giá","Dưới 5 nghìn","5-10 nghìn","10-20 nghìn","Trên 20 nghìn"]
+        : state.lang === "id"
+          ? ["Semua harga","Di bawah 5 ribu","5-10 ribu","10-20 ribu","Di atas 20 ribu"]
+          : ["全部價格","5千以下","5千-1萬","1萬-2萬","2萬以上"];
+    var ranges=[["all",priceLabels[0]],["0-5000",priceLabels[1]],["5000-10000",priceLabels[2]],["10000-20000",priceLabels[3]],["20000-999999",priceLabels[4]]];
     var pb=document.getElementById("priceBar");if(pb){pb.innerHTML=ranges.map(function(r){return '<button type="button" class="chip'+(state.priceRange===r[0]?" active":"")+'" data-price="'+r[0]+'">'+r[1]+"</button>";}).join("");
-    pb.querySelectorAll("[data-price]").forEach(function(btn){btn.addEventListener("click",function(){state.priceRange=btn.getAttribute("data-price");renderProducts();});});}
+    pb.querySelectorAll("[data-price]").forEach(function(btn){btn.addEventListener("click",function(){state.priceRange=btn.getAttribute("data-price");renderBrandPrice();renderFilterEntries();renderProducts();});});}
   }
   function renderTags(){
     var bar=document.getElementById("tagBar"); if(!bar) return;
     var all=[]; products.forEach(function(p){productTags(p).forEach(function(tg){if(all.indexOf(tg)<0)all.push(tg);});});
-    bar.innerHTML=all.length?(['<button type="button" class="chip'+(!state.tag?" active":"")+'" data-tag="">全部標籤</button>'].concat(all.map(function(tg){return '<button type="button" class="chip'+(state.tag===tg?" active":"")+'" data-tag="'+esc(tg)+'">#'+esc(tg)+"</button>";})).join("")):"";
-    bar.querySelectorAll("[data-tag]").forEach(function(btn){btn.addEventListener("click",function(){state.tag=btn.getAttribute("data-tag");renderTags();renderProducts();});});
+    bar.innerHTML=all.length?(['<button type="button" class="chip'+(!state.tag?" active":"")+'" data-tag="">'+esc(t("filterTagAll"))+"</button>"].concat(all.map(function(tg){return '<button type="button" class="chip'+(state.tag===tg?" active":"")+'" data-tag="'+esc(tg)+'">#'+esc(tg)+"</button>";})).join("")):"";
+    bar.querySelectorAll("[data-tag]").forEach(function(btn){btn.addEventListener("click",function(){state.tag=btn.getAttribute("data-tag");renderTags();renderFilterEntries();renderProducts();});});
+  }
+
+  function currentCategoryLabel() {
+    if (state.category === "all") return t("filterAll");
+    var current = catalog.categories.filter(function(c){return c.key === state.category;})[0];
+    return current ? categoryLabel(current) : state.category;
+  }
+  function currentPriceLabel() {
+    var active = document.querySelector("#priceBar [data-price].active");
+    return active ? active.textContent : t("filterAll");
+  }
+  function renderFilterEntries() {
+    var entries = document.getElementById("filterEntries");
+    var second = document.getElementById("filterSecondLevel");
+    var clear = document.getElementById("clearFiltersBtn");
+    if (!entries || !second) return;
+    var groups = [
+      { key:"category", label:t("filterCategory"), value: state.category==="all"?t("filterAll"):currentCategoryLabel() },
+      { key:"brand", label:t("filterBrand"), value: state.brand==="all"?t("filterAll"):state.brand },
+      { key:"price", label:t("filterPrice"), value: state.priceRange==="all"?t("filterAll"):currentPriceLabel() },
+      { key:"tag", label:t("filterTag"), value: state.tag?t("#"+state.tag):t("filterAll") }
+    ];
+    entries.innerHTML = groups.map(function(g){
+      var expanded = state.filterGroup === g.key;
+      var active = g.value !== t("filterAll");
+      return '<button type="button" class="filter-entry'+(active?" selected":"")+'" data-filter-group="'+g.key+'" aria-expanded="'+expanded+'" aria-controls="'+g.key+'Bar">' +
+        '<span>'+esc(g.label)+'</span><strong>'+esc(g.value)+"</strong></button>";
+    }).join("");
+    entries.querySelectorAll("[data-filter-group]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var group = btn.getAttribute("data-filter-group");
+        state.filterGroup = state.filterGroup === group ? "" : group;
+        renderFilterEntries();
+      });
+    });
+    ["category","brand","price","tag"].forEach(function(group){
+      var bar = document.getElementById(group+"Bar");
+      if (bar) {
+        var expanded = state.filterGroup === group;
+        bar.hidden = !expanded;
+        bar.setAttribute("aria-hidden", String(!expanded));
+      }
+    });
+    if (clear) {
+      clear.textContent = t("filterClear");
+      clear.hidden = !(state.category !== "all" || state.brand !== "all" || state.priceRange !== "all" || state.tag);
+    }
   }
   // ---------- 商品列表 ----------
   function visibleProducts() {
@@ -495,6 +555,7 @@
   }
   function renderProducts() {renderBrandPrice();
     renderTags();
+    renderFilterEntries();
     var list = visibleProducts();
     var grid = document.getElementById("productGrid");
     var noResult = document.getElementById("noResult");
@@ -1133,6 +1194,16 @@
 
   // ---------- 事件綁定 ----------
   function bind() {
+    var clearFiltersBtn = document.getElementById("clearFiltersBtn");
+    if (clearFiltersBtn) clearFiltersBtn.addEventListener("click", function () {
+      state.category = "all";
+      state.brand = "all";
+      state.priceRange = "all";
+      state.tag = "";
+      state.filterGroup = "";
+      renderCategories();
+      renderProducts();
+    });
     var noResultReset = document.getElementById("noResultReset");
     if (noResultReset) noResultReset.addEventListener("click", function () {
       state.navFilter = "all";
@@ -1140,6 +1211,7 @@
       state.brand = "all";
       state.priceRange = "all";
       state.tag = "";
+      state.filterGroup = "";
       renderCatalogNav();
       renderCategories();
       renderProducts();

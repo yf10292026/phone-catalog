@@ -49,15 +49,30 @@ a:hover { text-decoration: underline; }
 /* ---------- 主內容 ---------- */
 main { max-width: 1280px; margin: 0 auto; padding: 40px 20px 8px; }
 h2 { font-size: 24px; font-weight: 600; letter-spacing: .04em; margin: 0 0 20px; }
-.toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
+.toolbar { display: flex; align-items: center; gap: 14px; width: 100%; }
+.toolbar h2 { flex: 0 0 auto; margin: 0; white-space: nowrap; }
 .toolbar input[type="search"] {
-  flex: 2; min-width: 200px; padding: 12px 18px; font-size: 16px;
+  flex: 1 1 280px; width: auto; min-width: 180px; padding: 12px 18px; font-size: 16px;
   border: 1px solid var(--line); border-radius: 999px; background: var(--soft);
 }
 .toolbar input[type="search"]:focus { outline: 2px solid var(--accent); background: #fff; }
 .toolbar select {
-  flex: 1; min-width: 140px; padding: 12px 14px; font-size: 15px;
+  flex: 0 0 140px; width: 140px; min-width: 140px; padding: 12px 14px; font-size: 15px;
   border: 1px solid var(--line); border-radius: 999px; background: #fff;
+}
+@media (max-width: 760px) {
+  .toolbar { gap: 8px; }
+  .toolbar h2 { font-size: 18px; }
+  .toolbar input[type="search"] {
+    flex: 1 1 160px; min-width: 120px; padding: 10px 12px; font-size: 14px;
+  }
+  .toolbar select {
+    flex: 0 0 112px; width: 112px; min-width: 112px; padding: 10px 8px; font-size: 13px;
+  }
+}
+@media (max-width: 340px) {
+  .toolbar { flex-wrap: wrap; }
+  .toolbar input[type="search"] { flex-basis: 100%; order: 3; }
 }
 .category-bar {
   display: flex; gap: 8px; overflow-x: auto; padding: 18px 2px 4px;
@@ -106,6 +121,36 @@ h2 { font-size: 24px; font-weight: 600; letter-spacing: .04em; margin: 0 0 20px;
   padding: 7px 18px; border-radius: 999px; font-size: 15px; cursor: pointer;
 }
 .chip.active { background: var(--ink); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+.filter-panel { margin-top: 14px; }
+.filter-entries {
+  display: flex; gap: 8px; overflow-x: auto; padding: 2px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.filter-entries::-webkit-scrollbar { display: none; }
+.filter-entry {
+  flex: 0 0 auto; min-width: 112px; border: 1px solid var(--line); border-radius: 12px;
+  background: #fff; color: var(--ink); padding: 8px 12px; cursor: pointer; text-align: left;
+}
+.filter-entry span, .filter-entry strong { display: block; }
+.filter-entry span { font-size: 12px; color: var(--muted); }
+.filter-entry strong { font-size: 14px; }
+.filter-entry[aria-expanded="true"] { border-color: #7a1220; box-shadow: 0 0 0 1px #7a1220 inset; }
+.filter-entry.selected { border-color: #7a1220; background: #f7e8ea; }
+.filter-entry.selected strong { color: #7a1220; }
+.filter-options { padding-top: 10px; flex-wrap: wrap; overflow-x: visible; }
+.filter-options[hidden] { display: none; }
+.clear-filter-btn {
+  margin-top: 8px; border: 1px solid #7a1220; border-radius: 999px;
+  background: #fff; color: #7a1220; padding: 7px 14px; cursor: pointer;
+}
+.clear-filter-btn[hidden] { display: none; }
+@media (max-width: 760px) {
+  .filter-entries { scroll-snap-type: x proximity; }
+  .filter-entry { min-width: 104px; scroll-snap-align: start; }
+  .filter-options { flex-wrap: wrap; }
+  .filter-options .chip { max-width: 100%; white-space: normal; }
+}
 
 /* ---------- 商品卡 ---------- */
 .product-grid {
@@ -380,7 +425,6 @@ html, body { overflow-x: hidden; }
 
 /* e3c shop 版面：深酒紅 */
 :root{--accent:#7a1220;--accent-soft:#f7e8ea;--bg:#faf7f5}
-.topbar{background:#5c0d18;color:#fff;text-align:center;padding:8px 16px;font-size:13px}
 .site-header{position:sticky;top:0;z-index:40;background:#fff}
 .hero{background:linear-gradient(135deg,#5c0d18,#8f1d2c);color:#fff;border-radius:16px;padding:36px;display:flex;justify-content:space-between;gap:24px;margin:20px 0;flex-wrap:wrap}
 .hero h2{color:#fff;font-size:36px;margin:10px 0}

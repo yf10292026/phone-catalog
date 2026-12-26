@@ -26,6 +26,8 @@ window.I18N = {
     share: "分享型錄", shareCopy: "複製連結", copied: "連結已複製！", scanQr: "掃描 QR 開啟型錄",
     lineGreeting: "您好，我想詢問以下商品：", lineAskOne: "您好，我想詢問這件商品：",
     footerNote: "價格與庫存以門市即時回覆為準。"
+    , filterCategory:"分類", filterBrand:"品牌", filterPrice:"價格", filterTag:"標籤", filterAll:"全部", filterClear:"清除全部篩選",
+    filterCategoryAll:"全部分類", filterBrandAll:"全部品牌", filterPriceAll:"全部價格", filterTagAll:"全部標籤"
     , serviceScreenTitle:"螢幕維修", serviceScreenDesc:"先傳照片與型號，檢測後報價。",
     serviceBatteryTitle:"電池更換", serviceBatteryDesc:"確認才動工，維修有保固。",
     serviceBoardTitle:"主機板維修", serviceBoardDesc:"免費檢測、快速報價。",
@@ -61,6 +63,8 @@ window.I18N = {
     share: "แชร์แคตตาล็อก", shareCopy: "คัดลอกลิงก์", copied: "คัดลอกแล้ว!", scanQr: "สแกน QR",
     lineGreeting: "สวัสดีครับ สอบถามสินค้าต่อไปนี้:", lineAskOne: "สวัสดีครับ สอบถามสินค้านี้:",
     footerNote: "ราคาและสต็อกเป็นไปตามที่ร้านยืนยัน"
+    , filterCategory:"หมวดหมู่", filterBrand:"แบรนด์", filterPrice:"ราคา", filterTag:"แท็ก", filterAll:"ทั้งหมด", filterClear:"ล้างตัวกรองทั้งหมด",
+    filterCategoryAll:"หมวดหมู่ทั้งหมด", filterBrandAll:"แบรนด์ทั้งหมด", filterPriceAll:"ราคาทั้งหมด", filterTagAll:"แท็กทั้งหมด"
     , serviceScreenTitle:"ซ่อมหน้าจอ", serviceScreenDesc:"ส่งรูปและรุ่นก่อน ตรวจสอบและเสนอราคา",
     serviceBatteryTitle:"เปลี่ยนแบตเตอรี่", serviceBatteryDesc:"ยืนยันก่อนซ่อม มีรับประกันงานซ่อม",
     serviceBoardTitle:"ซ่อมเมนบอร์ด", serviceBoardDesc:"ตรวจเช็คฟรี รายงานราคาสำหรับการซ่อม",
@@ -96,6 +100,8 @@ window.I18N = {
     share: "Chia sẻ", shareCopy: "Sao chép liên kết", copied: "Đã sao chép!", scanQr: "Quét QR",
     lineGreeting: "Xin chào, tôi muốn hỏi các sản phẩm sau:", lineAskOne: "Xin chào, tôi muốn hỏi sản phẩm này:",
     footerNote: "Giá và tồn kho theo xác nhận của cửa hàng."
+    , filterCategory:"Danh mục", filterBrand:"Thương hiệu", filterPrice:"Giá", filterTag:"Thẻ", filterAll:"Tất cả", filterClear:"Xóa tất cả bộ lọc",
+    filterCategoryAll:"Tất cả danh mục", filterBrandAll:"Tất cả thương hiệu", filterPriceAll:"Tất cả mức giá", filterTagAll:"Tất cả thẻ"
     , serviceScreenTitle:"Sửa màn hình", serviceScreenDesc:"Gửi ảnh và mẫu máy trước, kiểm tra rồi báo giá",
     serviceBatteryTitle:"Thay pin", serviceBatteryDesc:"Xác nhận mới tiến hành, sửa chữa có bảo hành",
     serviceBoardTitle:"Sửa bo mạch", serviceBoardDesc:"Kiểm tra miễn phí, báo giá nhanh",
@@ -131,6 +137,8 @@ window.I18N = {
     share: "Bagikan katalog", shareCopy: "Salin tautan", copied: "Tersalin!", scanQr: "Pindai QR",
     lineGreeting: "Halo, saya ingin bertanya produk berikut:", lineAskOne: "Halo, saya ingin bertanya produk ini:",
     footerNote: "Harga dan stok sesuai konfirmasi toko."
+    , filterCategory:"Kategori", filterBrand:"Merek", filterPrice:"Harga", filterTag:"Tag", filterAll:"Semua", filterClear:"Hapus semua filter",
+    filterCategoryAll:"Semua kategori", filterBrandAll:"Semua merek", filterPriceAll:"Semua harga", filterTagAll:"Semua tag"
     , serviceScreenTitle:"Perbaikan layar", serviceScreenDesc:"Kirim foto dan model terlebih dahulu, diperiksa lalu dihargai",
     serviceBatteryTitle:"Penggantian baterai", serviceBatteryDesc:"Dikerjakan setelah konfirmasi, perbaikan memiliki garansi",
     serviceBoardTitle:"Perbaikan papan utama", serviceBoardDesc:"Pemeriksaan gratis, penawaran cepat",
