@@ -832,7 +832,7 @@
     var isConvenience = method === "sevenEleven" || method === "family" || method === "convenience";
     return {
       name: form.elements.name.value,
-      phone: form.elements.phone.value,
+      phone: core.normalizePhone(form.elements.phone.value),
       contactMethod: form.elements.contactMethod.value,
       pickupMethod: method,
       address: method === "delivery" ? form.elements.address.value : "",
@@ -1207,7 +1207,7 @@
         return '<div class="order-item"><div class="oi-head"><span>' + esc(o.orderId) +
           "</span><span>" + esc(o.status || "") + "</span></div>" +
           "<div>" + items + "</div><div>" + money(o.total) + " · " +
-          esc(String(o.createdAt || "").slice(0, 16).replace("T", " ")) + "</div></div>";
+          esc(core.formatTaipeiDateTime(o.createdAt).slice(0, 16).replace("T", " ")) + "</div></div>";
       }).join("");
     }
     if (apiUrl() && state.member) {

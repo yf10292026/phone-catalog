@@ -62,6 +62,13 @@ function ensureOrderHeaders_(sheet) {
     sheet.getRange(1, sheet.getLastColumn() + 1, 1, missing.length).setValues([missing]);
   }
 }
+function normalizePhone_(value) {
+  var phone = String(value == null ? '' : value).trim();
+  var compact = phone.replace(/[\s-]/g, '');
+  if (/^9\d{8}$/.test(compact)) return '0' + compact;
+  if (/^09\d{8}$/.test(compact)) return compact;
+  return phone;
+}
 function sheet_(name) {
   return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
 }
@@ -137,20 +144,23 @@ function saveCatalog_(catalog) {
 function createOrder_(order) {
   var sheet = sheet_(SHEETS.orders);
   ensureOrderHeaders_(sheet);
+  var phone = normalizePhone_(order.phone);
   sheet.appendRow([order.orderId, order.createdAt, order.memberId || '',
-    order.memberName, order.phone, JSON.stringify(order.items || []),
+    order.memberName, phone, JSON.stringify(order.items || []),
     order.total, order.pickupMethod, order.address || '', order.note || '',
     order.status || '新訂單', order.contactMethod || '',
     order.pickupStoreId || '', order.pickupStoreName || '']);
+  sheet.getRange(sheet.getLastRow(), 5).setNumberFormat('@').setValue(phone);
   return order;
 }
 function myOrders_(memberId, phone) {
   return rowsAsObjects_(sheet_(SHEETS.orders))
     .filter(function (o) {
       return (memberId && String(o.memberId) === memberId) ||
-             (phone && String(o.phone) === phone);
+             (phone && normalizePhone_(o.phone) === normalizePhone_(phone));
     })
     .map(function (o) {
+      o.phone = normalizePhone_(o.phone);
       o.items = JSON.parse(o.itemsJson || '[]');
       delete o.itemsJson;
       return o;
@@ -167,11 +177,17 @@ function saveMember_(member) {
     if (String(r.memberId) === String(member.memberId)) idx = i;
   });
   var now = new Date();
+  var phone = normalizePhone_(member.phone);
   var row = [member.memberId, member.lineUserId || '', member.displayName || '',
-    member.phone || '', member.address || '',
+    phone, member.address || '',
     idx >= 0 ? rows[idx].createdAt : now, now];
-  if (idx >= 0) sheet.getRange(idx + 2, 1, 1, MEMBER_HEADERS.length).setValues([row]);
-  else sheet.appendRow(row);
+  if (idx >= 0) {
+    sheet.getRange(idx + 2, 1, 1, MEMBER_HEADERS.length).setValues([row]);
+    sheet.getRange(idx + 2, 4).setNumberFormat('@').setValue(normalizePhone_(phone));
+  } else {
+    sheet.appendRow(row);
+    sheet.getRange(sheet.getLastRow(), 4).setNumberFormat('@').setValue(phone);
+  }
   return member;
 }
 function findMember_(memberId) {
@@ -255,6 +271,16 @@ function doPost(e) {
     }
     if (body.action === 'createOrder') {
       return json_({ ok: true, order: createOrder_(body.order) });
+    }
+    if (body.action === 'listOrders') {
+      if (!checkAdmin_(body.password)) return json_({ ok: false, error: '後台密碼不正確' });
+      var orders = rowsAsObjects_(sheet_(SHEETS.orders)).map(function (o) {
+        o.phone = normalizePhone_(o.phone);
+        o.items = JSON.parse(o.itemsJson || '[]');
+        delete o.itemsJson;
+        return o;
+      });
+      return json_({ ok: true, orders: orders });
     }
     if (body.action === 'saveMember') {
       return json_({ ok: true, member: saveMember_(body.member) });

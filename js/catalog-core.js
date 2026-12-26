@@ -151,6 +151,36 @@
   }
 
   // ---------- 訂單與會員（v3 Google 串接） ----------
+  function normalizePhone(value) {
+    var phone = String(value == null ? "" : value).trim();
+    var compact = phone.replace(/[\s-]/g, "");
+    if (/^9\d{8}$/.test(compact)) return "0" + compact;
+    if (/^09\d{8}$/.test(compact)) return compact;
+    return phone;
+  }
+  function formatTaipeiDateTime(value) {
+    if (value == null || value === "") return "";
+    var date = value instanceof Date ? value : new Date(value);
+    if (isNaN(date.getTime())) return "";
+    var parts = {};
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Taipei",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23"
+    }).formatToParts(date).forEach(function (part) {
+      if (part.type !== "literal") parts[part.type] = part.value;
+    });
+    return parts.year + "-" + parts.month + "-" + parts.day + "T" +
+      parts.hour + ":" + parts.minute + ":" + parts.second + "+08:00";
+  }
+  function formatTaipeiDate(value) {
+    return formatTaipeiDateTime(value).slice(0, 10);
+  }
   function validateCheckout(info) {
     var errors = [];
     info = info || {};
@@ -186,10 +216,10 @@
     });
     return {
       orderId: "ORD" + (now || Date.now()),
-      createdAt: new Date(now || Date.now()).toISOString(),
+      createdAt: formatTaipeiDateTime(now || Date.now()),
       memberId: (member && member.memberId) || "",
       memberName: String(info.name || "").trim(),
-      phone: String(info.phone || "").trim(),
+      phone: normalizePhone(info.phone),
       contactMethod: info.contactMethod || "",
       items: items,
       total: items.reduce(function (sum, i) { return sum + i.subtotal; }, 0),
@@ -205,7 +235,9 @@
   function mergeMember(oldMember, patch) {
     var out = Object.assign({}, oldMember || {});
     Object.keys(patch || {}).forEach(function (k) {
-      if (patch[k] !== "" && patch[k] != null) out[k] = patch[k];
+      if (patch[k] !== "" && patch[k] != null) {
+        out[k] = k === "phone" ? normalizePhone(patch[k]) : patch[k];
+      }
     });
     return out;
   }
@@ -226,11 +258,11 @@
       var items = o.items || [];
       if (typeof items === "string") { try { items = JSON.parse(items); } catch (e) { items = []; } }
       rows.push({
-        "*取件人姓名": o.memberName || "", "*取件人手機": o.phone || "",
+        "*取件人姓名": o.memberName || "", "*取件人手機": normalizePhone(o.phone),
         "*取件門市": String(o.pickupStoreId), "*溫層": "常溫",
         "*商品": items.map(function (i) { return i.name + " x" + i.qty; }).join("、").slice(0, 60),
         "*訂單金額": total, "*運費金額": fee,
-        "買家下訂日期": String(o.createdAt || "").slice(0, 10).replace(/-/g, "/"),
+        "買家下訂日期": formatTaipeiDate(o.createdAt).replace(/-/g, "/"),
         "商品備註": ((o.pickupStoreName || "") + (o.note ? " " + o.note : "")).slice(0, 200),
         "其他資訊 (FB/LINE/IG帳號)": ""
       });
@@ -251,6 +283,9 @@
     validateCheckout: validateCheckout,
     buildOrder: buildOrder,
     mergeMember: mergeMember,
+    normalizePhone: normalizePhone,
+    formatTaipeiDateTime: formatTaipeiDateTime,
+    formatTaipeiDate: formatTaipeiDate,
     myshipRows: myshipRows
   };
   global.CatalogCore = api;
