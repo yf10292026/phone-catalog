@@ -275,3 +275,14 @@ html, body { overflow-x: hidden; }
 .site-footer { background: #1a1a2e; color: #f5f5f5; }
 .site-footer p { color: #f5f5f5; }
 .footer-credit { color: #ffffff; font-weight: 600; margin-top: 10px; }
+/* 1:1 方形等比例縮入不裁切 */
+.product-visual { aspect-ratio: 1 / 1; height: auto; }
+.product-visual img { object-fit: contain; background: #fff; }
+.detail-visual { aspect-ratio: 1 / 1; height: auto; max-height: 70vh; }
+.detail-visual img { object-fit: contain; background: #fff; }
+.thumb-bar { display: flex; gap: 8px; padding: 10px 16px 0; overflow-x: auto; }
+.thumb { width: 56px; height: 56px; flex: 0 0 auto; padding: 0; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; cursor: pointer; }
+.thumb.active { border-color: var(--accent); }
+.thumb img { width: 100%; height: 100%; object-fit: contain; }
+
+.site-footer a { color:#fff; }
