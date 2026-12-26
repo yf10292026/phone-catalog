@@ -286,3 +286,6 @@ html, body { overflow-x: hidden; }
 .thumb img { width: 100%; height: 100%; object-fit: contain; }
 
 .site-footer a { color:#fff; }
+.site-footer a { color:#ffffff; text-decoration:underline; }
+.site-footer { text-align:left; }
+@media (min-width:760px){ .header-inner{display:flex;justify-content:space-between;align-items:flex-start;gap:24px} .header-actions{margin-top:6px;flex:0 0 auto} .header-actions select{flex:0 0 auto} .brand h1{font-size:36px} .brand .slogan,.brand .hours-line{display:inline} .brand .hours-line::before{content:"　"} }
