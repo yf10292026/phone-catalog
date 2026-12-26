@@ -842,6 +842,28 @@
     document.getElementById("fallbackNotice").hidden = false;
     loadCatalog();
   });
+  var heroSlides=[
+    {tag:"主打推薦 · 新機",title:"全新 iPhone 17 Pro Max",desc:"現金價、庫存、分期一次看，價格以店內確認為準。",img:"https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/iphone17-pro-max/orange-9456.jpg",tab:"iPhone 17 Pro Max"},
+    {tag:"主打推薦 · 二手手機",title:"二手好機，超值入手",desc:"精選二手手機，依照品牌、型號與容量查找適合你的機款。",img:"https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/products/9636.jpg",tab:"二手手機"},
+    {tag:"主打推薦 · 配件",title:"REMAX Watch 31",desc:"磁吸智慧手錶，配件一起帶更划算。",img:"https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/watch31/colors.jpg",tab:"REMAX WATCH31"},
+    {tag:"主打推薦 · 平板",title:"CCIT Tab G18 Pro",desc:"大螢幕平板，追劇上課都方便。",img:"https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/ccit-tab-g18-pro/colors.png",tab:"CCIT Tab G18 Pro"},
+    {tag:"主打推薦 · 筆電",title:"MacBook Air 13 吋 M5",desc:"輕薄筆電，門市現貨確認中。",img:"https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/macbook-air-m5/front.jpg",tab:"MacBook Air M5"}];
+  var heroIdx=0,heroTimer=null;
+  function showHero(i){heroIdx=(i+heroSlides.length)%heroSlides.length;var s=heroSlides[heroIdx];
+    var t=document.getElementById("heroTag");if(!t)return;
+    t.textContent=s.tag;document.getElementById("heroTitle").textContent=s.title;
+    document.getElementById("heroDesc").textContent=s.desc;document.getElementById("heroImg").src=s.img;
+    document.querySelectorAll("#heroTabs button").forEach(function(b,j){b.classList.toggle("active",j===heroIdx);});}
+  var tabs=document.getElementById("heroTabs");
+  if(tabs){heroSlides.forEach(function(s,i){var b=document.createElement("button");b.type="button";b.textContent=s.tab;
+    b.addEventListener("click",function(){showHero(i);});tabs.appendChild(b);});
+    showHero(0);
+    heroTimer=setInterval(function(){showHero(heroIdx+1);},5000);
+    document.getElementById("heroNext").addEventListener("click",function(){showHero(heroIdx+1);});
+    document.getElementById("heroPrev").addEventListener("click",function(){showHero(heroIdx-1);});
+    document.getElementById("heroPause").addEventListener("click",function(e){
+      if(heroTimer){clearInterval(heroTimer);heroTimer=null;e.target.textContent="▶";}
+      else{heroTimer=setInterval(function(){showHero(heroIdx+1);},5000);e.target.textContent="⏸";}});}
   var rb=document.getElementById("refreshBtn");
   if(rb) rb.addEventListener("click",function(){rb.disabled=true;rb.textContent="更新中…";
     fetchJson("config.json?t="+Date.now()).then(function(data){cfg=Object.assign({},window.STORE_CONFIG,data);renderAll();}).catch(function(){});
