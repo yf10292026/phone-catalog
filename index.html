@@ -59,12 +59,14 @@
     </a>
   </section>
   <p id="fallbackNotice" class="fallback-notice" hidden>目前顯示範例資料（讀不到 products.json／config.json，請確認檔案與網站放在一起）。</p>
-  <section class="hero">
-    <div class="hero-text"><span class="hero-tag">本週主推</span>
-      <h2>泰信e3c通訊</h2><p>手機 · 電腦 · 3C產品專賣店，現金價、庫存、分期一次看。</p>
-      <a class="hero-cta" href="#productGrid">查看商品 →</a></div>
-    <div class="hero-cards"><div>新機</div><div>二手機</div><div>維修</div></div>
+  <section class="hero" id="hero">
+    <div class="hero-text"><span class="hero-tag" id="heroTag">本週主推</span>
+      <h2 id="heroTitle">泰信e3c通訊</h2><p id="heroDesc">手機 · 電腦 · 3C產品專賣店，現金價、庫存、分期一次看。</p>
+      <a class="hero-cta" href="#productGrid">立即選購</a></div>
+    <div class="hero-img"><img id="heroImg" src="https://e3c-shop-preview.smarttoucan1024.chatgpt.site/assets/iphone17-pro-max/orange-9456.jpg" alt=""></div>
+    <div class="hero-controls"><button id="heroPause" type="button">⏸</button><button id="heroPrev" type="button">‹</button><button id="heroNext" type="button">›</button></div>
   </section>
+  <nav class="hero-tabs" id="heroTabs"></nav>
   <div class="sync-bar"><span id="syncText">價格與庫存以門市即時回覆為準</span><button id="refreshBtn" type="button">🔄 即時更新資訊</button><a href="https://line.me/R/ti/p/@482wdgfp" target="_blank" rel="noopener">LINE 確認庫存</a></div>
   <section class="service-grid">
     <article><h3>📱 螢幕維修</h3><p>先傳照片與型號，檢測後報價。</p></article>
