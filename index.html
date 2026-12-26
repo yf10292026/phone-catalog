@@ -212,36 +212,81 @@
       <h3><span data-i18n="cart">購物車</span></h3>
       <button class="modal-close" type="button" data-close-cart aria-label="Close">✕</button>
     </div>
-    <div id="cartItems" class="cart-items"></div>
-    <p id="cartEmpty" class="cart-empty" data-i18n="cartEmpty">購物車是空的</p>
-    <div class="cart-foot">
-      <p class="cart-total"><span data-i18n="total">合計</span>：<strong id="cartTotal">NT$0</strong></p>
-      <form id="checkoutForm" class="checkout-form">
-        <h4>下單資料</h4>
+    <ol id="checkoutProgress" class="checkout-progress" aria-label="結帳進度">
+      <li data-progress-step="1" aria-current="step"><span>步驟 1</span>確認商品</li>
+      <li data-progress-step="2"><span>步驟 2</span>聯絡資料</li>
+      <li data-progress-step="3"><span>步驟 3</span>配送方式</li>
+      <li data-progress-step="4"><span>步驟 4</span>確認訂單</li>
+    </ol>
+    <form id="checkoutForm" class="checkout-form" novalidate>
+      <section class="checkout-step" data-checkout-step="1">
+        <h4>確認商品</h4>
+        <div id="cartItems" class="cart-items"></div>
+        <p id="cartEmpty" class="cart-empty" data-i18n="cartEmpty">購物車是空的</p>
+        <p class="cart-total"><span data-i18n="total">合計</span>：<strong id="cartTotal">NT$0</strong></p>
+        <button type="button" class="btn-primary btn-block" data-checkout-next>填寫聯絡資料</button>
+      </section>
+      <section class="checkout-step" data-checkout-step="2" hidden>
+        <h4>填寫聯絡資料</h4>
         <label>姓名 *<input name="name" required autocomplete="name"></label>
-        <label>電話 *<input name="phone" required autocomplete="tel" inputmode="tel" placeholder="09xxxxxxxx"></label>
-        <label>取貨方式 *
-          <select name="pickupMethod" required>
-            <option value="store">門市自取</option>
-            <option value="convenience">超商取貨付款</option>
-            <option value="delivery">宅配</option>
+        <label>手機 *<input name="phone" required autocomplete="tel" inputmode="tel" placeholder="09xxxxxxxx"></label>
+        <label>聯絡方式 *
+          <select name="contactMethod" required>
+            <option value="">請選擇聯絡方式</option>
+            <option value="phone">電話</option>
+            <option value="line">LINE</option>
           </select>
         </label>
-        <label>取件門市店號（超商取貨必填，6 碼）<input name="pickupStoreId" inputmode="numeric" maxlength="6" placeholder="例如 123456"></label>
-        <label>取件門市店名（超商取貨必填）<input name="pickupStoreName" placeholder="例如 台中綠川門市"></label>
-        <p>
-          <button id="near711Btn" class="btn-ghost" type="button">地圖找附近 7-ELEVEN</button>
-          <button id="nearFamilyBtn" class="btn-ghost" type="button">地圖找附近全家</button>
-        </p>
-        <p class="detail-specs">找附近超商門市（查到店號店名填上面）：
-          <a href="https://emap.pcsc.com.tw/emap.aspx" target="_blank" rel="noopener">7-ELEVEN 門市查詢</a> ·
-          <a href="https://www.family.com.tw/marketing/inquiry.aspx" target="_blank" rel="noopener">全家門市查詢</a>
-        </p>
-        <label>寄件地址（宅配必填）<input name="address" autocomplete="street-address"></label>
-        <label>備註<input name="note"></label>
+        <p id="contactStepMsg" class="checkout-msg" role="status"></p>
+        <div class="checkout-nav">
+          <button type="button" class="btn-ghost" data-checkout-prev>返回商品</button>
+          <button type="button" class="btn-primary" data-checkout-next>選擇配送方式</button>
+        </div>
+      </section>
+      <section class="checkout-step" data-checkout-step="3" hidden>
+        <h4>選擇配送方式</h4>
+        <label>配送方式 *
+          <select name="pickupMethod" required>
+            <option value="">請選擇配送方式</option>
+            <option value="store">門市自取</option>
+            <option value="sevenEleven">7-ELEVEN</option>
+            <option value="family">全家</option>
+            <option value="delivery">宅配到府</option>
+          </select>
+        </label>
+        <div id="convenienceFields" hidden>
+          <label>取件門市店號 *（6 碼）<input name="pickupStoreId" inputmode="numeric" maxlength="6" placeholder="例如 123456"></label>
+          <label>取件門市店名 *<input name="pickupStoreName" placeholder="例如 台中綠川門市"></label>
+          <div id="sevenElevenTools" hidden>
+            <button id="near711Btn" class="btn-ghost" type="button">地圖找附近 7-ELEVEN</button>
+            <p class="detail-specs"><a href="https://emap.pcsc.com.tw/emap.aspx" target="_blank" rel="noopener">7-ELEVEN 門市查詢</a></p>
+          </div>
+          <div id="familyTools" hidden>
+            <button id="nearFamilyBtn" class="btn-ghost" type="button">地圖找附近全家</button>
+            <p class="detail-specs"><a href="https://www.family.com.tw/marketing/inquiry.aspx" target="_blank" rel="noopener">全家門市查詢</a></p>
+          </div>
+        </div>
+        <div id="deliveryAddressField" hidden>
+          <label>宅配地址 *<input name="address" autocomplete="street-address"></label>
+        </div>
+        <p id="deliveryStepMsg" class="checkout-msg" role="status"></p>
+        <div class="checkout-nav">
+          <button type="button" class="btn-ghost" data-checkout-prev>返回聯絡資料</button>
+          <button type="button" class="btn-primary" data-checkout-next>確認訂單內容</button>
+        </div>
+      </section>
+      <section class="checkout-step" data-checkout-step="4" hidden>
+        <h4>確認訂單</h4>
+        <div id="checkoutReview" class="checkout-review"></div>
+        <label>備註（選填）<input name="note"></label>
         <p id="checkoutMsg" class="checkout-msg" role="status"></p>
-        <button type="submit" class="btn-primary btn-block">送出訂單</button>
-      </form>
+        <div class="checkout-nav">
+          <button type="button" class="btn-ghost" data-checkout-prev>返回配送方式</button>
+          <button type="submit" class="btn-primary">送出訂單</button>
+        </div>
+      </section>
+    </form>
+    <div class="cart-foot">
       <a id="cartSendLine" class="btn-line btn-block" href="#" target="_blank" rel="noopener" data-i18n="sendLine">一鍵傳 LINE 下單詢問</a>
       <button id="cartClear" class="btn-ghost btn-block" type="button" data-i18n="clearCart">清空</button>
     </div>

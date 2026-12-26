@@ -30,9 +30,13 @@
       return "zh-Hant";
     })(),
     category: "all",
+    brand: "all",
+    priceRange: "all",
+    tag: "",
     keyword: "",
     sort: "default",
     cart: JSON.parse(localStorage.getItem("catalog-cart") || "{}"), // {id: qty}
+    checkoutStep: 1,
     detailId: null,
     member: JSON.parse(localStorage.getItem("catalog-member") || "null")
   };
@@ -64,11 +68,28 @@
     if (p.stock <= 3) return '<span class="stock-badge stock-low">' + t("lowStock") + " · " + p.stock + "</span>";
     return '<span class="stock-badge stock-in">' + t("inStock") + "</span>";
   }
-  function visualHtml(p, big) {
-    if (p.image) return '<img src="' + esc(p.image) + '" alt="' + esc(loc(p.name)) + '">';
-    var emoji = p.category === "accessory" ? "🎧" : "📱";
-    return '<div><span class="pv-emoji">' + emoji + '</span>' +
+  function fallbackVisualHtml(p) {
+    var title = String((p.name && p.name["zh-Hant"]) || "").toLowerCase();
+    var emoji = /macbook|ipad|tablet|筆電|平板/.test(title)
+      ? "💻" : (p.category === "accessory" ? "🎧" : "📱");
+    return '<div class="image-fallback"><span class="pv-emoji">' + emoji + '</span>' +
       '<span class="pv-code">' + esc(p.id) + "</span></div>";
+  }
+  function visualHtml(p) {
+    if (p.image) {
+      return '<img data-product-image="' + esc(p.id) + '" src="' + esc(p.image) +
+        '" alt="' + esc(loc(p.name)) + '">';
+    }
+    return fallbackVisualHtml(p);
+  }
+  function bindProductImageFallbacks(container) {
+    container.querySelectorAll("img[data-product-image]").forEach(function (img) {
+      img.addEventListener("error", function () {
+        var p = byId(img.getAttribute("data-product-image"));
+        if (p) img.outerHTML = fallbackVisualHtml(p);
+        else img.hidden = true;
+      });
+    });
   }
   function installmentTerms(p) {
     var min = Number(cfg.installmentMin) || 5000;
@@ -171,6 +192,21 @@
   // ---------- 商品列表 ----------
   function visibleProducts() {
     var list = core.filterProducts(products, state.keyword, state.category);
+    if (state.brand !== "all") {
+      list = list.filter(function (p) { return brandOf(p) === state.brand; });
+    }
+    if (state.priceRange !== "all") {
+      var bounds = state.priceRange.split("-").map(Number);
+      if (bounds[0] === 0) {
+        list = list.filter(function (p) { return p.price <= bounds[1]; });
+      } else if (bounds[1] >= 999999) {
+        list = list.filter(function (p) { return p.price >= bounds[0]; });
+      } else {
+        list = list.filter(function (p) {
+          return p.price > bounds[0] && p.price <= bounds[1];
+        });
+      }
+    }
     if (state.tag) list = list.filter(function(p){return productTags(p).indexOf(state.tag)>=0;});
     if (state.sort === "price-asc") list.sort(function (a, b) { return a.price - b.price; });
     if (state.sort === "price-desc") list.sort(function (a, b) { return b.price - a.price; });
@@ -203,6 +239,7 @@
           "</div>" +
         "</div></article>";
     }).join("");
+    bindProductImageFallbacks(grid);
     grid.querySelectorAll("[data-detail]").forEach(function (el) {
       el.addEventListener("click", function () { openDetail(el.getAttribute("data-detail")); });
     });
@@ -227,8 +264,10 @@
     if (detailImgIdx >= imgs.length) detailImgIdx = 0;
     var vis = document.getElementById("detailVisual");
     vis.innerHTML = imgs.length
-      ? '<img src="' + esc(imgs[detailImgIdx]) + '" alt="' + esc(loc(p.name)) + '">'
+      ? '<img data-product-image="' + esc(p.id) + '" src="' + esc(imgs[detailImgIdx]) +
+        '" alt="' + esc(loc(p.name)) + '">'
       : visualHtml(p, true);
+    bindProductImageFallbacks(vis);
     document.getElementById("imgCounter").textContent =
       imgs.length ? (detailImgIdx + 1) + "/" + imgs.length : "";
     document.getElementById("thumbBar").innerHTML = imgs.map(function (src, i) {
@@ -236,6 +275,7 @@
         '" data-thumb="' + i + '"><img src="' + esc(src) + '" alt=""></button>';
     }).join("");
     Array.prototype.forEach.call(document.querySelectorAll("[data-thumb]"), function (el) {
+      el.querySelector("img").addEventListener("error", function () { el.hidden = true; });
       el.addEventListener("click", function () {
         detailImgIdx = Number(el.getAttribute("data-thumb"));
         renderDetailImages(p);
@@ -415,6 +455,10 @@
         "</div>";
     }).join("");
     document.getElementById("cartTotal").textContent = money(cartTotal());
+    document.querySelectorAll("[data-checkout-next]").forEach(function (button) {
+      button.disabled = entries.length === 0;
+    });
+    renderCheckoutReview();
     var lines = entries.map(function (e, i) {
       return (i + 1) + ". " + loc(e.product.name) + "（" + e.product.id + "）× " + e.qty +
         " = " + money(e.product.price * e.qty);
@@ -437,7 +481,109 @@
       b.addEventListener("click", function () { setQty(b.getAttribute("data-remove"), 0); });
     });
   }
-  function openCart() { document.getElementById("cartDrawer").hidden = false; }
+  function checkoutInfo(form) {
+    var method = form.elements.pickupMethod.value;
+    var isConvenience = method === "sevenEleven" || method === "family" || method === "convenience";
+    return {
+      name: form.elements.name.value,
+      phone: form.elements.phone.value,
+      contactMethod: form.elements.contactMethod.value,
+      pickupMethod: method,
+      address: method === "delivery" ? form.elements.address.value : "",
+      note: form.elements.note.value,
+      pickupStoreId: isConvenience ? form.elements.pickupStoreId.value : "",
+      pickupStoreName: isConvenience ? form.elements.pickupStoreName.value : ""
+    };
+  }
+  function updateDeliveryFields() {
+    var form = document.getElementById("checkoutForm");
+    var method = form.elements.pickupMethod.value;
+    var isConvenience = method === "sevenEleven" || method === "family";
+    var isDelivery = method === "delivery";
+    var storeFields = document.getElementById("convenienceFields");
+    var addressField = document.getElementById("deliveryAddressField");
+    document.getElementById("sevenElevenTools").hidden = method !== "sevenEleven";
+    document.getElementById("familyTools").hidden = method !== "family";
+    storeFields.hidden = !isConvenience;
+    addressField.hidden = !isDelivery;
+    form.elements.pickupStoreId.required = isConvenience;
+    form.elements.pickupStoreName.required = isConvenience;
+    form.elements.address.required = isDelivery;
+    if (!isConvenience) {
+      form.elements.pickupStoreId.value = "";
+      form.elements.pickupStoreName.value = "";
+    }
+    if (!isDelivery) form.elements.address.value = "";
+  }
+  function renderCheckoutReview() {
+    var box = document.getElementById("checkoutReview");
+    if (!box) return;
+    var form = document.getElementById("checkoutForm");
+    var info = checkoutInfo(form);
+    var methodLabels = {
+      store: "門市自取",
+      sevenEleven: "7-ELEVEN",
+      family: "全家",
+      delivery: "宅配到府"
+    };
+    var contactLabels = { phone: "電話", line: "LINE" };
+    var entries = cartEntries();
+    var itemRows = entries.map(function (entry) {
+      return "<p>" + esc(loc(entry.product.name)) + " × " + entry.qty + "　" +
+        money(entry.product.price) + "　小計 " + money(entry.product.price * entry.qty) + "</p>";
+    }).join("");
+    var shippingDetails = methodLabels[info.pickupMethod] || "尚未選擇";
+    if (info.pickupStoreName) {
+      shippingDetails += "<br>門市：" + esc(info.pickupStoreName) +
+        "（" + esc(info.pickupStoreId) + "）";
+    } else if (info.address) {
+      shippingDetails += "<br>地址：" + esc(info.address);
+    }
+    box.innerHTML =
+      '<div class="checkout-review-section"><h5>商品明細</h5>' +
+        (itemRows || "<p>購物車是空的</p>") +
+        '<p class="review-total">總金額：' + money(cartTotal()) + "</p></div>" +
+      '<div class="checkout-review-section"><h5>聯絡資料</h5><p>' +
+        esc(info.name || "尚未填寫") + " · " + esc(info.phone || "尚未填寫") +
+        " · " + esc(contactLabels[info.contactMethod] || "尚未選擇") + "</p></div>" +
+      '<div class="checkout-review-section"><h5>配送資訊</h5><p>' +
+        shippingDetails + "</p></div>";
+  }
+  function setCheckoutStep(step) {
+    state.checkoutStep = step;
+    document.querySelectorAll("[data-checkout-step]").forEach(function (section) {
+      section.hidden = Number(section.getAttribute("data-checkout-step")) !== step;
+    });
+    document.querySelectorAll("[data-progress-step]").forEach(function (item) {
+      if (Number(item.getAttribute("data-progress-step")) === step) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+    });
+    document.getElementById("checkoutMsg").textContent = "";
+    document.getElementById("contactStepMsg").textContent = "";
+    document.getElementById("deliveryStepMsg").textContent = "";
+    if (step === 4) renderCheckoutReview();
+  }
+  function validateCheckoutStep(step) {
+    var form = document.getElementById("checkoutForm");
+    var info = checkoutInfo(form);
+    var message = "";
+    if (step === 1 && !cartEntries().length) message = "購物車是空的，請先加入商品。";
+    if (step === 2) {
+      var contactErrors = core.validateCheckout({
+        name: info.name, phone: info.phone, contactMethod: info.contactMethod,
+        pickupMethod: "store"
+      });
+      message = contactErrors.join("\n");
+    }
+    if (step === 3) message = core.validateCheckout(info).join("\n");
+    var messageId = step === 2 ? "contactStepMsg" : "deliveryStepMsg";
+    if (step > 1) document.getElementById(messageId).textContent = message;
+    return !message;
+  }
+  function openCart() {
+    setCheckoutStep(1);
+    document.getElementById("cartDrawer").hidden = false;
+  }
   function closeCart() { document.getElementById("cartDrawer").hidden = true; document.body.classList.remove("modal-open"); }
 
   // ---------- 會員與訂單（v3 Google 串接） ----------
@@ -629,13 +775,12 @@
   }
   function submitCheckout(e) {
     e.preventDefault();
+    if (state.checkoutStep !== 4) {
+      if (validateCheckoutStep(state.checkoutStep)) setCheckoutStep(state.checkoutStep + 1);
+      return;
+    }
     var f = e.target;
-    var info = {
-      name: f.elements.name.value, phone: f.elements.phone.value,
-      pickupMethod: f.elements.pickupMethod.value,
-      address: f.elements.address.value, note: f.elements.note.value,
-      pickupStoreId: f.elements.pickupStoreId.value, pickupStoreName: f.elements.pickupStoreName.value
-    };
+    var info = checkoutInfo(f);
     var msg = document.getElementById("checkoutMsg");
     var entries = cartEntries();
     if (!entries.length) { msg.textContent = "購物車是空的。"; return; }
@@ -722,6 +867,18 @@
       }
     });
     document.getElementById("cartBtn").addEventListener("click", openCart);
+    document.querySelectorAll("[data-checkout-next]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        if (validateCheckoutStep(state.checkoutStep)) setCheckoutStep(state.checkoutStep + 1);
+      });
+    });
+    document.querySelectorAll("[data-checkout-prev]").forEach(function (button) {
+      button.addEventListener("click", function () { setCheckoutStep(state.checkoutStep - 1); });
+    });
+    document.querySelector('[name="pickupMethod"]').addEventListener("change", function () {
+      updateDeliveryFields();
+      renderCheckoutReview();
+    });
     document.querySelectorAll("[data-close-cart]").forEach(function (el) {
       el.addEventListener("click", closeCart);
     });
@@ -867,7 +1024,14 @@
   function showHero(i){heroIdx=(i+heroSlides.length)%heroSlides.length;var s=heroSlides[heroIdx];
     var t=document.getElementById("heroTag");if(!t)return;
     t.textContent=s.tag;document.getElementById("heroTitle").textContent=s.title;
-    document.getElementById("heroDesc").textContent=s.desc;document.getElementById("heroImg").src=s.img;
+    document.getElementById("heroDesc").textContent=s.desc;
+    var heroImg=document.getElementById("heroImg");
+    var heroFallback=document.getElementById("heroImageFallback");
+    if(!heroFallback){heroFallback=document.createElement("div");heroFallback.id="heroImageFallback";
+      heroFallback.className="hero-image-fallback";heroImg.parentNode.appendChild(heroFallback);}
+    heroFallback.hidden=true;heroImg.hidden=false;
+    heroImg.onerror=function(){heroImg.hidden=true;heroFallback.textContent="圖片暫不可用："+s.title;heroFallback.hidden=false;};
+    heroImg.src=s.img;
     document.querySelectorAll("#heroTabs button").forEach(function(b,j){b.classList.toggle("active",j===heroIdx);});}
   var tabs=document.getElementById("heroTabs");
   if(tabs){heroSlides.forEach(function(s,i){var b=document.createElement("button");b.type="button";b.textContent=s.tab;

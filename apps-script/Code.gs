@@ -18,7 +18,8 @@ var PRODUCT_HEADERS = ['id', 'name_zh', 'name_th', 'name_vi', 'name_id', 'catego
   'price', 'stock', 'image', 'color', 'down', 'monthly', 'terms',
   'specs_zh', 'specs_th', 'specs_vi', 'specs_id', 'published', 'updatedAt'];
 var ORDER_HEADERS = ['orderId', 'createdAt', 'memberId', 'memberName', 'phone',
-  'itemsJson', 'total', 'pickupMethod', 'address', 'note', 'status'];
+  'itemsJson', 'total', 'pickupMethod', 'address', 'note', 'status',
+  'contactMethod', 'pickupStoreId', 'pickupStoreName'];
 var MEMBER_HEADERS = ['memberId', 'lineUserId', 'displayName', 'phone',
   'address', 'createdAt', 'updatedAt'];
 var CATEGORY_HEADERS = ['key', 'label_zh', 'label_th', 'label_vi', 'label_id'];
@@ -28,6 +29,7 @@ function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   ensureSheet_(ss, SHEETS.products, PRODUCT_HEADERS);
   ensureSheet_(ss, SHEETS.orders, ORDER_HEADERS);
+  ensureOrderHeaders_(ss.getSheetByName(SHEETS.orders));
   ensureSheet_(ss, SHEETS.members, MEMBER_HEADERS);
   ensureSheet_(ss, '分類', CATEGORY_HEADERS);
   var sheet = ss.getSheetByName(SHEETS.products);
@@ -48,6 +50,17 @@ function ensureSheet_(ss, name, headers) {
   var sheet = ss.getSheetByName(name) || ss.insertSheet(name);
   if (sheet.getLastRow() === 0) sheet.appendRow(headers);
   return sheet;
+}
+function ensureOrderHeaders_(sheet) {
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(ORDER_HEADERS);
+    return;
+  }
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var missing = ORDER_HEADERS.filter(function (header) { return headers.indexOf(header) === -1; });
+  if (missing.length) {
+    sheet.getRange(1, sheet.getLastColumn() + 1, 1, missing.length).setValues([missing]);
+  }
 }
 function sheet_(name) {
   return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
@@ -123,10 +136,12 @@ function saveCatalog_(catalog) {
 // ---------- 訂單 ----------
 function createOrder_(order) {
   var sheet = sheet_(SHEETS.orders);
+  ensureOrderHeaders_(sheet);
   sheet.appendRow([order.orderId, order.createdAt, order.memberId || '',
     order.memberName, order.phone, JSON.stringify(order.items || []),
     order.total, order.pickupMethod, order.address || '', order.note || '',
-    order.status || '新訂單']);
+    order.status || '新訂單', order.contactMethod || '',
+    order.pickupStoreId || '', order.pickupStoreName || '']);
   return order;
 }
 function myOrders_(memberId, phone) {

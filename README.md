@@ -94,8 +94,9 @@ README.md           本說明
   stock 庫存、image 圖片網址、color 色塊顏色、down/monthly/terms 分期、
   specs_zh/th/vi/id 四語規格、published 是否上架（TRUE/FALSE）。
 - 分類：key 代號、label_zh/th/vi/id 四語名稱。
-- 訂單：orderId、createdAt 時間、memberId、memberName、phone、itemsJson 商品明細、
-  total 金額、pickupMethod 取貨方式、address、note 備註、status 狀態。
+- 訂單：orderId、createdAt 時間、memberId、memberName、phone、contactMethod 聯絡方式、
+  itemsJson 商品明細、total 金額、pickupMethod 配送方式、pickupStoreId／pickupStoreName
+  超商門市資料、address、note 備註、status 狀態。舊試算表在收到新訂單時會自動補上新增欄位。
 - 會員：memberId、lineUserId、displayName、phone、address、建立／更新時間。
 - 範本 CSV 在 `template/`，可匯入試算表對照欄位。
 

@@ -1,1 +1,1 @@
-orderId,createdAt,memberId,memberName,phone,itemsJson,total,pickupMethod,address,note,status
+orderId,createdAt,memberId,memberName,phone,itemsJson,total,pickupMethod,address,note,status,contactMethod,pickupStoreId,pickupStoreName

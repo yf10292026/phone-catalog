@@ -159,11 +159,16 @@
     if (!/^09\d{8}$/.test(phone) && !/^\+?\d{8,15}$/.test(phone)) {
       errors.push("電話格式不正確");
     }
-    if (!info.pickupMethod) errors.push("請選擇取貨方式");
-    if (info.pickupMethod === "delivery" && !String(info.address || "").trim()) {
-      errors.push("宅配請填寄件地址");
+    if (info.contactMethod !== "phone" && info.contactMethod !== "line") {
+      errors.push("請選擇聯絡方式");
     }
-    if (info.pickupMethod === "convenience") {
+    if (["store", "sevenEleven", "family", "delivery", "convenience"].indexOf(info.pickupMethod) === -1) {
+      errors.push("請選擇配送方式");
+    }
+    if (info.pickupMethod === "delivery" && !String(info.address || "").trim()) {
+      errors.push("宅配請填寫地址");
+    }
+    if (["sevenEleven", "family", "convenience"].indexOf(info.pickupMethod) !== -1) {
       if (!/^\d{6}$/.test(String(info.pickupStoreId || "").trim())) errors.push("超商取貨請填 6 碼取件門市店號");
       if (!String(info.pickupStoreName || "").trim()) errors.push("超商取貨請填取件門市店名");
     }
@@ -185,6 +190,7 @@
       memberId: (member && member.memberId) || "",
       memberName: String(info.name || "").trim(),
       phone: String(info.phone || "").trim(),
+      contactMethod: info.contactMethod || "",
       items: items,
       total: items.reduce(function (sum, i) { return sum + i.subtotal; }, 0),
       pickupMethod: info.pickupMethod || "",
@@ -213,7 +219,7 @@
       var total = Number(o.total) || 0;
       var cod = total + fee;
       var reason = "";
-      if (o.pickupMethod !== "convenience") reason = "非超商取貨";
+      if (["convenience", "sevenEleven"].indexOf(o.pickupMethod) === -1) reason = "非 7-ELEVEN 取貨";
       else if (!/^\d{6}$/.test(String(o.pickupStoreId || ""))) reason = "缺 6 碼取件門市店號";
       else if (cod < 55 || cod > 20000) reason = "代收總額 " + cod + " 超出 55～20,000";
       if (reason) { skipped.push({ orderId: o.orderId, reason: reason }); return; }
