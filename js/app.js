@@ -118,7 +118,7 @@
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
       var key = el.getAttribute("data-i18n");
       // 店家設定有填多語說明時優先用它，沒填用內建字典
-      var fromConfig = cfg[key] ? loc(cfg[key]) : "";
+      var fromConfig = (key==="phone"||key==="address") ? "" : (cfg[key] ? loc(cfg[key]) : "");
       el.textContent = fromConfig || t(key);
     });
     document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
@@ -166,7 +166,7 @@
     var bar=document.getElementById("tagBar"); if(!bar) return;
     var all=[]; products.forEach(function(p){productTags(p).forEach(function(tg){if(all.indexOf(tg)<0)all.push(tg);});});
     bar.innerHTML=all.length?(['<button type="button" class="chip'+(!state.tag?" active":"")+'" data-tag="">全部標籤</button>'].concat(all.map(function(tg){return '<button type="button" class="chip'+(state.tag===tg?" active":"")+'" data-tag="'+esc(tg)+'">#'+esc(tg)+"</button>";})).join("")):"";
-    bar.querySelectorAll("[data-tag]").forEach(function(btn){btn.addEventListener("click",function(){state.tag=btn.getAttribute("data-tag");renderBrandPrice();renderTags();renderProducts();});});
+    bar.querySelectorAll("[data-tag]").forEach(function(btn){btn.addEventListener("click",function(){state.tag=btn.getAttribute("data-tag");renderTags();renderProducts();});});
   }
   // ---------- 商品列表 ----------
   function visibleProducts() {
@@ -178,7 +178,7 @@
     if (state.sort === "name") list.sort(function (a, b) { return loc(a.name).localeCompare(loc(b.name)); });
     return list;
   }
-  function renderProducts() {
+  function renderProducts() {renderBrandPrice();
     renderTags();
     var list = visibleProducts();
     var grid = document.getElementById("productGrid");
