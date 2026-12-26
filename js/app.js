@@ -150,6 +150,7 @@
     var list = core.filterProducts(products, state.keyword, state.category);
     if (state.sort === "price-asc") list.sort(function (a, b) { return a.price - b.price; });
     if (state.sort === "price-desc") list.sort(function (a, b) { return b.price - a.price; });
+    if (state.sort === "newest") list.sort(function (a, b) { return String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")); });
     if (state.sort === "name") list.sort(function (a, b) { return loc(a.name).localeCompare(loc(b.name)); });
     return list;
   }
@@ -157,6 +158,7 @@
     var list = visibleProducts();
     var grid = document.getElementById("productGrid");
     document.getElementById("noResult").hidden = list.length > 0;
+    document.getElementById("productCount").textContent = "共 " + list.length + " 項商品";
     grid.innerHTML = list.map(function (p) {
       var ins = installmentText(p);
       return '<article class="product-card">' +
@@ -215,6 +217,9 @@
     addBtn.disabled = p.stock <= 0;
     document.getElementById("detailAskLine").href = lineLink(askText(p));
     document.getElementById("installmentTable").innerHTML = installmentTableHtml(p);
+    document.getElementById("detailShareLine").href =
+      "https://line.me/R/msg/text/?" + encodeURIComponent(loc(p.name) + " " + money(p.price) + " " + productUrl(p.id));
+    document.getElementById("shareMsg").textContent = "";
     document.getElementById("detailModal").hidden = false;
     updateDetailCounter();
   }
@@ -282,6 +287,28 @@
     var img = document.getElementById("zoomImg");
     img.src = p.image; img.classList.remove("zoomed");
     document.getElementById("zoomOverlay").hidden = false;
+  }
+
+  // 產品連結分享
+  function productUrl(id) {
+    return location.origin + location.pathname + "?product=" + encodeURIComponent(id);
+  }
+  function shareProduct() {
+    var p = byId(state.detailId);
+    if (!p) return;
+    var url = productUrl(p.id);
+    var msg = document.getElementById("shareMsg");
+    if (navigator.share) {
+      navigator.share({ title: loc(p.name), text: loc(p.name) + " " + money(p.price), url: url }).catch(function () {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(function () { msg.textContent = "連結已複製：" + url; });
+    } else {
+      msg.textContent = url;
+    }
+  }
+  function openProductFromUrl() {
+    var id = new URLSearchParams(location.search).get("product");
+    if (id && byId(id)) openDetail(id);
   }
   function closeDetail() { document.getElementById("detailModal").hidden = true; }
 
@@ -692,6 +719,7 @@
     document.getElementById("detailVisual").addEventListener("click", openZoom);
     document.getElementById("zoomClose").addEventListener("click", function () { document.getElementById("zoomOverlay").hidden = true; });
     document.getElementById("zoomImg").addEventListener("click", function () { this.classList.toggle("zoomed"); });
+    document.getElementById("detailShareBtn").addEventListener("click", shareProduct);
     document.getElementById("logoutBtn").addEventListener("click", function () {
       state.member = null;
       localStorage.removeItem("catalog-member");
@@ -731,6 +759,7 @@
       catalog = core.normalizeCatalog(data);
       products = core.publishedProducts(catalog.products); // 下架商品前台不顯示
       renderAll();
+      openProductFromUrl();
     }
     if (apiUrl()) {
       // v3：透過 Apps Script 讀 Google 試算表商品
