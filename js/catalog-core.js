@@ -48,6 +48,7 @@
       stock: Number(p.stock) || 0,
       color: String(p.color || "#5a6b7a"),
       image: String(p.image || "").trim(),
+      tags: String(p.tags || "").trim(),
       installment: {
         down: Number(ins.down) || 0,
         monthly: Number(ins.monthly) || 0,

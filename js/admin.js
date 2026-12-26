@@ -287,6 +287,7 @@
       f.elements.monthly.value = p.installment.monthly;
       f.elements.terms.value = p.installment.terms;
       f.elements.published.checked = p.published;
+      if(f.elements.tags) f.elements.tags.value = p.tags || "";
     } else {
       $("formTitle").textContent = at("addFormTitle");
       buildLangFields("nameFields", "name", {}, false);
@@ -320,6 +321,7 @@
       color: f.elements.color.value,
       installment: { down: num("down"), monthly: num("monthly"), terms: num("terms") },
       specs: readLangFields(f, "specs"),
+      tags: f.elements.tags ? f.elements.tags.value.trim() : "",
       published: f.elements.published.checked
     });
     // normalize 會把 NaN 變 0，防呆要在原始值上檢查

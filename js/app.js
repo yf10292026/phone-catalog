@@ -146,9 +146,17 @@
     });
   }
 
+  function productTags(p){return String(p.tags||"").split(/[,，、]/).map(function(s){return s.trim();}).filter(Boolean);}
+  function renderTags(){
+    var bar=document.getElementById("tagBar"); if(!bar) return;
+    var all=[]; products.forEach(function(p){productTags(p).forEach(function(tg){if(all.indexOf(tg)<0)all.push(tg);});});
+    bar.innerHTML=all.length?(['<button type="button" class="chip'+(!state.tag?" active":"")+'" data-tag="">全部標籤</button>'].concat(all.map(function(tg){return '<button type="button" class="chip'+(state.tag===tg?" active":"")+'" data-tag="'+esc(tg)+'">#'+esc(tg)+"</button>";})).join("")):"";
+    bar.querySelectorAll("[data-tag]").forEach(function(btn){btn.addEventListener("click",function(){state.tag=btn.getAttribute("data-tag");renderTags();renderProducts();});});
+  }
   // ---------- 商品列表 ----------
   function visibleProducts() {
     var list = core.filterProducts(products, state.keyword, state.category);
+    if (state.tag) list = list.filter(function(p){return productTags(p).indexOf(state.tag)>=0;});
     if (state.sort === "price-asc") list.sort(function (a, b) { return a.price - b.price; });
     if (state.sort === "price-desc") list.sort(function (a, b) { return b.price - a.price; });
     if (state.sort === "newest") list.sort(function (a, b) { return String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")); });
@@ -156,6 +164,7 @@
     return list;
   }
   function renderProducts() {
+    renderTags();
     var list = visibleProducts();
     var grid = document.getElementById("productGrid");
     document.getElementById("noResult").hidden = list.length > 0;
@@ -167,7 +176,7 @@
           visualHtml(p) + "</div>" +
         '<div class="product-body">' +
           '<div class="product-name" data-detail="' + esc(p.id) + '">' + esc(loc(p.name)) + "</div>" +
-          '<div class="product-code">' + t("code") + "：" + esc(p.id) + "</div>" +
+          productTags(p).map(function(tg){return '<span class="tag-badge">#'+esc(tg)+'</span>';}).join("")+'<div class="product-code">' + t("code") + "：" + esc(p.id) + "</div>" +
           '<div class="product-price">' + money(p.price) + "</div>" +
           (ins ? '<div class="product-monthly">' + esc(ins) + "</div>" : "") +
           stockBadge(p) +
