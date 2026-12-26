@@ -63,6 +63,7 @@
     <div class="toolbar">
       <input id="searchInput" type="search" data-i18n-ph="searchPh" placeholder="搜尋商品名稱或編號…">
       <select id="sortSelect" aria-label="Sort">
+        <option value="newest">新款優先</option>
         <option value="default" data-i18n="sortDefault">預設排序</option>
         <option value="price-asc" data-i18n="sortPriceAsc">價格低到高</option>
         <option value="price-desc" data-i18n="sortPriceDesc">價格高到低</option>
@@ -143,6 +144,8 @@
   <div class="modal-card" role="dialog" aria-modal="true">
     <button class="modal-close" type="button" data-close-detail aria-label="Close">✕</button>
     <div id="detailVisual" class="detail-visual" title="點圖放大"></div>
+    <div id="thumbBar" class="thumb-bar"></div>
+    <p id="imgCounter" class="detail-specs" style="text-align:center"></p>
     <div class="detail-nav">
       <button id="prevProductBtn" class="btn-ghost" type="button">‹ 上一款</button>
       <span id="detailCounter" class="detail-specs"></span>
