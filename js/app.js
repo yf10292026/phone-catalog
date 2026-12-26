@@ -179,7 +179,7 @@
       var ins = installmentText(p);
       return '<article class="product-card">' +
         '<div class="product-visual" data-detail="' + esc(p.id) + '" style="background:' + esc(p.color || "#888") + '">' +
-          visualHtml(p) + "</div>" +
+          visualHtml(p) + (productTags(p).indexOf("二手")>=0 ? '<span class="used-badge">二手</span>' : "") + "</div>" +
         '<div class="product-body">' +
           '<div class="product-name" data-detail="' + esc(p.id) + '">' + esc(loc(p.name)) + "</div>" +
           productTags(p).map(function(tg){return '<span class="tag-badge">#'+esc(tg)+'</span>';}).join("")+'<div class="product-code">' + t("code") + "：" + esc(p.id) + "</div>" +

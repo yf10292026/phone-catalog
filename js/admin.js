@@ -302,6 +302,15 @@
     f.hidden = false;
     f.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+  document.addEventListener("click",function(e){if(e.target.id!=="usedTemplateBtn")return;var f=$("productForm");
+      if(!f.elements.id.value) f.elements.id.value="USED-"+Date.now().toString().slice(-6);
+      f.elements.tags.value="二手";
+      var nameInput=f.querySelector('[name="name_zh-Hant"]')||f.querySelector('.lang-fields input');
+      if(nameInput&&!nameInput.value) nameInput.value="Apple iPhone 15 Plus (128GB Light Blue)";
+      f.elements.price.value=17800; f.elements.stock.value=1;
+      var specs=f.querySelector('[name="specs_zh-Hant"]');
+      if(specs&&!specs.value) specs.value="二手 · 電池健康度 91% · 容量 128G";
+      notice("已帶入二手手機範本，改名稱/價格/圖片後儲存發布，前台會出現二手標籤。");});
   function closeForm() { $("productForm").hidden = true; editingId = null; }
 
   function submitProduct(e) {
