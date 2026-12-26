@@ -44,5 +44,10 @@
   },
   "footerAdText": "網站製作：椏法工作室 Yaffa Studio",
   "footerAdLink": "https://yaffashop2016-dev.github.io/",
-  "footerAdLine": "@482wdgfp"
+  "footerAdLine": "@482wdgfp",
+"installmentMin": 5000,
+"installmentMidTerms": 3,
+
+"installmentHigh": 10000,
+"installmentHighTerms": 12
 }
