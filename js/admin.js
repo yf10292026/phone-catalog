@@ -83,7 +83,41 @@
   }
 
   var catalog = core.normalizeCatalog({ categories: [], products: [] });
-  var storeConfig = Object.assign({}, window.STORE_CONFIG);
+  var FOOTER_AD_TEXT = "網站製作：椏法工作室 Yaffa Studio";
+  var FOOTER_AD_LINK = "https://yaffashop2016-dev.github.io/";
+  var PUBLIC_STORE_KEYS = [
+    "storeName", "storeNameEn", "slogan", "businessHours", "lineOfficialId", "phone",
+    "facebookUrl", "address", "mapUrl", "mapQuery", "currency", "deliveryBody",
+    "installmentBody", "repairBody", "returnsBody", "bannerText", "bannerImage",
+    "bannerLink", "repairShippingBody", "installmentDocsBody", "footerAdText",
+    "footerAdLink", "footerAdLine", "installmentMin", "installmentMidTerms",
+    "installmentHigh", "installmentHighTerms", "instagramUrl", "customLink1Title",
+    "customLink1Url", "customLink2Title", "customLink2Url",
+    "hero1Tag", "hero1Tab", "hero1Title", "hero1Desc", "hero1Img",
+    "hero2Tag", "hero2Tab", "hero2Title", "hero2Desc", "hero2Img",
+    "hero3Tag", "hero3Tab", "hero3Title", "hero3Desc", "hero3Img",
+    "hero4Tag", "hero4Tab", "hero4Title", "hero4Desc", "hero4Img",
+    "hero5Tag", "hero5Tab", "hero5Title", "hero5Desc", "hero5Img"
+  ];
+  function normalizeStoreConfig(config) {
+    return Object.assign({}, window.STORE_CONFIG, config || {}, {
+      footerAdText: FOOTER_AD_TEXT,
+      footerAdLink: FOOTER_AD_LINK
+    });
+  }
+  function mergePublicStoreSettings(config, settings) {
+    if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
+      throw new Error("公開店家設定格式錯誤");
+    }
+    var allowed = {};
+    PUBLIC_STORE_KEYS.forEach(function (key) {
+      if (Object.prototype.hasOwnProperty.call(settings, key)) allowed[key] = settings[key];
+    });
+    return normalizeStoreConfig(Object.assign({}, config, allowed));
+  }
+  var storeConfig = normalizeStoreConfig(window.STORE_CONFIG);
+  var publishedSettingsLoaded = false;
+  var publishedSettingsUrl = "";
   var editingId = null; // null = 新增
   var orders = [];
   var orderFilter = "";
@@ -99,7 +133,7 @@
       var d = JSON.parse(localStorage.getItem("catalog-draft") || "null");
       if (!d || !d.catalog) return false;
       catalog = core.normalizeCatalog(d.catalog);
-      storeConfig = Object.assign({}, window.STORE_CONFIG, d.storeConfig || {});
+      storeConfig = normalizeStoreConfig(d.storeConfig || {});
       return true;
     } catch (e) { return false; }
   }
@@ -117,27 +151,60 @@
       return r.json();
     });
   }
-  function loadFromSite() {
+  function loadFromSite(keepDraft) {
     var fallback = false;
-    return fetchJson("config.json").then(function (data) {
-      storeConfig = Object.assign({}, window.STORE_CONFIG, data);
-    }).catch(function () { fallback = true; }).then(function () {
-      var gas = (storeConfig.appsScriptUrl || "").trim();
-      if (gas) {
-        return fetchJson(gas + "?action=products").then(function (data) {
-          if (!data.ok || !data.catalog) throw new Error("gas");
-          catalog = core.normalizeCatalog(data.catalog);
-        });
-      }
-      return fetchJson("products.json").then(function (data) {
-        catalog = core.normalizeCatalog(data);
-      });
+    var draftConfig = keepDraft ? storeConfig : null;
+    var draftCatalog = keepDraft ? catalog : null;
+    var settingsRequest = fetchJson("config.json").then(function (data) {
+      return normalizeStoreConfig(data);
     }).catch(function () {
       fallback = true;
-      catalog = core.normalizeCatalog({
-        categories: (window.CATEGORIES || []).filter(function (c) { return c !== "all"; })
-          .map(function (k) { return { key: k, label: k }; }),
-        products: window.PRODUCTS || []
+      return normalizeStoreConfig(window.STORE_CONFIG);
+    }).then(function (baseConfig) {
+      var gas = gasUrl() || (baseConfig.appsScriptUrl || "").trim();
+      if (!gas) {
+        publishedSettingsLoaded = false;
+        return baseConfig;
+      }
+      return fetchJson(gas + "?action=getPublishedSettings").then(function (data) {
+        if (!data.ok || !data.settings || typeof data.settings !== "object") {
+          throw new Error((data && data.error) || "公開店家設定格式錯誤");
+        }
+        publishedSettingsLoaded = true;
+        publishedSettingsUrl = gas;
+        return mergePublicStoreSettings(baseConfig, data.settings);
+      }).catch(function (error) {
+        publishedSettingsLoaded = false;
+        publishedSettingsUrl = "";
+        $("storePublishStatus").textContent = "讀取已發布設定失敗：" +
+          (error.message || "Apps Script 無法連線") + "；請確認已部署新版 Apps Script，再重新整理後發布。";
+        return baseConfig;
+      });
+    });
+    return settingsRequest.then(function (loadedConfig) {
+      storeConfig = normalizeStoreConfig(Object.assign({}, loadedConfig, draftConfig || {}));
+      if (draftCatalog) {
+        catalog = draftCatalog;
+        return;
+      }
+      var gas = (storeConfig.appsScriptUrl || "").trim();
+      var catalogRequest = gas
+        ? fetchJson(gas + "?action=products").then(function (data) {
+          if (!data.ok || !data.catalog) throw new Error("商品 API 回應格式錯誤");
+          catalog = core.normalizeCatalog(data.catalog);
+        })
+        : Promise.reject(new Error("尚未設定 Apps Script 網址"));
+      return catalogRequest.catch(function () {
+        return fetchJson("products.json").then(function (data) {
+          catalog = core.normalizeCatalog(data);
+        }).catch(function () {
+          fallback = true;
+          catalog = core.normalizeCatalog({
+            categories: (window.CATEGORIES || []).filter(function (c) { return c !== "all"; })
+              .map(function (k) { return { key: k, label: k }; }),
+            products: window.PRODUCTS || []
+          });
+        });
       });
     }).then(function () {
       if (fallback) notice("讀不到試算表／products.json／config.json，目前載入範例資料。");
@@ -384,10 +451,10 @@
     "bannerText", "repairShippingBody", "installmentDocsBody"];
   function renderStoreForm() {
     var f = $("storeForm");
-    ["lineOfficialId", "phone", "address", "mapUrl", "mapQuery", "currency",
+    ["storeNameEn", "lineOfficialId", "phone", "address", "mapUrl", "mapQuery", "currency",
      "appsScriptUrl", "lineLoginChannelId", "googleClientId", "bannerImage","hero1Tag","hero1Tab","hero1Title","hero1Desc","hero1Img","hero2Tag","hero2Tab","hero2Title","hero2Desc","hero2Img","hero3Tag","hero3Tab","hero3Title","hero3Desc","hero3Img","hero4Tag","hero4Tab","hero4Title","hero4Desc","hero4Img","hero5Tag","hero5Tab","hero5Title","hero5Desc","hero5Img", "bannerLink", "footerAdText", "footerAdLink", "footerAdLine", "facebookUrl", "instagramUrl", "customLink1Title", "customLink1Url", "customLink2Title", "customLink2Url", "installmentMin", "installmentMidTerms", "installmentHigh", "installmentHighTerms"]
       .forEach(function (name) {
-        if (f.elements[name]) f.elements[name].value = storeConfig[name] || "";
+        if (f.elements[name]) f.elements[name].value = storeConfig[name] == null ? "" : storeConfig[name];
       });
     if (!$("gasUrl").value && storeConfig.appsScriptUrl) {
       $("gasUrl").value = storeConfig.appsScriptUrl; setGasLock(true);
@@ -397,16 +464,20 @@
       buildLangFields(name + "Fields", name, storeConfig[name], textarea);
     });
   }
-  function submitStore(e) {
-    e.preventDefault();
-    var f = e.target;
+  function collectStoreSettings() {
+    var f = $("storeForm");
     var next = {};
-    ["lineOfficialId", "phone", "address", "mapUrl", "mapQuery", "currency",
+    ["storeNameEn", "lineOfficialId", "phone", "address", "mapUrl", "mapQuery", "currency",
      "appsScriptUrl", "lineLoginChannelId", "googleClientId", "bannerImage","hero1Tag","hero1Tab","hero1Title","hero1Desc","hero1Img","hero2Tag","hero2Tab","hero2Title","hero2Desc","hero2Img","hero3Tag","hero3Tab","hero3Title","hero3Desc","hero3Img","hero4Tag","hero4Tab","hero4Title","hero4Desc","hero4Img","hero5Tag","hero5Tab","hero5Title","hero5Desc","hero5Img", "bannerLink", "footerAdText", "footerAdLink", "footerAdLine", "facebookUrl", "instagramUrl", "customLink1Title", "customLink1Url", "customLink2Title", "customLink2Url", "installmentMin", "installmentMidTerms", "installmentHigh", "installmentHighTerms"]
-      .forEach(function (name) { next[name] = f.elements[name].value.trim(); });
+      .forEach(function (name) {
+        if (f.elements[name]) next[name] = f.elements[name].value.trim();
+      });
     STORE_I18N_FIELDS.forEach(function (name) {
       next[name] = readLangFields(f, name);
     });
+    return normalizeStoreConfig(Object.assign({}, storeConfig, next));
+  }
+  function validateStoreSettings(next) {
     var errors = [];
     if (!next.storeName["zh-Hant"]) errors.push("店名（繁體中文）必填");
     if (!next.lineOfficialId) errors.push("LINE 官方帳號 ID 必填");
@@ -415,12 +486,72 @@
       var box = $("storeErrors");
       box.textContent = errors.join("\n");
       box.hidden = false;
-      return;
+      return false;
     }
     $("storeErrors").hidden = true;
-    storeConfig = Object.assign({}, storeConfig, next);
+    return true;
+  }
+  function submitStore(e) {
+    e.preventDefault();
+    var next = collectStoreSettings();
+    if (!validateStoreSettings(next)) return;
+    storeConfig = next;
     saveDraft();
-    notice("店家設定已存本機草稿，到「發布與備份」發布 config.json 後前台更新。");
+    notice("店家設定已儲存為本機草稿；要讓前台更新，請按「發布到前台」。");
+  }
+  function publishStoreSettings() {
+    var status = $("storePublishStatus");
+    var url = gasUrl();
+    var password = sessionStorage.getItem("admin-password") || "";
+    var next = collectStoreSettings();
+    if (!validateStoreSettings(next)) {
+      status.textContent = "發布失敗：請先修正上方欄位錯誤。";
+      return;
+    }
+    if (!url) {
+      status.textContent = "發布失敗：尚未設定 Apps Script 網址，請先到「發布與備份」設定。";
+      return;
+    }
+    if (!publishedSettingsLoaded || publishedSettingsUrl !== url) {
+      status.textContent = "發布失敗：尚未成功讀取目前已發布設定，為避免覆蓋未載入欄位，請確認 Apps Script 網址／部署版本後重新整理。";
+      return;
+    }
+    if (!password) {
+      status.textContent = "發布失敗：後台登入已逾時，請重新登入後再發布。";
+      $("passwordGate").hidden = false;
+      return;
+    }
+    storeConfig = next;
+    saveDraft();
+    status.textContent = "發布中…";
+    $("publishStoreBtn").disabled = true;
+    var settings = {};
+    PUBLIC_STORE_KEYS.forEach(function (key) { settings[key] = storeConfig[key]; });
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "publishStoreSettings",
+        password: password,
+        settings: settings
+      })
+    }).then(function (response) {
+      return response.json().then(function (data) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return data;
+      });
+    }).then(function (result) {
+      if (!result || !result.ok) throw new Error((result && result.error) || "Apps Script 未確認發布結果");
+      storeConfig = normalizeStoreConfig(Object.assign({}, storeConfig, result.settings || {}));
+      publishedSettingsLoaded = true;
+      publishedSettingsUrl = url;
+      saveDraft();
+      status.textContent = "發布成功：店家設定已寫入試算表，前台重新整理就會更新，不用匯出 config.json。";
+    }).catch(function (error) {
+      status.textContent = "發布失敗：" + (error.message || "無法連線至 Apps Script，請檢查網址與部署權限。");
+    }).finally(function () {
+      $("publishStoreBtn").disabled = false;
+    });
   }
 
   // ---------- 訂單管理 ----------
@@ -509,6 +640,7 @@
         '<span>電話：' + esc(core.normalizePhone(order.phone)) + '</span>' +
         '<span>商品：' + esc(summary) + '</span>' +
         '<span>金額：NT$ ' + esc(Number(order.total) || 0) + '</span>' +
+        '<span>貨到付款：' + (order.cashOnDelivery === true || String(order.cashOnDelivery || "").toUpperCase() === "TRUE" ? "是" : "否") + '</span>' +
         '<span>取件：' + esc(pickupLabel(order)) + '</span>' +
         '</div>' +
         '<div class="ai-actions">' + actions + '</div></article>';
@@ -763,6 +895,7 @@
     $("productForm").elements.color.addEventListener("input", updatePreview);
     $("addCategoryBtn").addEventListener("click", addCategory);
     $("storeForm").addEventListener("submit", submitStore);
+    $("publishStoreBtn").addEventListener("click", publishStoreSettings);
     $("exportProductsBtn").addEventListener("click", function () {
       download("products.json", productsJsonText());
     });
@@ -780,7 +913,7 @@
     });
     $("importConfig").addEventListener("change", function () {
       importFile(this, function (data) {
-        storeConfig = Object.assign({}, window.STORE_CONFIG, data);
+        storeConfig = normalizeStoreConfig(data);
         saveDraft(); renderStoreForm();
         notice("已匯入 config.json，確認後再發布。");
       });
@@ -815,7 +948,7 @@
     $("discardDraft").addEventListener("click", function () {
       localStorage.removeItem("catalog-draft");
       $("draftNotice").hidden = true;
-      loadFromSite();
+      loadFromSite(false);
     });
   }
 
@@ -823,10 +956,10 @@
   initStoreSubtabs();
   if (localStorage.getItem("gas-url")) $("gasUrl").value = localStorage.getItem("gas-url"); bindGasLock();
   if (sessionStorage.getItem("admin-password")) $("passwordGate").hidden = true;
-  if (loadDraft()) {
+  var hasDraft = loadDraft();
+  if (hasDraft) {
     $("draftNotice").hidden = false;
     renderAll();
-  } else {
-    loadFromSite();
   }
+  loadFromSite(hasDraft);
 })();

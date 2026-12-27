@@ -3,7 +3,7 @@
  *
  * 部署方式（白話版見 README）：
  * 1. 建一個 Google 試算表，擴充功能 → Apps Script，貼上這整份程式。
- * 2. 先執行一次 setup()，自動建「商品／訂單／會員」三個分頁與範例商品。
+ * 2. 先執行一次 setup()，自動建「商品／訂單／會員／分類／店家設定」分頁與範例商品。
  * 3. 專案設定 → 指令碼屬性，新增：
  *    ADMIN_PASSWORD = 後台密碼（與 config.json 的 adminPassword 相同）
  *    LINE_CHANNEL_ID / LINE_CHANNEL_SECRET = LINE Login 頻道（有要用才填）
@@ -13,16 +13,43 @@
  * 安全：試算表本身不要公開分享；證件資料不要放進試算表。
  */
 
-var SHEETS = { products: '商品', orders: '訂單', members: '會員' };
+var SHEETS = { products: '商品', orders: '訂單', members: '會員', settings: '店家設定' };
 var PRODUCT_HEADERS = ['id', 'name_zh', 'name_th', 'name_vi', 'name_id', 'category',
   'price', 'stock', 'image', 'color', 'down', 'monthly', 'terms',
   'specs_zh', 'specs_th', 'specs_vi', 'specs_id', 'published', 'updatedAt'];
 var ORDER_HEADERS = ['orderId', 'createdAt', 'memberId', 'memberName', 'phone',
   'itemsJson', 'total', 'pickupMethod', 'address', 'note', 'status',
-  'contactMethod', 'pickupStoreId', 'pickupStoreName', 'statusUpdatedAt', 'idempotencyKey'];
+  'contactMethod', 'pickupStoreId', 'pickupStoreName', 'statusUpdatedAt', 'idempotencyKey',
+  'cashOnDelivery'];
 var MEMBER_HEADERS = ['memberId', 'lineUserId', 'displayName', 'phone',
   'address', 'createdAt', 'updatedAt'];
 var CATEGORY_HEADERS = ['key', 'label_zh', 'label_th', 'label_vi', 'label_id'];
+var STORE_SETTINGS_HEADERS = ['key', 'value'];
+var PUBLIC_STORE_SETTING_KEYS = {
+  storeName: true, storeNameEn: true, slogan: true, businessHours: true,
+  lineOfficialId: true, phone: true, facebookUrl: true, address: true,
+  mapUrl: true, mapQuery: true, currency: true,
+  deliveryBody: true, installmentBody: true, repairBody: true, returnsBody: true,
+  bannerText: true, bannerImage: true, bannerLink: true,
+  repairShippingBody: true, installmentDocsBody: true,
+  footerAdText: true, footerAdLink: true, footerAdLine: true,
+  installmentMin: true, installmentMidTerms: true, installmentHigh: true,
+  installmentHighTerms: true, instagramUrl: true,
+  customLink1Title: true, customLink1Url: true,
+  customLink2Title: true, customLink2Url: true,
+  hero1Tag: true, hero1Tab: true, hero1Title: true, hero1Desc: true, hero1Img: true,
+  hero2Tag: true, hero2Tab: true, hero2Title: true, hero2Desc: true, hero2Img: true,
+  hero3Tag: true, hero3Tab: true, hero3Title: true, hero3Desc: true, hero3Img: true,
+  hero4Tag: true, hero4Tab: true, hero4Title: true, hero4Desc: true, hero4Img: true,
+  hero5Tag: true, hero5Tab: true, hero5Title: true, hero5Desc: true, hero5Img: true
+};
+var STORE_SETTINGS_I18N_KEYS = {
+  storeName: true, slogan: true, businessHours: true, deliveryBody: true,
+  installmentBody: true, repairBody: true, returnsBody: true, bannerText: true,
+  repairShippingBody: true, installmentDocsBody: true
+};
+var STORE_FOOTER_TEXT = '網站製作：椏法工作室 Yaffa Studio';
+var STORE_FOOTER_LINK = 'https://yaffashop2016-dev.github.io/';
 
 // ---------- 初始化 ----------
 function setup() {
@@ -32,6 +59,7 @@ function setup() {
   ensureOrderHeaders_(ss.getSheetByName(SHEETS.orders));
   ensureSheet_(ss, SHEETS.members, MEMBER_HEADERS);
   ensureSheet_(ss, '分類', CATEGORY_HEADERS);
+  ensureSheet_(ss, SHEETS.settings, STORE_SETTINGS_HEADERS);
   var sheet = ss.getSheetByName(SHEETS.products);
   if (sheet.getLastRow() < 2) {
     sheet.appendRow(['IP16P-256', 'iPhone 16 Pro 256GB', '', '', '', 'apple',
@@ -39,6 +67,7 @@ function setup() {
     sheet.appendRow(['AC-CASE01', '防摔保護殼（多型號）', '', '', '', 'accessory',
       490, 50, '', '#666666', 0, 0, 0, '軍規防摔', '', '', '', true, new Date()]);
   }
+
   var cat = ss.getSheetByName('分類');
   if (cat.getLastRow() < 2) {
     [['apple', 'Apple'], ['samsung', 'Samsung'], ['android', '其他 Android'],
@@ -50,6 +79,69 @@ function ensureSheet_(ss, name, headers) {
   var sheet = ss.getSheetByName(name) || ss.insertSheet(name);
   if (sheet.getLastRow() === 0) sheet.appendRow(headers);
   return sheet;
+}
+function sanitizePublicStoreSettings_(settings) {
+  if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
+    throw new Error('店家設定格式錯誤');
+  }
+  var clean = {};
+  Object.keys(PUBLIC_STORE_SETTING_KEYS).forEach(function (key) {
+    if (!Object.prototype.hasOwnProperty.call(settings, key)) return;
+    var value = settings[key];
+    if (STORE_SETTINGS_I18N_KEYS[key]) {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        throw new Error(key + ' 格式錯誤');
+      }
+      var translations = {};
+      ['zh-Hant', 'th', 'vi', 'id'].forEach(function (lang) {
+        if (Object.prototype.hasOwnProperty.call(value, lang)) {
+          if (typeof value[lang] !== 'string') throw new Error(key + ' 語系格式錯誤');
+          translations[lang] = value[lang];
+        }
+      });
+      clean[key] = translations;
+      return;
+    }
+    if (typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean') {
+      throw new Error(key + ' 格式錯誤');
+    }
+    clean[key] = value;
+  });
+  clean.footerAdText = STORE_FOOTER_TEXT;
+  clean.footerAdLink = STORE_FOOTER_LINK;
+  return clean;
+}
+function getPublishedStoreSettings_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ensureSheet_(ss, SHEETS.settings, STORE_SETTINGS_HEADERS);
+  if (sheet.getLastRow() < 2) return {};
+  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues();
+  for (var i = rows.length - 1; i >= 0; i--) {
+    if (rows[i][0] === 'publishedConfig' && rows[i][1]) {
+      return sanitizePublicStoreSettings_(JSON.parse(String(rows[i][1])));
+    }
+  }
+  return {};
+}
+function savePublishedStoreSettings_(settings) {
+  var incoming = sanitizePublicStoreSettings_(settings);
+  var merged = Object.assign({}, getPublishedStoreSettings_(), incoming);
+  merged.footerAdText = STORE_FOOTER_TEXT;
+  merged.footerAdLink = STORE_FOOTER_LINK;
+  var sheet = ensureSheet_(SpreadsheetApp.getActiveSpreadsheet(), SHEETS.settings, STORE_SETTINGS_HEADERS);
+  var row = 0;
+  if (sheet.getLastRow() >= 2) {
+    var keys = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
+    for (var i = keys.length - 1; i >= 0; i--) {
+      if (keys[i][0] === 'publishedConfig') { row = i + 2; break; }
+    }
+  }
+  if (row) {
+    sheet.getRange(row, 1, 1, 2).setValues([['publishedConfig', JSON.stringify(merged)]]);
+  } else {
+    sheet.appendRow(['publishedConfig', JSON.stringify(merged)]);
+  }
+  return sanitizePublicStoreSettings_(merged);
 }
 function taipeiNow_() { return Utilities.formatDate(new Date(), 'Asia/Taipei', "yyyy-MM-dd'T'HH:mm:ss") + '+08:00'; }
 function ensureOrderHeaders_(sheet) {
@@ -146,11 +238,13 @@ function createOrder_(order) {
   var sheet = sheet_(SHEETS.orders);
   ensureOrderHeaders_(sheet); if (order.idempotencyKey) { var dup = rowsAsObjects_(sheet).filter(function (r) { return String(r.idempotencyKey) === String(order.idempotencyKey); })[0]; if (dup) return { orderId: dup.orderId, duplicate: true }; } var existingIds = rowsAsObjects_(sheet).map(function (r) { return String(r.orderId); }); while (existingIds.indexOf(String(order.orderId)) >= 0) order.orderId = String(order.orderId) + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
   var phone = normalizePhone_(order.phone);
+  order.cashOnDelivery = order.cashOnDelivery === true;
   sheet.appendRow([order.orderId, order.createdAt, order.memberId || '',
     order.memberName, phone, JSON.stringify(order.items || []),
     order.total, order.pickupMethod, order.address || '', order.note || '',
     order.status || '新訂單', order.contactMethod || '',
-    order.pickupStoreId || '', order.pickupStoreName || '']);
+    order.pickupStoreId || '', order.pickupStoreName || '', '', '',
+    order.cashOnDelivery]);
   sheet.getRange(sheet.getLastRow(), 5).setNumberFormat('@').setValue(phone);
   return order;
 }
@@ -259,6 +353,7 @@ function doGet(e) {
   try {
     if (action === 'health') return json_({ ok: true });
     if (action === 'products') return json_({ ok: true, catalog: getCatalog_() });
+    if (action === 'getPublishedSettings') return json_({ ok: true, settings: getPublishedStoreSettings_() });
     if (action === 'myOrders') {
       return json_({ ok: true, orders: myOrders_(e.parameter.memberId, e.parameter.phone) });
     }
@@ -276,11 +371,16 @@ function doPost(e) {
       saveCatalog_(body.catalog);
       return json_({ ok: true });
     }
+    if (body.action === 'publishStoreSettings') {
+      if (!checkAdmin_(body.password)) return json_({ ok: false, error: '後台密碼不正確' });
+      return json_({ ok: true, settings: savePublishedStoreSettings_(body.settings) });
+    }
     if (body.action === 'createOrder') {
       return json_({ ok: true, order: createOrder_(body.order) });
     }
     if (body.action === 'listOrders') {
       if (!checkAdmin_(body.password)) return json_({ ok: false, error: '後台密碼不正確' });
+      ensureOrderHeaders_(sheet_(SHEETS.orders));
       var orders = rowsAsObjects_(sheet_(SHEETS.orders)).map(function (o) {
         o.phone = normalizePhone_(o.phone);
         o.items = JSON.parse(o.itemsJson || '[]');

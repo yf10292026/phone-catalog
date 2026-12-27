@@ -67,7 +67,13 @@
     <div class="hero-controls"><button id="heroPause" type="button">⏸</button><button id="heroPrev" type="button">‹</button><button id="heroNext" type="button">›</button></div>
   </section>
   <nav class="hero-tabs" id="heroTabs"></nav>
-  <div class="sync-bar"><span id="syncText">價格與庫存以門市即時回覆為準</span><button id="refreshBtn" type="button">🔄 即時更新資訊</button><a href="https://line.me/R/ti/p/@482wdgfp" target="_blank" rel="noopener">LINE 確認庫存</a></div>
+  <div class="sync-bar">
+    <span id="syncText" class="sync-message">價格與庫存以門市即時回覆為準 · 最後更新：載入中…</span>
+    <div class="sync-actions">
+      <button id="refreshBtn" type="button">🔄 即時更新資訊</button>
+      <a href="https://line.me/R/ti/p/@482wdgfp" target="_blank" rel="noopener">LINE 確認庫存</a>
+    </div>
+  </div>
   <section class="service-grid" aria-label="服務項目">
     <button class="service-card" type="button" data-service="screen" aria-haspopup="dialog" title="查看螢幕維修流程">
       <span class="service-card-icon" aria-hidden="true">📱</span><span class="service-card-title">螢幕維修</span><span class="service-card-desc">先傳照片與型號，檢測後報價。</span><span class="service-card-action">查看流程 ›</span>
@@ -299,6 +305,10 @@
             <option value="delivery">宅配到府</option>
           </select>
         </label>
+        <div id="storePickupInfo" class="store-pickup-info" hidden aria-live="polite">
+          <p id="storePickupAddress"></p>
+          <p id="storePickupHours"></p>
+        </div>
         <div id="convenienceFields" hidden>
           <label>取件門市店號 *（6 碼）<input name="pickupStoreId" inputmode="numeric" maxlength="6" placeholder="例如 123456"></label>
           <label>取件門市店名 *<input name="pickupStoreName" placeholder="例如 台中綠川門市"></label>
@@ -314,6 +324,9 @@
         <div id="deliveryAddressField" hidden>
           <label>宅配地址 *<input name="address" autocomplete="street-address"></label>
         </div>
+        <label id="cashOnDeliveryOption" class="checkout-cod-option" hidden>
+          <input name="cashOnDelivery" type="checkbox"> 貨到付款（取貨時付款）
+        </label>
         <p id="deliveryStepMsg" class="checkout-msg" role="status"></p>
         <div class="checkout-nav">
           <button type="button" class="btn-ghost" data-checkout-prev>返回聯絡資料</button>

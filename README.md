@@ -13,7 +13,7 @@
 index.html          前台型錄
 admin.html          後台（有簡單密碼）
 products.json       範例商品（讀不到試算表時備援顯示）
-config.json         店家設定＋Apps Script 網址＋LINE 頻道 ID＋後台密碼
+config.json         店家設定預設值＋Apps Script 網址＋LINE 頻道 ID
 apps-script/Code.gs Google Apps Script 中繼程式（貼到試算表裡）
 template/           試算表範本 CSV（商品／分類／訂單／會員）
 css/ js/            樣式與程式
@@ -38,13 +38,13 @@ README.md           本說明
 1. 上方函式下拉選 `setup`，按「執行」。
 2. 第一次會跳授權視窗：選店家帳號 →「進階」→「前往專案（不安全）」→「允許」。
    （這是 Google 對自己寫程式的固定警告，程式只操作這份試算表。）
-3. 回試算表確認多了「商品／訂單／會員／分類」四個分頁，商品有 2 件範例。
+3. 回試算表確認多了「商品／訂單／會員／分類／店家設定」五個分頁，商品有 2 件範例。
 
 ### 步驟 4：設定後台密碼
 
 1. Apps Script 左邊「專案設定」（齒輪）→ 下方「指令碼屬性」→「新增指令碼屬性」。
 2. 屬性填 `ADMIN_PASSWORD`，值填你想要的後台密碼。
-3. 同一組密碼也要填進網站 `config.json` 的 `adminPassword`（預設 `change-me` 一定要改）。
+3. 後台密碼只存 Apps Script 指令碼屬性，不要放進 `config.json` 或其他網站檔案。
 
 ### 步驟 5：部署成網頁應用程式
 
@@ -60,7 +60,25 @@ README.md           本說明
 
 之後改商品：開後台（網站網址加 `admin.html`）→ 輸入密碼 → 改商品 →
 「發布與備份」按「發布商品到試算表」。前台重新整理就看到。
+改店家資料：在「店家設定」按「發布到前台」；前台重新整理就會更新，不用匯出 `config.json`。
 也可以直接開試算表「商品」分頁改價格、庫存；`published` 欄改 FALSE 就是下架。
+
+### 店家設定直接發布 API
+
+店家設定保存在試算表「店家設定」分頁的 `publishedConfig` 列。新版 `setup()` 會建立該分頁；發布 action 也會自動建立或初始化它，不需手動建表。既有 `products`、`saveProducts` 及其他 action 不變：
+
+- 公開讀取：`GET ?action=getPublishedSettings` → `{"ok":true,"settings":{...}}`
+- 後台發布：`POST {"action":"publishStoreSettings","password":"後台密碼","settings":{...}}` → `{"ok":true,"settings":{...}}`
+
+發布 action 先用既有 `ADMIN_PASSWORD` 驗證，只保存白名單的公開店家欄位；`appsScriptUrl`、`googleClientId`、`lineLoginChannelId` 及密碼／Secret／token 不會保存或回傳。頁尾署名固定為「網站製作：椏法工作室 Yaffa Studio」，連結固定為 `https://yaffashop2016-dev.github.io/`。
+
+更新 `apps-script/Code.gs` 後，到 Apps Script「部署 → 管理部署作業 → 編輯」選「新版本」並部署；沿用原網頁應用程式網址，不需修改網站的 `appsScriptUrl`。
+
+結帳步驟 3 選「門市自取」會顯示已發布的地址與營業時間；選其他方式會隱藏。地址、營業時間異動並發布後，前台重新整理即可更新。
+
+結帳可勾選「貨到付款（取貨時付款）」，狀態會顯示於確認步驟、後台訂單及試算表 `cashOnDelivery` 欄；舊訂單欄位空白視為未勾選。`createOrder` 接收 `order.cashOnDelivery` 布林值，`listOrders` 回傳此欄位。賣貨便匯出只支援勾選貨到付款且有 6 碼門市店號的 7-ELEVEN 訂單；金額仍依原格式輸出在 `*訂單金額`、運費仍輸出在 `*運費金額`，CSV 欄位順序不變。未勾選的訂單不列入賣貨便代收匯出；FamilyMart、門市自取與宅配雖可勾選及下單，但不是目前賣貨便匯出支援的取貨方式。
+
+型錄的綠色資訊條將價格／庫存提醒與最後更新時間靠左，右側並排「即時更新資訊」及「LINE 確認庫存」操作；手機版會換行避免橫向溢出。
 
 ### 之後改了 Code.gs 怎麼辦
 
@@ -133,7 +151,7 @@ README.md           本說明
 - 店名、標語、營業時間、商品名稱與規格可填繁中／泰／越／印尼；繁中必填，其他語系選填。店名、電話、地址與營業時間會分別顯示在頁首、聯絡區與地圖區。
 - 分期門檻會控制商品是否顯示分期；中額期數用於門檻以上但低於高額門檻，高額期數用於達高額門檻。
 - Facebook、Google 地圖、活動橫幅連結填完整 `https://` 網址；LINE 官方帳號只填不含 `@` 的 ID。
-- 儲存店家設定／商品後，先存在本機草稿；到「發布與備份」發布或匯出後，前台透過即時更新或重新整理確認。此後台沒有店家 Logo 欄位，也沒有直接上傳功能。
+- 儲存店家設定／商品後，先存在本機草稿；店家設定按「發布到前台」直接寫入試算表，商品仍在「發布與備份」發布；匯出／匯入備份功能保留。此後台沒有店家 Logo 欄位，也沒有直接上傳功能。
 
 ## 部署網站本身
 
@@ -143,7 +161,7 @@ README.md           本說明
 
 ## 備份
 
-後台「發布與備份」可匯出／匯入 products.json、config.json；
+後台「發布與備份」仍可匯出／匯入 products.json、config.json；
 試算表本身也可以「檔案 → 建立副本」備份。
 
 ## DEMO 圖片來源與授權

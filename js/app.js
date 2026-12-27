@@ -10,7 +10,41 @@
   function displayImageUrl(value, size) {
     return imageUtils ? imageUtils.normalizeImageUrl(value, size) : value;
   }
-  var cfg = window.STORE_CONFIG; (function(){function fixNotes(){document.querySelectorAll('[data-i18n="deliveryBody"],[data-i18n="installmentBody"],[data-i18n="returnsBody"]').forEach(function(el){if(el.parentNode&&el.parentNode.textContent.indexOf('待店家正式確認')<0){var p=document.createElement('p');p.textContent='※ 待店家正式確認，實際以店家回覆為準。';el.parentNode.appendChild(p);}});document.querySelectorAll('p').forEach(function(el){if(el.textContent.indexOf('現金價、庫存、分期一次看')>=0){el.textContent=el.textContent.replace('現金價、庫存、分期一次看','價格與庫存僅供參考，實際請聯繫店家確認');}});}setInterval(fixNotes,1000);fixNotes();})();
+  var FOOTER_AD_TEXT = "網站製作：椏法工作室 Yaffa Studio";
+  var FOOTER_AD_LINK = "https://yaffashop2016-dev.github.io/";
+  var publishedStoreSettings = {};
+  var PUBLIC_STORE_KEYS = [
+    "storeName", "storeNameEn", "slogan", "businessHours", "lineOfficialId", "phone",
+    "facebookUrl", "address", "mapUrl", "mapQuery", "currency", "deliveryBody",
+    "installmentBody", "repairBody", "returnsBody", "bannerText", "bannerImage",
+    "bannerLink", "repairShippingBody", "installmentDocsBody", "footerAdText",
+    "footerAdLink", "footerAdLine", "installmentMin", "installmentMidTerms",
+    "installmentHigh", "installmentHighTerms", "instagramUrl", "customLink1Title",
+    "customLink1Url", "customLink2Title", "customLink2Url",
+    "hero1Tag", "hero1Tab", "hero1Title", "hero1Desc", "hero1Img",
+    "hero2Tag", "hero2Tab", "hero2Title", "hero2Desc", "hero2Img",
+    "hero3Tag", "hero3Tab", "hero3Title", "hero3Desc", "hero3Img",
+    "hero4Tag", "hero4Tab", "hero4Title", "hero4Desc", "hero4Img",
+    "hero5Tag", "hero5Tab", "hero5Title", "hero5Desc", "hero5Img"
+  ];
+  function normalizeStoreConfig(config) {
+    return Object.assign({}, window.STORE_CONFIG, config || {}, {
+      footerAdText: FOOTER_AD_TEXT,
+      footerAdLink: FOOTER_AD_LINK
+    });
+  }
+  function mergePublicStoreSettings(config, settings) {
+    if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
+      throw new Error("公開店家設定格式錯誤");
+    }
+    var allowed = {};
+    PUBLIC_STORE_KEYS.forEach(function (key) {
+      if (Object.prototype.hasOwnProperty.call(settings, key)) allowed[key] = settings[key];
+    });
+    publishedStoreSettings = allowed;
+    return normalizeStoreConfig(Object.assign({}, config, allowed));
+  }
+  var cfg = normalizeStoreConfig(window.STORE_CONFIG); (function(){function fixNotes(){document.querySelectorAll('[data-i18n="deliveryBody"],[data-i18n="installmentBody"],[data-i18n="returnsBody"]').forEach(function(el){if(el.parentNode&&el.parentNode.textContent.indexOf('待店家正式確認')<0){var p=document.createElement('p');p.textContent='※ 待店家正式確認，實際以店家回覆為準。';el.parentNode.appendChild(p);}});document.querySelectorAll('p').forEach(function(el){if(el.textContent.indexOf('現金價、庫存、分期一次看')>=0){el.textContent=el.textContent.replace('現金價、庫存、分期一次看','價格與庫存僅供參考，實際請聯繫店家確認');}});}setInterval(fixNotes,1000);fixNotes();})();
   var fallbackCatalog = core.normalizeCatalog({
     categories: (window.CATEGORIES || []).filter(function (c) { return c !== "all"; })
       .map(function (k) { return { key: k, label: k }; }),
@@ -118,19 +152,25 @@
     phone.textContent = cfg.phone;
     phone.href = "tel:" + cfg.phone.replace(/[^0-9+]/g, "");
     document.getElementById("contactAddress").textContent = cfg.address;
-    if (cfg.facebookUrl) (document.getElementById("fbLink")||{}).href = cfg.facebookUrl; var ig=document.getElementById("igLink"); if(ig){ig.hidden=!cfg.instagramUrl; [1,2].forEach(function(n){var a=document.getElementById("customLink"+n); var t=(cfg["customLink"+n+"Title"]||"").trim(); var u=(cfg["customLink"+n+"Url"]||"").trim(); if(a){if(t&&/^https?:\/\//i.test(u)){a.textContent=t;a.href=u;a.hidden=false;}else a.hidden=true;}}); if(cfg.instagramUrl)ig.href=cfg.instagramUrl;}
+    var fbLink = document.getElementById("fbLink");
+    fbLink.hidden = !String(cfg.facebookUrl || "").trim();
+    fbLink.href = cfg.facebookUrl || "#";
+    var ig=document.getElementById("igLink"); if(ig){ig.hidden=!cfg.instagramUrl; [1,2].forEach(function(n){var a=document.getElementById("customLink"+n); var t=(cfg["customLink"+n+"Title"]||"").trim(); var u=(cfg["customLink"+n+"Url"]||"").trim(); if(a){if(t&&/^https?:\/\//i.test(u)){a.textContent=t;a.href=u;a.hidden=false;}else a.hidden=true;}}); if(cfg.instagramUrl)ig.href=cfg.instagramUrl;}
     document.getElementById("callBtn").href = "tel:" + String(cfg.phone || "").replace(/[^0-9+]/g, "");
     var bannerText = loc(cfg.bannerText);
-    if (bannerText || cfg.bannerImage) {
-      document.getElementById("banner").hidden = false;
-      document.getElementById("bannerText").textContent = bannerText;
-      var bimg = document.getElementById("bannerImg");
-      if (cfg.bannerImage) { bimg.src = displayImageUrl(cfg.bannerImage, 1600); bimg.hidden = false; }
-      if (cfg.bannerLink) document.getElementById("bannerLink").href = cfg.bannerLink;
-    }
+    var banner = document.getElementById("banner");
+    var bannerLink = document.getElementById("bannerLink");
+    var bimg = document.getElementById("bannerImg");
+    banner.hidden = !bannerText && !cfg.bannerImage;
+    document.getElementById("bannerText").textContent = bannerText;
+    bannerLink.href = cfg.bannerLink || "#";
+    if (cfg.bannerImage) { bimg.src = displayImageUrl(cfg.bannerImage, 1600); bimg.hidden = false; }
+    else { bimg.removeAttribute("src"); bimg.hidden = true; }
     document.getElementById("repairShippingBody").textContent = loc(cfg.repairShippingBody);
     document.getElementById("installmentDocsBody").textContent = loc(cfg.installmentDocsBody);
-    document.getElementById("mapLink").href = cfg.mapUrl;
+    var mapLink = document.getElementById("mapLink");
+    mapLink.href = cfg.mapUrl || "#";
+    mapLink.hidden = !String(cfg.mapUrl || "").trim();
     document.getElementById("mapFrame").src =
       "https://www.google.com/maps?q=" + encodeURIComponent(cfg.mapQuery) + "&output=embed";
     var ad=document.getElementById("footerAd"); if(ad&&cfg.footerAdText&&cfg.footerAdText.indexOf("椏法")>=0){ad.innerHTML="";var l=document.createElement("a");l.href=cfg.footerAdLink||"#";l.target="_blank";l.rel="noopener";l.textContent=cfg.footerAdText;ad.appendChild(l);if(cfg.footerAdLine){ad.appendChild(document.createTextNode(" · LINE "+cfg.footerAdLine));}}
@@ -142,7 +182,8 @@
       var key = el.getAttribute("data-i18n");
       // 店家設定有填多語說明時優先用它，沒填用內建字典
       var fromConfig = (key==="phone"||key==="address") ? "" : (cfg[key] ? loc(cfg[key]) : "");
-      el.textContent = fromConfig || t(key);
+      var explicitlyPublished = Object.prototype.hasOwnProperty.call(publishedStoreSettings, key);
+      el.textContent = explicitlyPublished ? fromConfig : (fromConfig || t(key));
     });
     document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
       el.placeholder = t(el.getAttribute("data-i18n-ph"));
@@ -150,6 +191,7 @@
     var shippingAddressTitle = document.getElementById("shippingAddressTitle");
     if (shippingAddressTitle) shippingAddressTitle.textContent = t("serviceShippingAddress");
     document.getElementById("langSelect").value = state.lang;
+    updateDeliveryFields();
     var serviceCardKeys = {
       screen: ["serviceScreenTitle", "serviceScreenDesc", "serviceViewFlow"],
       battery: ["serviceBatteryTitle", "serviceBatteryDesc", "serviceViewFlow"],
@@ -836,6 +878,7 @@
       contactMethod: form.elements.contactMethod.value,
       pickupMethod: method,
       address: method === "delivery" ? form.elements.address.value : "",
+      cashOnDelivery: form.elements.cashOnDelivery.checked,
       note: form.elements.note.value,
       pickupStoreId: isConvenience ? form.elements.pickupStoreId.value : "",
       pickupStoreName: isConvenience ? form.elements.pickupStoreName.value : ""
@@ -848,6 +891,12 @@
     var isDelivery = method === "delivery";
     var storeFields = document.getElementById("convenienceFields");
     var addressField = document.getElementById("deliveryAddressField");
+    var storePickupInfo = document.getElementById("storePickupInfo");
+    var cashOnDeliveryOption = document.getElementById("cashOnDeliveryOption");
+    document.getElementById("storePickupAddress").textContent = "地址：" + String(cfg.address || "");
+    document.getElementById("storePickupHours").textContent = "營業時間：" + loc(cfg.businessHours);
+    storePickupInfo.hidden = method !== "store";
+    cashOnDeliveryOption.hidden = !method;
     document.getElementById("sevenElevenTools").hidden = method !== "sevenEleven";
     document.getElementById("familyTools").hidden = method !== "family";
     storeFields.hidden = !isConvenience;
@@ -893,7 +942,7 @@
         esc(info.name || "尚未填寫") + " · " + esc(info.phone || "尚未填寫") +
         " · " + esc(contactLabels[info.contactMethod] || "尚未選擇") + "</p></div>" +
       '<div class="checkout-review-section"><h5>配送資訊</h5><p>' +
-        shippingDetails + "</p></div>";
+        shippingDetails + "<br>貨到付款：" + (info.cashOnDelivery ? "是" : "否") + "</p></div>";
   }
   function setCheckoutStep(step) {
     state.checkoutStep = step;
@@ -1384,16 +1433,31 @@
     renderProducts();
     renderCart();
   }
+  function markLastUpdate() {
+    var status = document.getElementById("syncText");
+    if (status) status.textContent = "價格與庫存以門市即時回覆為準 · 最後更新：" +
+      new Date().toLocaleTimeString("zh-TW");
+  }
 
   // 先用範例備援渲染，再讀 products.json／config.json 覆蓋
   renderAll();
   bind();
+  markLastUpdate();
   var fallbackUsed = false;
-  function fetchJson(url) {
-    return fetch(url, { cache: "no-cache" }).then(function (r) {
+  function fetchJson(url, timeoutMs) {
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var timeout;
+    var request = fetch(url, { cache: "no-cache", signal: controller ? controller.signal : undefined }).then(function (r) {
       if (!r.ok) throw new Error(url + " " + r.status);
       return r.json();
     });
+    var deadline = new Promise(function (resolve, reject) {
+      timeout = setTimeout(function () {
+        if (controller) controller.abort();
+        reject(new Error("讀取逾時"));
+      }, timeoutMs || 8000);
+    });
+    return Promise.race([request, deadline]).finally(function () { clearTimeout(timeout); });
   }
   function loadCatalog() {
     function applyLocalTargetCatalog(localCatalog, demoCatalog) {
@@ -1412,6 +1476,7 @@
       catalog = core.normalizeCatalog(data);
       products = core.publishedProducts(catalog.products); // 下架商品前台不顯示
       renderAll();
+      markLastUpdate();
       openProductFromUrl();
     }
     if (apiUrl()) {
@@ -1468,19 +1533,43 @@
         .catch(function(){ document.getElementById("fallbackNotice").hidden = false; });
     }
   }
-  fetchJson("config.json").then(function (data) {
-    cfg = Object.assign({}, window.STORE_CONFIG, data);
+  var initialApiUrl = apiUrl();
+  loadCatalog();
+  fetchJson("config.json", 5000).then(function (data) {
+    cfg = normalizeStoreConfig(data);
+    publishedStoreSettings = {};
     renderAll();
     renderMember();
-    loadCatalog();
+    markLastUpdate();
+    if (apiUrl() !== initialApiUrl) loadCatalog();
+    var gas = apiUrl();
+    if (!gas) return;
+    return fetchJson(gas + "?action=getPublishedSettings", 5000).then(function (response) {
+      if (!response || !response.ok || !response.settings || typeof response.settings !== "object") {
+        throw new Error((response && response.error) || "公開店家設定格式錯誤");
+      }
+      cfg = mergePublicStoreSettings(cfg, response.settings);
+      applyHeroConfig();
+      applyStatic();
+      renderAll();
+      renderMember();
+      showHero(heroIdx);
+    }).catch(function () {
+      // 公開設定暫不可用時，保留 config.json 設定與已載入的商品。
+    });
+  }).catch(function () {
+    cfg = normalizeStoreConfig(window.STORE_CONFIG);
+    publishedStoreSettings = {};
+    document.getElementById("fallbackNotice").hidden = false;
+    renderAll();
+    renderMember();
+    markLastUpdate();
+  }).then(function () {
     if (apiUrl() && !sessionStorage.getItem("catalog-visit-recorded")) {
       sessionStorage.setItem("catalog-visit-recorded", "1");
       apiPost({ action: "recordVisit", memberId: state.member ? state.member.memberId : "" }).catch(function () {});
     }
     handleLineCallback();
-  }).catch(function () {
-    document.getElementById("fallbackNotice").hidden = false;
-    loadCatalog();
   });
   var heroSlides=[
     {tag:"主打推薦 · 新機",title:"全新 iPhone 17 Pro Max",desc:"價格與庫存僅供參考，實際請聯繫店家確認，價格以店內確認為準。",img:"assets/ads/mobile-new-test.jpg",tab:"iPhone 17 Pro Max"},
@@ -1499,11 +1588,14 @@
     heroSlides.forEach(function(slide,i){
       var defaults=heroDefaults[i];
       var n=i+1;
-      slide.tag=cfg["hero"+n+"Tag"]||defaults.tag;
-      slide.tab=cfg["hero"+n+"Tab"]||defaults.tab;
-      slide.title=cfg["hero"+n+"Title"]||defaults.title;
-      slide.desc=cfg["hero"+n+"Desc"]||defaults.desc;
-      slide.img=cfg["hero"+n+"Img"]||defaults.img;
+      slide.tag=core.storeSettingValue(cfg,publishedStoreSettings,"hero"+n+"Tag",defaults.tag);
+      slide.tab=core.storeSettingValue(cfg,publishedStoreSettings,"hero"+n+"Tab",defaults.tab);
+      slide.title=core.storeSettingValue(cfg,publishedStoreSettings,"hero"+n+"Title",defaults.title);
+      slide.desc=core.storeSettingValue(cfg,publishedStoreSettings,"hero"+n+"Desc",defaults.desc);
+      slide.img=core.storeSettingValue(cfg,publishedStoreSettings,"hero"+n+"Img",defaults.img);
+    });
+    document.querySelectorAll("#heroTabs button").forEach(function(button,i){
+      if(heroSlides[i])button.textContent=heroSlides[i].tab;
     });
   }
   applyHeroConfig();applyStatic();
@@ -1512,14 +1604,16 @@
     var t=document.getElementById("heroTag");if(!t)return;
     t.textContent=s.tag;document.getElementById("heroTitle").textContent=s.title;
     document.getElementById("heroDesc").textContent=s.desc;
+    document.querySelectorAll("#heroTabs button").forEach(function(b,j){b.classList.toggle("active",j===heroIdx);});
     var heroImg=document.getElementById("heroImg");
     var heroFallback=document.getElementById("heroImageFallback");
     if(!heroFallback){heroFallback=document.createElement("div");heroFallback.id="heroImageFallback";
       heroFallback.className="hero-image-fallback";heroImg.parentNode.appendChild(heroFallback);}
+    if(!s.img){heroImg.removeAttribute("src");heroImg.hidden=true;heroFallback.hidden=true;return;}
     heroFallback.hidden=true;heroImg.hidden=false;
     heroImg.onerror=function(){heroImg.hidden=true;heroFallback.textContent="圖片暫不可用："+s.title;heroFallback.hidden=false;};
     heroImg.src=displayImageUrl(s.img, 1600);
-    document.querySelectorAll("#heroTabs button").forEach(function(b,j){b.classList.toggle("active",j===heroIdx);});}
+  }
   var tabs=document.getElementById("heroTabs");
   if(tabs){heroSlides.forEach(function(s,i){var b=document.createElement("button");b.type="button";b.textContent=s.tab;
     b.addEventListener("click",function(){showHero(i);});tabs.appendChild(b);});
@@ -1532,9 +1626,17 @@
       else{heroTimer=setInterval(function(){showHero(heroIdx+1);},5000);e.target.textContent="⏸";}});}
   var rb=document.getElementById("refreshBtn");
   if(rb) rb.addEventListener("click",function(){rb.disabled=true;rb.textContent="更新中…";
-    fetchJson("config.json?t="+Date.now()).then(function(data){cfg=Object.assign({},window.STORE_CONFIG,data);applyHeroConfig();applyStatic();renderAll();showHero(heroIdx);}).catch(function(){});
+    fetchJson("config.json?t="+Date.now(),5000).then(function(data){
+      cfg=normalizeStoreConfig(data);
+      publishedStoreSettings={};
+      var gas=apiUrl();
+      return gas ? fetchJson(gas+"?action=getPublishedSettings",5000).then(function(res){
+        if(!res||!res.ok||!res.settings||typeof res.settings!=="object")throw new Error("公開店家設定格式錯誤");
+        cfg=mergePublicStoreSettings(cfg,res.settings);
+      }).catch(function(){}) : null;
+    }).then(function(){applyHeroConfig();applyStatic();renderAll();showHero(heroIdx);}).catch(function(){});
     loadCatalog();
     setTimeout(function(){rb.disabled=false;rb.textContent="🔄 即時更新資訊";
-      var st=document.getElementById("syncText"); if(st) st.textContent="已更新 "+new Date().toLocaleTimeString("zh-TW")+" · 價格與庫存以門市即時回覆為準";},1200);});
+      markLastUpdate();},1200);});
   renderMember();
 })();
