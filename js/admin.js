@@ -376,7 +376,7 @@
         if (f.elements[name]) f.elements[name].value = storeConfig[name] || "";
       });
     if (!$("gasUrl").value && storeConfig.appsScriptUrl) {
-      $("gasUrl").value = storeConfig.appsScriptUrl;
+      $("gasUrl").value = storeConfig.appsScriptUrl; setGasLock(true);
     }
     STORE_I18N_FIELDS.forEach(function (name) {
       var textarea = /Body$/.test(name);
