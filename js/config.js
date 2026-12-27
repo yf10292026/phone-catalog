@@ -45,5 +45,5 @@ window.STORE_CONFIG = {
   "footerAdLink": "https://yaffashop2016-dev.github.io/",
   "footerAdLine": "@482wdgfp",
   "facebookUrl": "https://www.facebook.com/p/%E6%B3%B0%E4%BF%A1e3c%E9%80%9A%E8%A8%8A-100075931216369/"
-  "instagramUrl": "https://www.instagram.com/explore/locations/112324634605786/e3c/",
+  "customLink1Title": "", "customLink1Url": "", "customLink2Title": "", "customLink2Url": "", "instagramUrl": "https://www.instagram.com/explore/locations/112324634605786/e3c/",
 };

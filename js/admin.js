@@ -371,7 +371,7 @@
   function renderStoreForm() {
     var f = $("storeForm");
     ["lineOfficialId", "phone", "address", "mapUrl", "mapQuery", "currency",
-     "appsScriptUrl", "lineLoginChannelId", "googleClientId", "bannerImage","hero1Tag","hero1Tab","hero1Title","hero1Desc","hero1Img","hero2Tag","hero2Tab","hero2Title","hero2Desc","hero2Img","hero3Tag","hero3Tab","hero3Title","hero3Desc","hero3Img","hero4Tag","hero4Tab","hero4Title","hero4Desc","hero4Img","hero5Tag","hero5Tab","hero5Title","hero5Desc","hero5Img", "bannerLink", "footerAdText", "footerAdLink", "footerAdLine", "facebookUrl", "instagramUrl", "installmentMin", "installmentMidTerms", "installmentHigh", "installmentHighTerms"]
+     "appsScriptUrl", "lineLoginChannelId", "googleClientId", "bannerImage","hero1Tag","hero1Tab","hero1Title","hero1Desc","hero1Img","hero2Tag","hero2Tab","hero2Title","hero2Desc","hero2Img","hero3Tag","hero3Tab","hero3Title","hero3Desc","hero3Img","hero4Tag","hero4Tab","hero4Title","hero4Desc","hero4Img","hero5Tag","hero5Tab","hero5Title","hero5Desc","hero5Img", "bannerLink", "footerAdText", "footerAdLink", "footerAdLine", "facebookUrl", "instagramUrl", "customLink1Title", "customLink1Url", "customLink2Title", "customLink2Url", "installmentMin", "installmentMidTerms", "installmentHigh", "installmentHighTerms"]
       .forEach(function (name) {
         if (f.elements[name]) f.elements[name].value = storeConfig[name] || "";
       });
@@ -388,7 +388,7 @@
     var f = e.target;
     var next = {};
     ["lineOfficialId", "phone", "address", "mapUrl", "mapQuery", "currency",
-     "appsScriptUrl", "lineLoginChannelId", "googleClientId", "bannerImage","hero1Tag","hero1Tab","hero1Title","hero1Desc","hero1Img","hero2Tag","hero2Tab","hero2Title","hero2Desc","hero2Img","hero3Tag","hero3Tab","hero3Title","hero3Desc","hero3Img","hero4Tag","hero4Tab","hero4Title","hero4Desc","hero4Img","hero5Tag","hero5Tab","hero5Title","hero5Desc","hero5Img", "bannerLink", "footerAdText", "footerAdLink", "footerAdLine", "facebookUrl", "instagramUrl", "installmentMin", "installmentMidTerms", "installmentHigh", "installmentHighTerms"]
+     "appsScriptUrl", "lineLoginChannelId", "googleClientId", "bannerImage","hero1Tag","hero1Tab","hero1Title","hero1Desc","hero1Img","hero2Tag","hero2Tab","hero2Title","hero2Desc","hero2Img","hero3Tag","hero3Tab","hero3Title","hero3Desc","hero3Img","hero4Tag","hero4Tab","hero4Title","hero4Desc","hero4Img","hero5Tag","hero5Tab","hero5Title","hero5Desc","hero5Img", "bannerLink", "footerAdText", "footerAdLink", "footerAdLine", "facebookUrl", "instagramUrl", "customLink1Title", "customLink1Url", "customLink2Title", "customLink2Url", "installmentMin", "installmentMidTerms", "installmentHigh", "installmentHighTerms"]
       .forEach(function (name) { next[name] = f.elements[name].value.trim(); });
     STORE_I18N_FIELDS.forEach(function (name) {
       next[name] = readLangFields(f, name);
