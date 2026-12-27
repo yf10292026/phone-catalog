@@ -488,7 +488,7 @@
         actions = '<button type="button" class="btn-ghost" data-order-action="新訂單" data-order-id="' + esc(order.orderId) + '">還原為新訂單</button>';
       }
       return '<article class="admin-item order-item">' +
-        '<div class="ai-head"><div class="order-summary"><strong>' + esc(order.orderId) + '</strong><span class="ai-meta">' + esc(core.formatTaipeiDateTime(order.createdAt)) + '</span></div>' +
+        '<div class="ai-head"><div class="order-summary"><strong>' + esc(order.orderId) + '</strong><span class="ai-meta">' + esc(core.formatTaipeiDateTime(order.createdAt)) + '｜最後更新：' + esc(order.statusUpdatedAt ? core.formatTaipeiDateTime(order.statusUpdatedAt) : '—') + '</span></div>' +
         '<span class="badge">' + esc(status) + '</span></div>' +
         '<div class="order-grid">' +
         '<span>姓名：' + esc(order.memberName || "未填") + '</span>' +

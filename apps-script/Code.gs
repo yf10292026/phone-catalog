@@ -19,7 +19,7 @@ var PRODUCT_HEADERS = ['id', 'name_zh', 'name_th', 'name_vi', 'name_id', 'catego
   'specs_zh', 'specs_th', 'specs_vi', 'specs_id', 'published', 'updatedAt'];
 var ORDER_HEADERS = ['orderId', 'createdAt', 'memberId', 'memberName', 'phone',
   'itemsJson', 'total', 'pickupMethod', 'address', 'note', 'status',
-  'contactMethod', 'pickupStoreId', 'pickupStoreName'];
+  'contactMethod', 'pickupStoreId', 'pickupStoreName', 'statusUpdatedAt'];
 var MEMBER_HEADERS = ['memberId', 'lineUserId', 'displayName', 'phone',
   'address', 'createdAt', 'updatedAt'];
 var CATEGORY_HEADERS = ['key', 'label_zh', 'label_th', 'label_vi', 'label_id'];
@@ -51,6 +51,7 @@ function ensureSheet_(ss, name, headers) {
   if (sheet.getLastRow() === 0) sheet.appendRow(headers);
   return sheet;
 }
+function taipeiNow_() { return Utilities.formatDate(new Date(), 'Asia/Taipei', "yyyy-MM-dd'T'HH:mm:ss'+08:00"); }
 function ensureOrderHeaders_(sheet) {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(ORDER_HEADERS);
@@ -301,11 +302,11 @@ function doPost(e) {
       if (orderValues.length < 2) return json_({ ok: false, error: '找不到訂單' });
       var orderHeaders = orderValues[0];
       var orderIdColumn = orderHeaders.indexOf('orderId') + 1;
-      var statusColumn = orderHeaders.indexOf('status') + 1;
+      var statusColumn = orderHeaders.indexOf('status') + 1; var statusUpdatedAtColumn = orderHeaders.indexOf('statusUpdatedAt') + 1;
       if (!orderIdColumn || !statusColumn) return json_({ ok: false, error: '訂單欄位不存在' });
       for (var r = 1; r < orderValues.length; r++) {
         if (String(orderValues[r][orderIdColumn - 1]) === String(body.orderId)) {
-          orderSheet.getRange(r + 1, statusColumn).setValue(body.status);
+          orderSheet.getRange(r + 1, statusColumn).setValue(body.status); if (statusUpdatedAtColumn) orderSheet.getRange(r + 1, statusUpdatedAtColumn).setValue(taipeiNow_());
           return json_({ ok: true, orderId: body.orderId, status: body.status });
         }
       }
