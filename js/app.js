@@ -1506,7 +1506,7 @@
       slide.img=cfg["hero"+n+"Img"]||defaults.img;
     });
   }
-  applyHeroConfig();
+  applyHeroConfig();applyStoreConfig();
   var heroIdx=0,heroTimer=null;
   function showHero(i){heroIdx=(i+heroSlides.length)%heroSlides.length;var s=heroSlides[heroIdx];
     var t=document.getElementById("heroTag");if(!t)return;
