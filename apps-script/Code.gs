@@ -51,7 +51,7 @@ function ensureSheet_(ss, name, headers) {
   if (sheet.getLastRow() === 0) sheet.appendRow(headers);
   return sheet;
 }
-function taipeiNow_() { return Utilities.formatDate(new Date(), 'Asia/Taipei', "yyyy-MM-dd'T'HH:mm:ss'+08:00"); }
+function taipeiNow_() { return Utilities.formatDate(new Date(), 'Asia/Taipei', "yyyy-MM-dd'T'HH:mm:ss") + '+08:00'; }
 function ensureOrderHeaders_(sheet) {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(ORDER_HEADERS);
