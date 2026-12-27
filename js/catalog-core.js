@@ -281,14 +281,13 @@
       var status = normalizeOrderStatus(o.status);
       if (status !== "新訂單") return;
       var total = Number(o.total) || 0;
-      var cod = total + fee;
       var reason = "";
       var cashOnDelivery = o.cashOnDelivery === true ||
         String(o.cashOnDelivery || "").toUpperCase() === "TRUE";
-      if (!cashOnDelivery) reason = "未勾選貨到付款（賣貨便匯出不代收）";
-      else if (["convenience", "sevenEleven"].indexOf(o.pickupMethod) === -1) reason = "賣貨便匯出僅支援 7-ELEVEN 取貨";
+      var cod = cashOnDelivery ? total + fee : 0;
+      if (["convenience", "sevenEleven"].indexOf(o.pickupMethod) === -1) reason = "賣貨便匯出僅支援 7-ELEVEN 取貨";
       else if (!/^\d{6}$/.test(String(o.pickupStoreId || ""))) reason = "缺 6 碼取件門市店號";
-      else if (cod < 55 || cod > 20000) reason = "代收總額 " + cod + " 超出 55～20,000";
+      else if (cashOnDelivery && (cod < 55 || cod > 20000)) reason = "代收總額 " + cod + " 超出 55～20,000";
       if (reason) { skipped.push({ orderId: o.orderId, reason: reason }); return; }
       var items = o.items || [];
       if (typeof items === "string") { try { items = JSON.parse(items); } catch (e) { items = []; } }
@@ -296,7 +295,7 @@
         "*取件人姓名": o.memberName || "", "*取件人手機": normalizePhone(o.phone),
         "*取件門市": String(o.pickupStoreId), "*溫層": "常溫",
         "*商品": items.map(function (i) { return i.name + " x" + i.qty; }).join("、").slice(0, 60),
-        "*訂單金額": total, "*運費金額": fee,
+        "*訂單金額": cashOnDelivery ? total : 0, "*運費金額": fee,
         "買家下訂日期": formatTaipeiDate(o.createdAt).replace(/-/g, "/"),
         "商品備註": ((o.pickupStoreName || "") + (o.note ? " " + o.note : "")).slice(0, 200),
         "其他資訊 (FB/LINE/IG帳號)": ""
