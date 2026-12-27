@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>型錄後台</title>
-<link rel="stylesheet" href="css/admin.css?v=9">
+<link rel="stylesheet" href="css/admin.css?v=10">
 </head>
 <body>
 <div id="adminApp">
@@ -142,6 +142,7 @@
       <label>高額門檻<input name="installmentHigh" type="number" min="0" step="100"><span class="hint">達此金額以上套用高額期數。</span></label>
       <label>高額期數<input name="installmentHighTerms" type="number" min="1" step="1"><span class="hint">高額商品的期數，例如 12 或 24 期。</span></label>
       <label class="wide">Facebook 粉專連結<input name="facebookUrl" type="url" placeholder="https://www.facebook.com/…"><span class="hint">選填；填完整 https 粉專頁網址，前台聯絡區顯示。</span></label>
+          <label class="wide">Instagram 連結<input name="instagramUrl" type="url" placeholder="https://www.instagram.com/..."><span class="hint">填 IG 連結，前台頁尾會顯示；清空就不顯示。</span></label>
       <label class="wide"><span data-at="fMapUrl">Google 地圖連結</span><input name="mapUrl" type="url"><span class="hint">選填；填 Google Maps https 完整連結，前台「導航」使用。</span></label>
       <label class="wide"><span data-at="fMapQuery">地圖嵌入查詢（地址或店名）</span><input name="mapQuery"><span class="hint">選填；填完整地址或店名，前台地圖嵌入與地圖查詢使用。</span></label>
       <label><span data-at="fCurrency">幣別</span><input name="currency" value="NT$"><span class="hint">建議 NT$；會加在商品價格與合計前。</span></label>
@@ -231,6 +232,6 @@
 <script src="js/catalog-core.js"></script>
 <script src="js/image-utils.js"></script>
 <script src="js/admin-i18n.js"></script>
-<script src="js/admin.js?v=9"></script>
+<script src="js/admin.js?v=10"></script>
 </body>
 </html>

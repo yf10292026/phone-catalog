@@ -118,7 +118,7 @@
     phone.textContent = cfg.phone;
     phone.href = "tel:" + cfg.phone.replace(/[^0-9+]/g, "");
     document.getElementById("contactAddress").textContent = cfg.address;
-    if (cfg.facebookUrl) (document.getElementById("fbLink")||{}).href = cfg.facebookUrl;
+    if (cfg.facebookUrl) (document.getElementById("fbLink")||{}).href = cfg.facebookUrl; var ig=document.getElementById("igLink"); if(ig){ig.hidden=!cfg.instagramUrl; if(cfg.instagramUrl)ig.href=cfg.instagramUrl;}
     document.getElementById("callBtn").href = "tel:" + String(cfg.phone || "").replace(/[^0-9+]/g, "");
     var bannerText = loc(cfg.bannerText);
     if (bannerText || cfg.bannerImage) {
