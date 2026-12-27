@@ -10,7 +10,7 @@
   function displayImageUrl(value, size) {
     return imageUtils ? imageUtils.normalizeImageUrl(value, size) : value;
   }
-  var cfg = window.STORE_CONFIG;
+  var cfg = window.STORE_CONFIG; (function(){function fixNotes(){document.querySelectorAll('[data-i18n="deliveryBody"],[data-i18n="installmentBody"],[data-i18n="returnsBody"]').forEach(function(el){if(el.parentNode&&el.parentNode.textContent.indexOf('待店家正式確認')<0){var p=document.createElement('p');p.textContent='※ 待店家正式確認，實際以店家回覆為準。';el.parentNode.appendChild(p);}});document.querySelectorAll('p').forEach(function(el){if(el.textContent.indexOf('現金價、庫存、分期一次看')>=0){el.textContent=el.textContent.replace('現金價、庫存、分期一次看','價格與庫存僅供參考，實際請聯繫店家確認');}});}setInterval(fixNotes,1000);fixNotes();})();
   var fallbackCatalog = core.normalizeCatalog({
     categories: (window.CATEGORIES || []).filter(function (c) { return c !== "all"; })
       .map(function (k) { return { key: k, label: k }; }),
