@@ -227,6 +227,7 @@
       address: String(info.address || "").trim(),
       pickupStoreId: String(info.pickupStoreId || "").trim(),
       pickupStoreName: String(info.pickupStoreName || "").trim(),
+      cashOnDelivery: info.cashOnDelivery === true,
       note: String(info.note || "").trim(),
       status: "新訂單"
     };
@@ -268,7 +269,10 @@
       var total = Number(o.total) || 0;
       var cod = total + fee;
       var reason = "";
-      if (["convenience", "sevenEleven"].indexOf(o.pickupMethod) === -1) reason = "非 7-ELEVEN 取貨";
+      var cashOnDelivery = o.cashOnDelivery === true ||
+        String(o.cashOnDelivery || "").toUpperCase() === "TRUE";
+      if (!cashOnDelivery) reason = "未勾選貨到付款（賣貨便匯出不代收）";
+      else if (["convenience", "sevenEleven"].indexOf(o.pickupMethod) === -1) reason = "賣貨便匯出僅支援 7-ELEVEN 取貨";
       else if (!/^\d{6}$/.test(String(o.pickupStoreId || ""))) reason = "缺 6 碼取件門市店號";
       else if (cod < 55 || cod > 20000) reason = "代收總額 " + cod + " 超出 55～20,000";
       if (reason) { skipped.push({ orderId: o.orderId, reason: reason }); return; }
