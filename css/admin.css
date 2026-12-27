@@ -165,3 +165,7 @@ body {
 .store-subtab{flex:0 0 auto;border:1px solid #c9d4e2;background:#eef2f7;color:#234;border-radius:999px;padding:9px 16px;font-size:15px;cursor:pointer;white-space:nowrap}
 .store-subtab.active{background:#1f4e79;color:#fff;border-color:#1f4e79;font-weight:700}
 .store-subpanel[hidden]{display:none}
+.store-subpanel{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 18px}
+.store-subpanel>*{min-width:0}
+.store-subpanel>div,.store-subpanel>p,.store-subpanel>h2,.store-subpanel>h3{grid-column:1/-1}
+@media(max-width:640px){.store-subpanel{grid-template-columns:1fr}}

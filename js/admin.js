@@ -381,7 +381,7 @@
   // ---------- 店家設定 ----------
   var STORE_I18N_FIELDS = ["storeName", "slogan", "businessHours",
     "deliveryBody", "installmentBody", "repairBody", "returnsBody",
-    "bannerText", "repairShippingBody", "installmentDocsBody"];
+    "bannerText", "repairShippingBody", "installmentDocs|installmentBodyBody"];
   function renderStoreForm() {
     var f = $("storeForm");
     ["lineOfficialId", "phone", "address", "mapUrl", "mapQuery", "currency",
@@ -712,7 +712,7 @@
       if (child.dataset.at === "copyDraftNote") { panels[2].appendChild(child); return; }
       var key = child.id + " " + Array.prototype.map.call(child.querySelectorAll("[name],[id]"), function (el) { return el.name || el.id; }).join(" ");
       if (/廣告輪播/.test(child.textContent) || /tagline|slogan|banner|hero|footerAd/i.test(key)) panels[1].appendChild(child);
-      else if (/repair|installmentDocs|delivery|returns/i.test(key)) panels[2].appendChild(child);
+      else if (/repair|installmentDocs|installmentBody|delivery|returns/i.test(key)) panels[2].appendChild(child);
       else panels[0].appendChild(child);
     });
   }
