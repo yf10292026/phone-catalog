@@ -10,6 +10,10 @@
   function displayImageUrl(value, size) {
     return imageUtils ? imageUtils.normalizeImageUrl(value, size) : value;
   }
+  function phoneTelNumber(value) {
+    var phone = String(value || "").replace(/[^0-9+]/g, "");
+    return /^0\d/.test(phone) ? "+886" + phone.slice(1) : phone;
+  }
   var FOOTER_AD_TEXT = "網站製作：椏法工作室 Yaffa Studio";
   var FOOTER_AD_LINK = "https://yaffashop2016-dev.github.io/";
   var publishedStoreSettings = {};
@@ -148,13 +152,13 @@
     document.getElementById("contactHours").textContent = loc(cfg.businessHours);
     var phone = document.getElementById("contactPhone");
     phone.textContent = cfg.phone;
-    phone.href = "tel:" + cfg.phone.replace(/[^0-9+]/g, "");
+    phone.href = "tel:" + phoneTelNumber(cfg.phone);
     document.getElementById("contactAddress").textContent = cfg.address;
     var fbLink = document.getElementById("fbLink");
     fbLink.hidden = !String(cfg.facebookUrl || "").trim();
     fbLink.href = cfg.facebookUrl || "#";
     var ig=document.getElementById("igLink"); if(ig){ig.hidden=!cfg.instagramUrl; [1,2].forEach(function(n){var a=document.getElementById("customLink"+n); var t=(cfg["customLink"+n+"Title"]||"").trim(); var u=(cfg["customLink"+n+"Url"]||"").trim(); if(a){if(t&&/^https?:\/\//i.test(u)){a.textContent=t;a.href=u;a.hidden=false;}else a.hidden=true;}}); if(cfg.instagramUrl)ig.href=cfg.instagramUrl;}
-    document.getElementById("callBtn").href = "tel:" + String(cfg.phone || "").replace(/[^0-9+]/g, "");
+    document.getElementById("callBtn").href = "tel:" + phoneTelNumber(cfg.phone);
     var bannerText = loc(cfg.bannerText);
     var banner = document.getElementById("banner");
     var bannerLink = document.getElementById("bannerLink");
@@ -212,7 +216,7 @@
   var serviceStoreAddressActual = "台中市中區綠川西街135號3樓265&275室";
   var serviceShippingName = "泰信e3c通訊";
   var serviceShippingPhone = "0926-074-055";
-  var serviceShippingPhoneHref = "0926074055";
+  var serviceShippingPhoneHref = phoneTelNumber(serviceShippingPhone);
   var serviceStoreCoords = { lat: 24.1369, lng: 120.6841 };
   var lastServiceKey = "";
 
@@ -311,7 +315,7 @@
       var phoneLabel = state.lang === "th" ? "โทรศัพท์" : state.lang === "vi" ? "Điện thoại" : state.lang === "id" ? "Telepon" : "電話";
       extra = '<div class="store-info-grid"><p><strong>' + esc(storeName) + '</strong></p>' +
         '<p class="service-store-address">' + esc(serviceStoreAddressActual) + '</p>' +
-        '<p>' + esc(hoursLabel) + '：週一至週六 10:00-20:00</p><p>' + esc(phoneLabel) + '：<a href="tel:0926074055">0926-074-055</a></p></div>' +
+        '<p>' + esc(hoursLabel) + '：週一至週六 10:00-20:00</p><p>' + esc(phoneLabel) + '：<a href="tel:' + esc(serviceShippingPhoneHref) + '">0926-074-055</a></p></div>' +
         '<p class="distance-status" id="serviceDistanceStatus"></p>' +
         '<button type="button" class="btn-ghost" id="serviceDistanceBtn">' + esc(distanceLabel) + '</button>' +
         '<div class="travel-modes"><button type="button" class="btn-ghost" data-travel="walking">' + esc(walkingLabel) + '</button>' +
@@ -335,7 +339,7 @@
 
     var actions = "";
     if (isPickup) {
-      actions = '<a class="btn-primary" href="tel:0926074055">' + esc(t("serviceCall")) + '</a>' +
+      actions = '<a class="btn-primary" href="tel:' + esc(serviceShippingPhoneHref) + '">' + esc(t("serviceCall")) + '</a>' +
         '<button type="button" class="btn-line" id="serviceNavigateBtn">' + esc(t("serviceNavigate")) + '</button>';
     } else if (key === "convenience") {
       actions = '<a class="btn-line" href="' + esc(lineLink("您好，我想詢問超商取貨流程")) + '" target="_blank" rel="noopener">' + esc(t("serviceLineAsk")) + '</a>';
