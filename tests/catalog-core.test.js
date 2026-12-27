@@ -95,9 +95,11 @@ const codExport = core.myshipRows([
   { orderId: "NO-COD", status: "新訂單", pickupMethod: "sevenEleven", pickupStoreId: "123456", cashOnDelivery: false, total: 120, phone: "0900000000", items: [] },
   { orderId: "OLD", status: "新訂單", pickupMethod: "sevenEleven", pickupStoreId: "123456", total: 120, phone: "0900000000", items: [] },
   { orderId: "FAMILY", status: "新訂單", pickupMethod: "family", pickupStoreId: "123456", cashOnDelivery: true, total: 120, phone: "0900000000", items: [] }
-], 0);
+], 25);
 assert.strictEqual(codExport.rows.length, 3);
-assert.deepStrictEqual(codExport.rows.map((row) => row["*訂單金額"]), [120, 0, 0]);
+assert.deepStrictEqual(codExport.rows.map((row) => [
+  row["*訂單金額"], row["*運費金額"]
+]), [[120, 25], [0, 0], [0, 0]]);
 assert.strictEqual(codExport.rows[0]["*訂單金額"], 120);
 assert.deepStrictEqual(Object.keys(codExport.rows[0]), [
   "*取件人姓名", "*取件人手機", "*取件門市", "*溫層", "*商品",

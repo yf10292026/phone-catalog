@@ -295,7 +295,7 @@
         "*取件人姓名": o.memberName || "", "*取件人手機": normalizePhone(o.phone),
         "*取件門市": String(o.pickupStoreId), "*溫層": "常溫",
         "*商品": items.map(function (i) { return i.name + " x" + i.qty; }).join("、").slice(0, 60),
-        "*訂單金額": cashOnDelivery ? total : 0, "*運費金額": fee,
+        "*訂單金額": cashOnDelivery ? total : 0, "*運費金額": cashOnDelivery ? fee : 0,
         "買家下訂日期": formatTaipeiDate(o.createdAt).replace(/-/g, "/"),
         "商品備註": ((o.pickupStoreName || "") + (o.note ? " " + o.note : "")).slice(0, 200),
         "其他資訊 (FB/LINE/IG帳號)": ""
