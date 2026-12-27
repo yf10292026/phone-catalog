@@ -1203,7 +1203,7 @@
   function showMyOrders() {
     var box = document.getElementById("myOrdersList");
     function render(orders) {
-      if (!orders.length) { box.innerHTML = '<p class="detail-specs">還沒有訂單。</p>'; return; }
+      if (!orders.length) { box.innerHTML = '<p class="detail-specs">還沒有訂單。若您曾在其他裝置或清除瀏覽資料前下單，訪客訂單無法跨裝置顯示；請登入原會員帳號，或聯絡店家協助查詢。</p>'; return; }
       box.innerHTML = orders.map(function (o) {
         var items = (o.items || []).map(function (i) {
           return esc(i.name) + " × " + i.qty;

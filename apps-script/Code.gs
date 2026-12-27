@@ -154,11 +154,10 @@ function createOrder_(order) {
   sheet.getRange(sheet.getLastRow(), 5).setNumberFormat('@').setValue(phone);
   return order;
 }
-function myOrders_(memberId, phone) {
+function myOrders_(memberId) {
   return rowsAsObjects_(sheet_(SHEETS.orders))
     .filter(function (o) {
-      return (memberId && String(o.memberId) === memberId) ||
-             (phone && normalizePhone_(o.phone) === normalizePhone_(phone));
+      return memberId && String(o.memberId) === String(memberId);
     })
     .map(function (o) {
       o.phone = normalizePhone_(o.phone);
