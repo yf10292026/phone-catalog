@@ -700,7 +700,7 @@
       var btn = document.createElement("button"); btn.type = "button"; btn.textContent = label; btn.className = "store-subtab" + (i === 0 ? " active" : "");
       btn.addEventListener("click", function () { nav.querySelectorAll(".store-subtab").forEach(function (b) { b.classList.remove("active"); }); btn.classList.add("active"); panels.forEach(function (p, j) { p.hidden = j !== i; }); });
       nav.appendChild(btn);
-      var panel = document.createElement("div"); panel.className = "store-subpanel"; panel.hidden = i !== 0; return panel;
+      var panel = document.createElement("div"); panel.className = "store-subpanel form-grid"; panel.hidden = i !== 0; return panel;
     });
     var children = Array.prototype.slice.call(form.children);
     var items = []; children.forEach(function (c) { if (c.querySelectorAll("[name]").length > 4) items.push.apply(items, Array.prototype.slice.call(c.children)); else items.push(c); }); children = items;
