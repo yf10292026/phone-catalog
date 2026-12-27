@@ -19,7 +19,7 @@ var PRODUCT_HEADERS = ['id', 'name_zh', 'name_th', 'name_vi', 'name_id', 'catego
   'specs_zh', 'specs_th', 'specs_vi', 'specs_id', 'published', 'updatedAt'];
 var ORDER_HEADERS = ['orderId', 'createdAt', 'memberId', 'memberName', 'phone',
   'itemsJson', 'total', 'pickupMethod', 'address', 'note', 'status',
-  'contactMethod', 'pickupStoreId', 'pickupStoreName', 'statusUpdatedAt'];
+  'contactMethod', 'pickupStoreId', 'pickupStoreName', 'statusUpdatedAt', 'idempotencyKey'];
 var MEMBER_HEADERS = ['memberId', 'lineUserId', 'displayName', 'phone',
   'address', 'createdAt', 'updatedAt'];
 var CATEGORY_HEADERS = ['key', 'label_zh', 'label_th', 'label_vi', 'label_id'];
@@ -144,7 +144,7 @@ function saveCatalog_(catalog) {
 // ---------- 訂單 ----------
 function createOrder_(order) {
   var sheet = sheet_(SHEETS.orders);
-  ensureOrderHeaders_(sheet); var existingIds = rowsAsObjects_(sheet).map(function (r) { return String(r.orderId); }); while (existingIds.indexOf(String(order.orderId)) >= 0) order.orderId = String(order.orderId) + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  ensureOrderHeaders_(sheet); if (order.idempotencyKey) { var dup = rowsAsObjects_(sheet).filter(function (r) { return String(r.idempotencyKey) === String(order.idempotencyKey); })[0]; if (dup) return { orderId: dup.orderId, duplicate: true }; } var existingIds = rowsAsObjects_(sheet).map(function (r) { return String(r.orderId); }); while (existingIds.indexOf(String(order.orderId)) >= 0) order.orderId = String(order.orderId) + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
   var phone = normalizePhone_(order.phone);
   sheet.appendRow([order.orderId, order.createdAt, order.memberId || '',
     order.memberName, phone, JSON.stringify(order.items || []),

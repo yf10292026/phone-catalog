@@ -1169,7 +1169,7 @@
     if (!entries.length) { msg.textContent = "購物車是空的。"; return; }
     var errors = core.validateCheckout(info);
     if (errors.length) { msg.textContent = errors.join("\n"); return; }
-    var order = core.buildOrder(state.member, entries, info);
+    state.checkoutKey = state.checkoutKey || ('CHK' + Date.now() + '-' + Math.random().toString(36).slice(2, 10).toUpperCase()); var order = core.buildOrder(state.member, entries, info); order.idempotencyKey = state.checkoutKey;
     // 會員寄件資料自動保存，下次帶入
     if (state.member) {
       var member = core.mergeMember(state.member, {
@@ -1182,7 +1182,7 @@
     }
     function done(text) {
       msg.textContent = text;
-      state.cart = {}; saveCart(); renderCart();
+      state.cart = {}; state.checkoutKey = null; saveCart(); renderCart();
     }
     if (apiUrl()) {
       msg.textContent = "訂單送出中…";
