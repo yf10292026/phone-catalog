@@ -1483,13 +1483,13 @@
     loadCatalog();
   });
   var heroSlides=[
-    {tag:"主打推薦 · 新機",title:"全新 iPhone 17 Pro Max",desc:"現金價、庫存、分期一次看，價格以店內確認為準。",img:"assets/ads/mobile-new-test.jpg",tab:"iPhone 17 Pro Max"},
+    {tag:"主打推薦 · 新機",title:"全新 iPhone 17 Pro Max",desc:"價格與庫存僅供參考，實際請聯繫店家確認，價格以店內確認為準。",img:"assets/ads/mobile-new-test.jpg",tab:"iPhone 17 Pro Max"},
     {tag:"主打推薦 · 二手手機",title:"二手好機，超值入手",desc:"精選二手手機，依照品牌、型號與容量查找適合你的機款。",img:"assets/ads/used-mobile-test.jpg",tab:"二手手機"},
     {tag:"主打推薦 · 配件",title:"REMAX Watch 31",desc:"磁吸智慧手錶，配件一起帶更划算。",img:"assets/ads/remax-wearable-test.jpg",tab:"REMAX WATCH31"},
     {tag:"主打推薦 · 平板",title:"CCIT Tab G18 Pro",desc:"大螢幕平板，追劇上課都方便。",img:"assets/ads/tablet-test.jpg",tab:"CCIT Tab G18 Pro"},
     {tag:"主打推薦 · 筆電",title:"MacBook Air 13 吋 M5",desc:"輕薄筆電，門市現貨確認中。",img:"assets/ads/laptop-test.jpg",tab:"MacBook Air M5"}];
   var heroDefaults=[
-    {tag:"主打推薦 · 新機",tab:"iPhone 17 Pro Max",title:"全新 iPhone 17 Pro Max",desc:"現金價、庫存、分期一次看，價格以店內確認為準。",img:"assets/ads/mobile-new-test.jpg"},
+    {tag:"主打推薦 · 新機",tab:"iPhone 17 Pro Max",title:"全新 iPhone 17 Pro Max",desc:"價格與庫存僅供參考，實際請聯繫店家確認，價格以店內確認為準。",img:"assets/ads/mobile-new-test.jpg"},
     {tag:"主打推薦 · 二手手機",tab:"二手手機",title:"二手好機，超值入手",desc:"精選二手手機，依照品牌、型號與容量查找適合你的機款。",img:"assets/ads/used-mobile-test.jpg"},
     {tag:"主打推薦 · 配件",tab:"REMAX WATCH31",title:"REMAX Watch 31",desc:"磁吸智慧手錶，配件一起帶更划算。",img:"assets/ads/remax-wearable-test.jpg"},
     {tag:"主打推薦 · 平板",tab:"CCIT Tab G18 Pro",title:"CCIT Tab G18 Pro",desc:"大螢幕平板，追劇上課都方便。",img:"assets/ads/tablet-test.jpg"},
