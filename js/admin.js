@@ -692,6 +692,29 @@
     renderList();
     renderStoreForm();
   }
+  function initStoreSubtabs() {
+    var form = $("storeForm"); if (!form || form.dataset.subtabs) return; form.dataset.subtabs = "1";
+    var groups = ["基本資料與連結", "廣告與活動", "說明內容與翻譯"] ;
+    var nav = document.createElement("div"); nav.className = "store-subtabs";
+    var panels = groups.map(function (label, i) {
+      var btn = document.createElement("button"); btn.type = "button"; btn.textContent = label; btn.className = "store-subtab" + (i === 0 ? " active" : "");
+      btn.addEventListener("click", function () { nav.querySelectorAll(".store-subtab").forEach(function (b) { b.classList.remove("active"); }); btn.classList.add("active"); panels.forEach(function (p, j) { p.hidden = j !== i; }); });
+      nav.appendChild(btn);
+      var panel = document.createElement("div"); panel.className = "store-subpanel"; panel.hidden = i !== 0; return panel;
+    });
+    var children = Array.prototype.slice.call(form.children);
+    form.insertBefore(nav, form.firstChild);
+    panels.slice().reverse().forEach(function (p) { form.insertBefore(p, nav.nextSibling); });
+    children.forEach(function (child) {
+      if (child.id === "storeErrors" || child.dataset.at === "storeNote") { form.appendChild(child); return; }
+      if (child.classList.contains("form-actions")) { var t = child.querySelector("#copyDraftStoreBtn"); if (t) panels[2].appendChild(t); form.appendChild(child); return; }
+      if (child.dataset.at === "copyDraftNote") { panels[2].appendChild(child); return; }
+      var key = child.id + " " + Array.prototype.map.call(child.querySelectorAll("[name],[id]"), function (el) { return el.name || el.id; }).join(" ");
+      if (/tagline|banner|hero|footerAd/.test(key)) panels[1].appendChild(child);
+      else if (/repairShipping|installmentDocs|deliveryInfo|installmentBody|repairBody|returnsBody/.test(key)) panels[2].appendChild(child);
+      else panels[0].appendChild(child);
+    });
+  }
   function bind() {
     document.querySelectorAll(".tab").forEach(function (tab) {
       tab.addEventListener("click", function () {
@@ -796,6 +819,7 @@
   }
 
   bind();
+  initStoreSubtabs();
   if (localStorage.getItem("gas-url")) $("gasUrl").value = localStorage.getItem("gas-url"); bindGasLock();
   if (sessionStorage.getItem("admin-password")) $("passwordGate").hidden = true;
   if (loadDraft()) {
