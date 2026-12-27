@@ -67,7 +67,7 @@ README.md           本說明
 
 店家設定保存在試算表「店家設定」分頁的 `publishedConfig` 列。新版 `setup()` 會建立該分頁；發布 action 也會自動建立或初始化它，不需手動建表。既有 `products`、`saveProducts` 及其他 action 不變：
 
-- 公開讀取：`GET ?action=getPublishedSettings` → `{"ok":true,"settings":{...}}`
+- 公開讀取：`GET ?action=getPublishedSettings` → `{"ok":true,"settings":{...}}`；尚未發布時回傳空物件 `{}`。前後台也相容舊版 Apps Script 回傳的 `settings: null`，會以 `config.json` 為預設並允許首次發布。
 - 後台發布：`POST {"action":"publishStoreSettings","password":"後台密碼","settings":{...}}` → `{"ok":true,"settings":{...}}`
 
 發布 action 先用既有 `ADMIN_PASSWORD` 驗證，只保存白名單的公開店家欄位；`appsScriptUrl`、`googleClientId`、`lineLoginChannelId` 及密碼／Secret／token 不會保存或回傳。頁尾署名固定為「網站製作：椏法工作室 Yaffa Studio」，連結固定為 `https://yaffashop2016-dev.github.io/`。
