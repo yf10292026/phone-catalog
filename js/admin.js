@@ -782,7 +782,7 @@
   }
 
   bind();
-  if (localStorage.getItem("gas-url")) $("gasUrl").value = localStorage.getItem("gas-url");
+  if (localStorage.getItem("gas-url")) $("gasUrl").value = localStorage.getItem("gas-url"); bindGasLock();
   if (sessionStorage.getItem("admin-password")) $("passwordGate").hidden = true;
   if (loadDraft()) {
     $("draftNotice").hidden = false;
