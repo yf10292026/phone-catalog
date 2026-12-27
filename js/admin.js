@@ -106,9 +106,7 @@
     });
   }
   function mergePublicStoreSettings(config, settings) {
-    if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
-      throw new Error("公開店家設定格式錯誤");
-    }
+    settings = core.normalizePublishedStoreSettings(settings);
     var allowed = {};
     PUBLIC_STORE_KEYS.forEach(function (key) {
       if (Object.prototype.hasOwnProperty.call(settings, key)) allowed[key] = settings[key];
@@ -167,12 +165,13 @@
         return baseConfig;
       }
       return fetchJson(gas + "?action=getPublishedSettings").then(function (data) {
-        if (!data.ok || !data.settings || typeof data.settings !== "object") {
+        if (!data.ok) {
           throw new Error((data && data.error) || "公開店家設定格式錯誤");
         }
+        var settings = core.normalizePublishedStoreSettings(data.settings);
         publishedSettingsLoaded = true;
         publishedSettingsUrl = gas;
-        return mergePublicStoreSettings(baseConfig, data.settings);
+        return mergePublicStoreSettings(baseConfig, settings);
       }).catch(function (error) {
         publishedSettingsLoaded = false;
         publishedSettingsUrl = "";

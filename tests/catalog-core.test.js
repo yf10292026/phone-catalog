@@ -7,6 +7,11 @@ assert.strictEqual(core.normalizePhone("0900000000"), "0900000000");
 assert.strictEqual(core.normalizePhone("0900-000-000"), "0900000000");
 assert.strictEqual(core.normalizePhone("900000000"), "0900000000");
 assert.strictEqual(core.normalizePhone("+886900000000"), "+886900000000");
+assert.deepStrictEqual(core.normalizePublishedStoreSettings(null), {});
+assert.deepStrictEqual(core.normalizePublishedStoreSettings(undefined), {});
+assert.deepStrictEqual(core.normalizePublishedStoreSettings({}), {});
+assert.throws(() => core.normalizePublishedStoreSettings([]), /公開店家設定格式錯誤/);
+assert.throws(() => core.normalizePublishedStoreSettings("invalid"), /公開店家設定格式錯誤/);
 
 assert.strictEqual(core.storeSettingValue(
   { hero1Title: "config title" }, { hero1Title: "" }, "hero1Title", "default title"

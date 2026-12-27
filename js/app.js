@@ -34,9 +34,7 @@
     });
   }
   function mergePublicStoreSettings(config, settings) {
-    if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
-      throw new Error("公開店家設定格式錯誤");
-    }
+    settings = core.normalizePublishedStoreSettings(settings);
     var allowed = {};
     PUBLIC_STORE_KEYS.forEach(function (key) {
       if (Object.prototype.hasOwnProperty.call(settings, key)) allowed[key] = settings[key];
@@ -1545,10 +1543,10 @@
     var gas = apiUrl();
     if (!gas) return;
     return fetchJson(gas + "?action=getPublishedSettings", 5000).then(function (response) {
-      if (!response || !response.ok || !response.settings || typeof response.settings !== "object") {
+      if (!response || !response.ok) {
         throw new Error((response && response.error) || "公開店家設定格式錯誤");
       }
-      cfg = mergePublicStoreSettings(cfg, response.settings);
+      cfg = mergePublicStoreSettings(cfg, core.normalizePublishedStoreSettings(response.settings));
       applyHeroConfig();
       applyStatic();
       renderAll();
@@ -1631,8 +1629,8 @@
       publishedStoreSettings={};
       var gas=apiUrl();
       return gas ? fetchJson(gas+"?action=getPublishedSettings",5000).then(function(res){
-        if(!res||!res.ok||!res.settings||typeof res.settings!=="object")throw new Error("公開店家設定格式錯誤");
-        cfg=mergePublicStoreSettings(cfg,res.settings);
+        if(!res||!res.ok)throw new Error((res&&res.error)||"公開店家設定格式錯誤");
+        cfg=mergePublicStoreSettings(cfg,core.normalizePublishedStoreSettings(res.settings));
       }).catch(function(){}) : null;
     }).then(function(){applyHeroConfig();applyStatic();renderAll();showHero(heroIdx);}).catch(function(){});
     loadCatalog();

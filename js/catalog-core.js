@@ -31,6 +31,13 @@
     }
     return "";
   }
+  function normalizePublishedStoreSettings(settings) {
+    if (settings == null) return {};
+    if (typeof settings !== "object" || Array.isArray(settings)) {
+      throw new Error("公開店家設定格式錯誤");
+    }
+    return settings;
+  }
   function i18nSearchText(value) {
     if (typeof value === "string") return value;
     if (!value || typeof value !== "object") return "";
@@ -301,6 +308,7 @@
     LANGS: LANGS,
     normalizeI18nField: normalizeI18nField,
     localize: localize,
+    normalizePublishedStoreSettings: normalizePublishedStoreSettings,
     storeSettingValue: storeSettingValue,
     normalizeProduct: normalizeProduct,
     normalizeCatalog: normalizeCatalog,

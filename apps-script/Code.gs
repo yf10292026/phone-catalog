@@ -353,7 +353,7 @@ function doGet(e) {
   try {
     if (action === 'health') return json_({ ok: true });
     if (action === 'products') return json_({ ok: true, catalog: getCatalog_() });
-    if (action === 'getPublishedSettings') return json_({ ok: true, settings: getPublishedStoreSettings_() });
+    if (action === 'getPublishedSettings') return json_({ ok: true, settings: getPublishedStoreSettings_() || {} });
     if (action === 'myOrders') {
       return json_({ ok: true, orders: myOrders_(e.parameter.memberId, e.parameter.phone) });
     }
