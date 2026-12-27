@@ -711,7 +711,7 @@
       if (child.classList.contains("form-actions")) { var t = child.querySelector("#copyDraftStoreBtn"); if (t) panels[2].appendChild(t); form.appendChild(child); return; }
       if (child.dataset.at === "copyDraftNote") { panels[2].appendChild(child); return; }
       var key = child.id + " " + Array.prototype.map.call(child.querySelectorAll("[name],[id]"), function (el) { return el.name || el.id; }).join(" ");
-      if (/廣告輪播/.test(child.textContent) || /tagline|banner|hero|footerAd/i.test(key)) panels[1].appendChild(child);
+      if (/廣告輪播/.test(child.textContent) || /tagline|slogan|banner|hero|footerAd/i.test(key)) panels[1].appendChild(child);
       else if (/repair|installmentDocs|delivery|returns/i.test(key)) panels[2].appendChild(child);
       else panels[0].appendChild(child);
     });
