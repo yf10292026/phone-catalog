@@ -37,6 +37,13 @@
     return LANGS.map(function (l) { return value[l] || ""; }).join(" ");
   }
 
+  function storeSettingValue(config, published, key, fallback) {
+    if (published && Object.prototype.hasOwnProperty.call(published, key)) {
+      return published[key];
+    }
+    return (config && config[key]) || fallback;
+  }
+
   function normalizeProduct(p) {
     p = p || {};
     var ins = p.installment || {};
@@ -294,6 +301,7 @@
     LANGS: LANGS,
     normalizeI18nField: normalizeI18nField,
     localize: localize,
+    storeSettingValue: storeSettingValue,
     normalizeProduct: normalizeProduct,
     normalizeCatalog: normalizeCatalog,
     validateProduct: validateProduct,

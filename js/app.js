@@ -1588,11 +1588,14 @@
     heroSlides.forEach(function(slide,i){
       var defaults=heroDefaults[i];
       var n=i+1;
-      slide.tag=cfg["hero"+n+"Tag"]||defaults.tag;
-      slide.tab=cfg["hero"+n+"Tab"]||defaults.tab;
-      slide.title=cfg["hero"+n+"Title"]||defaults.title;
-      slide.desc=cfg["hero"+n+"Desc"]||defaults.desc;
-      slide.img=cfg["hero"+n+"Img"]||defaults.img;
+      slide.tag=core.storeSettingValue(cfg,publishedStoreSettings,"hero"+n+"Tag",defaults.tag);
+      slide.tab=core.storeSettingValue(cfg,publishedStoreSettings,"hero"+n+"Tab",defaults.tab);
+      slide.title=core.storeSettingValue(cfg,publishedStoreSettings,"hero"+n+"Title",defaults.title);
+      slide.desc=core.storeSettingValue(cfg,publishedStoreSettings,"hero"+n+"Desc",defaults.desc);
+      slide.img=core.storeSettingValue(cfg,publishedStoreSettings,"hero"+n+"Img",defaults.img);
+    });
+    document.querySelectorAll("#heroTabs button").forEach(function(button,i){
+      if(heroSlides[i])button.textContent=heroSlides[i].tab;
     });
   }
   applyHeroConfig();applyStatic();
@@ -1601,14 +1604,16 @@
     var t=document.getElementById("heroTag");if(!t)return;
     t.textContent=s.tag;document.getElementById("heroTitle").textContent=s.title;
     document.getElementById("heroDesc").textContent=s.desc;
+    document.querySelectorAll("#heroTabs button").forEach(function(b,j){b.classList.toggle("active",j===heroIdx);});
     var heroImg=document.getElementById("heroImg");
     var heroFallback=document.getElementById("heroImageFallback");
     if(!heroFallback){heroFallback=document.createElement("div");heroFallback.id="heroImageFallback";
       heroFallback.className="hero-image-fallback";heroImg.parentNode.appendChild(heroFallback);}
+    if(!s.img){heroImg.removeAttribute("src");heroImg.hidden=true;heroFallback.hidden=true;return;}
     heroFallback.hidden=true;heroImg.hidden=false;
     heroImg.onerror=function(){heroImg.hidden=true;heroFallback.textContent="圖片暫不可用："+s.title;heroFallback.hidden=false;};
     heroImg.src=displayImageUrl(s.img, 1600);
-    document.querySelectorAll("#heroTabs button").forEach(function(b,j){b.classList.toggle("active",j===heroIdx);});}
+  }
   var tabs=document.getElementById("heroTabs");
   if(tabs){heroSlides.forEach(function(s,i){var b=document.createElement("button");b.type="button";b.textContent=s.tab;
     b.addEventListener("click",function(){showHero(i);});tabs.appendChild(b);});

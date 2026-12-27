@@ -8,6 +8,16 @@ assert.strictEqual(core.normalizePhone("0900-000-000"), "0900000000");
 assert.strictEqual(core.normalizePhone("900000000"), "0900000000");
 assert.strictEqual(core.normalizePhone("+886900000000"), "+886900000000");
 
+assert.strictEqual(core.storeSettingValue(
+  { hero1Title: "config title" }, { hero1Title: "" }, "hero1Title", "default title"
+), "");
+assert.strictEqual(core.storeSettingValue(
+  { hero1Title: "config title" }, {}, "hero1Title", "default title"
+), "config title");
+assert.strictEqual(core.storeSettingValue(
+  {}, {}, "hero1Title", "default title"
+), "default title");
+
 const order = core.buildOrder(null, [
   { product: { id: "P1", name: { "zh-Hant": "測試" }, price: 100 }, qty: 1 }
 ], {
