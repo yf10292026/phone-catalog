@@ -159,3 +159,4 @@ body {
 }
 
 .gas-locked{background:#eef2f7;color:#52606d}.gas-lock-row{display:flex;gap:8px;align-items:center;margin:8px 0}
+.gas-lock-row button[hidden]{display:none}
