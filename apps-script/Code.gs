@@ -144,7 +144,7 @@ function saveCatalog_(catalog) {
 // ---------- 訂單 ----------
 function createOrder_(order) {
   var sheet = sheet_(SHEETS.orders);
-  ensureOrderHeaders_(sheet);
+  ensureOrderHeaders_(sheet); var existingIds = rowsAsObjects_(sheet).map(function (r) { return String(r.orderId); }); while (existingIds.indexOf(String(order.orderId)) >= 0) order.orderId = String(order.orderId) + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
   var phone = normalizePhone_(order.phone);
   sheet.appendRow([order.orderId, order.createdAt, order.memberId || '',
     order.memberName, phone, JSON.stringify(order.items || []),

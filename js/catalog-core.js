@@ -215,7 +215,7 @@
       };
     });
     return {
-      orderId: "ORD" + (now || Date.now()),
+      orderId: 'ORD' + (now || Date.now()) + '-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
       createdAt: formatTaipeiDateTime(now || Date.now()),
       memberId: (member && member.memberId) || "",
       memberName: String(info.name || "").trim(),
