@@ -703,6 +703,7 @@
       var panel = document.createElement("div"); panel.className = "store-subpanel"; panel.hidden = i !== 0; return panel;
     });
     var children = Array.prototype.slice.call(form.children);
+    var items = []; children.forEach(function (c) { if (c.querySelectorAll("[name]").length > 4) items.push.apply(items, Array.prototype.slice.call(c.children)); else items.push(c); }); children = items;
     form.insertBefore(nav, form.firstChild);
     panels.slice().reverse().forEach(function (p) { form.insertBefore(p, nav.nextSibling); });
     children.forEach(function (child) {
