@@ -381,7 +381,7 @@
   // ---------- 店家設定 ----------
   var STORE_I18N_FIELDS = ["storeName", "slogan", "businessHours",
     "deliveryBody", "installmentBody", "repairBody", "returnsBody",
-    "bannerText", "repairShippingBody", "installmentDocs|installmentBodyBody"];
+    "bannerText", "repairShippingBody", "installmentDocsBody"];
   function renderStoreForm() {
     var f = $("storeForm");
     ["lineOfficialId", "phone", "address", "mapUrl", "mapQuery", "currency",
