@@ -1444,7 +1444,6 @@
   // 先用範例備援渲染，再讀 products.json／config.json 覆蓋
   renderAll();
   bind();
-  markLastUpdate();
   var fallbackUsed = false;
   function fetchJson(url, timeoutMs) {
     var controller = typeof AbortController === "function" ? new AbortController() : null;
@@ -1474,11 +1473,11 @@
         products: formal.concat(demos)
       });
     }
-    function apply(data) {
+    function apply(data, fromSpreadsheet) {
       catalog = core.normalizeCatalog(data);
       products = core.publishedProducts(catalog.products); // 下架商品前台不顯示
       renderAll();
-      markLastUpdate();
+      if (fromSpreadsheet) markLastUpdate();
       openProductFromUrl();
     }
     if (apiUrl()) {
@@ -1517,7 +1516,7 @@
             var demos=(demoCatalog.products||[]).filter(function(p){
               return /^DEMO-(0[1-9]|1[0-2])$/.test(p.id);
             });
-            apply({categories: cat.categories||[], products: apiFormal.concat(demos)});
+            apply({categories: cat.categories||[], products: apiFormal.concat(demos)}, true);
           });
         })
         .catch(function () {
@@ -1542,7 +1541,6 @@
     publishedStoreSettings = {};
     renderAll();
     renderMember();
-    markLastUpdate();
     if (apiUrl() !== initialApiUrl) loadCatalog();
     var gas = apiUrl();
     if (!gas) return;
@@ -1565,7 +1563,6 @@
     document.getElementById("fallbackNotice").hidden = false;
     renderAll();
     renderMember();
-    markLastUpdate();
   }).then(function () {
     if (apiUrl() && !sessionStorage.getItem("catalog-visit-recorded")) {
       sessionStorage.setItem("catalog-visit-recorded", "1");
@@ -1639,6 +1636,6 @@
     }).then(function(){applyHeroConfig();applyStatic();renderAll();showHero(heroIdx);}).catch(function(){});
     loadCatalog();
     setTimeout(function(){rb.disabled=false;rb.textContent="🔄 即時更新資訊";
-      markLastUpdate();},1200);});
+    },1200);});
   renderMember();
 })();
