@@ -1532,7 +1532,7 @@
       else{heroTimer=setInterval(function(){showHero(heroIdx+1);},5000);e.target.textContent="⏸";}});}
   var rb=document.getElementById("refreshBtn");
   if(rb) rb.addEventListener("click",function(){rb.disabled=true;rb.textContent="更新中…";
-    fetchJson("config.json?t="+Date.now()).then(function(data){cfg=Object.assign({},window.STORE_CONFIG,data);applyHeroConfig();renderAll();showHero(heroIdx);}).catch(function(){});
+    fetchJson("config.json?t="+Date.now()).then(function(data){cfg=Object.assign({},window.STORE_CONFIG,data);applyHeroConfig();applyStoreConfig();renderAll();showHero(heroIdx);}).catch(function(){});
     loadCatalog();
     setTimeout(function(){rb.disabled=false;rb.textContent="🔄 即時更新資訊";
       var st=document.getElementById("syncText"); if(st) st.textContent="已更新 "+new Date().toLocaleTimeString("zh-TW")+" · 價格與庫存以門市即時回覆為準";},1200);});

@@ -1,15 +1,15 @@
 // 型錄站 service worker：快取殼層，資料走網路優先
-const CACHE = "catalog-v13";
+const CACHE = "catalog-v14";
 const SHELL = [
   "./",
   "./index.html",
-  "./css/style.css?v=11",
-  "./js/app.js?v=11",
-  "./js/i18n.js?v=11",
-  "./js/catalog-core.js?v=11",
-  "./js/config.js?v=11",
-  "./js/products.js?v=11",
-  "./js/image-utils.js?v=11",
+  "./css/style.css?v=12",
+  "./js/app.js?v=12",
+  "./js/i18n.js?v=12",
+  "./js/catalog-core.js?v=12",
+  "./js/config.js?v=12",
+  "./js/products.js?v=12",
+  "./js/image-utils.js?v=12",
   "./manifest.json"
 ];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
