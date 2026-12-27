@@ -43,18 +43,32 @@
     return out;
   }
   // 一鍵帶入翻譯草稿：把繁中複製到還沒填的其他語系（不是翻譯）
-  function copyZhDraft(form, fieldNames) {
-    var copied = 0;
-    fieldNames.forEach(function (fieldName) {
-      var zh = form.elements[fieldName + "_zh-Hant"];
+  function copyZhDraft(form, fields) {
+    var jobs = [];
+    fields.forEach(function (f) {
+      var zh = form.elements[f + "_zh-Hant"];
       if (!zh || !zh.value.trim()) return;
-      core.LANGS.slice(1).forEach(function (lang) {
-        var el = form.elements[fieldName + "_" + lang];
-        if (el && !el.value.trim()) { el.value = zh.value; copied++; }
+      ["th", "vi", "id"].forEach(function (lang) {
+        var el = form.elements[f + "_" + lang];
+        if (el && !el.value.trim()) jobs.push({ el: el, text: zh.value.trim(), lang: lang });
       });
     });
-    notice(copied ? "已帶入 " + copied + " 個翻譯草稿欄位（複製繁中，請自行翻譯校對）。"
-                  : "沒有可帶入的空白語系欄位。");
+    if (!jobs.length) { notice("沒有可帶入的空白語系欄位。"); return; }
+    openConfirmModal({ title: "一鍵翻譯帶入", message: "將把繁中自動翻譯成泰文、越南文、印尼文，填入 " + jobs.length + " 個空白欄位。只填空白欄，已有內容不會被覆蓋；翻譯後、儲存前可檢查修改。提醒：機器翻譯僅供草稿，譯文品質還是建議母語者校對。", confirmText: "開始翻譯", cancelText: "先不要", onConfirm: function () {
+      var btns = [$("copyDraftProductBtn"), $("copyDraftStoreBtn")].filter(Boolean);
+      btns.forEach(function (b) { b.disabled = true; });
+      notice("翻譯中…共 " + jobs.length + " 欄，請稍候，不要關閉頁面。");
+      fetch(gasUrl(), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "translateTexts", password: sessionStorage.getItem("admin-password") || "", items: jobs.map(function (j) { return { text: j.text, lang: j.lang }; }) }) })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res || !res.ok || !Array.isArray(res.results)) throw new Error((res && res.error) || "翻譯失敗");
+          var ok = 0, fail = 0;
+          res.results.forEach(function (r, i) { if (r && r.ok && r.text && !jobs[i].el.value.trim()) { jobs[i].el.value = r.text; ok++; } else fail++; });
+          notice("翻譯完成：成功 " + ok + " 欄" + (fail ? "，失敗 " + fail + " 欄（失敗欄位保持空白，可再試一次）" : "") + "。譯文品質還是建議母語者校對，檢查後再儲存。");
+        })
+        .catch(function (err) { notice("翻譯失敗：" + err.message + "（欄位未更動）"); })
+        .finally(function () { btns.forEach(function (b) { b.disabled = false; }); });
+    } });
   }
   function applyAdminLang() {
     document.documentElement.lang = adminLang;

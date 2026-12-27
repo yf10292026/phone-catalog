@@ -317,6 +317,10 @@ function doPost(e) {
     if (body.action === 'checkAdmin') {
       return json_({ ok: checkAdmin_(body.password) });
     }
+    if (body.action === 'translateTexts') {
+      if (!checkAdmin_(body.password)) return json_({ ok: false, error: '密碼錯誤' });
+      return json_(translateTexts_(body.items));
+    }
     if (body.action === 'googleLogin') {
       return json_({ ok: true, member: googleLogin_(body.credential) });
     }
@@ -327,4 +331,17 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   }
+}
+
+function translateTexts_(items) {
+  var allowed = { th: true, vi: true, id: true };
+  var list = Array.isArray(items) ? items.slice(0, 60) : [];
+  var results = list.map(function (it) {
+    var text = String((it && it.text) || "").slice(0, 2000);
+    var lang = String((it && it.lang) || "");
+    if (!text.trim() || !allowed[lang]) return { ok: false, error: "參數錯誤" };
+    try { return { ok: true, text: LanguageApp.translate(text, "zh-TW", lang) }; }
+    catch (err) { return { ok: false, error: String((err && err.message) || err) }; }
+  });
+  return { ok: true, results: results };
 }
