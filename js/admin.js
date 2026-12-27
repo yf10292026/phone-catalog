@@ -616,13 +616,15 @@
     return ($("gasUrl").value.trim() || storeConfig.appsScriptUrl || "");
   }
   function setPublishStatus(msg) { $("publishStatus").textContent = msg; }
+  function setGasLock(locked){var input=$("gasUrl");input.readOnly=locked;input.classList.toggle("gas-locked",locked);$("gasLockState").textContent=locked?"🔒 已鎖定":"🔓 可編輯";$("unlockGasBtn").hidden=!locked;$("saveGasBtn").hidden=locked;}
+  function bindGasLock(){$("unlockGasBtn").addEventListener("click",function(){openConfirmModal({title:"解鎖修改 Apps Script 網址？",message:"改錯網址會讓後台連接失效，發布、讀取與訂單都會失敗。確定要解鎖修改嗎？",confirmText:"確定解鎖",cancelText:"先不要",onConfirm:function(){setGasLock(false);$("gasUrl").focus();}});});$("saveGasBtn").addEventListener("click",function(){var url=$("gasUrl").value.trim();if(url)localStorage.setItem("gas-url",url);else localStorage.removeItem("gas-url");setGasLock(!!url);setPublishStatus(url?"✅ 網址已儲存並鎖定。":"網址已清除，可重新填入。");});setGasLock(!!$("gasUrl").value.trim());}
   function publishToGas() {
     var url = gasUrl();
     if (!url) {
       setPublishStatus("❌ 尚未設定 Apps Script 網址，請先照 README 部署並貼上網址，或用下方匯出備份。");
       return;
     }
-    localStorage.setItem("gas-url", url);
+    localStorage.setItem("gas-url", url); setGasLock(true);
     setPublishStatus("發布中…");
     fetch(url, {
       method: "POST",

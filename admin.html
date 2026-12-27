@@ -182,7 +182,7 @@
     <h2>發布到 Google 試算表</h2>
     <p class="muted">不用 GitHub token。把部署好的 Apps Script 網址貼在下面（或填進 config.json 的 appsScriptUrl），按發布就會寫進試算表「商品」分頁。店家也可以直接開試算表改價格、庫存與上架狀態。</p>
     <div class="form-grid">
-      <label class="wide">Apps Script 網址<input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <label class=wide>Apps Script 網址<input id=gasUrl type=url placeholder=https://script.google.com/macros/s/.../exec></label><div class=gas-lock-row><span id=gasLockState></span><button id=unlockGasBtn type=button class=btn-ghost>解鎖修改</button><button id=saveGasBtn type=button class=btn-primary hidden>儲存網址</button></div><p class=hint>網址設定好就鎖定，避免誤改；要換網址才解鎖。</p>
     </div>
     <div class="form-actions">
       <button type="button" id="publishGasBtn" class="btn-primary">發布商品到試算表</button>
