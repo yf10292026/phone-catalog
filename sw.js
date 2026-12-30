@@ -3,13 +3,13 @@ const CACHE = "catalog-v25";
 const SHELL = [
   "./",
   "./index.html",
-  "./css/style.css?v=15",
-  "./js/app.js?v=15",
-  "./js/i18n.js?v=15",
-  "./js/catalog-core.js?v=15",
-  "./js/config.js?v=15",
-  "./js/products.js?v=15",
-  "./js/image-utils.js?v=15",
+  "./css/style.css?v=16",
+  "./js/app.js?v=16",
+  "./js/i18n.js?v=16",
+  "./js/catalog-core.js?v=16",
+  "./js/config.js?v=16",
+  "./js/products.js?v=16",
+  "./js/image-utils.js?v=16",
   "./manifest.json"
 ];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
