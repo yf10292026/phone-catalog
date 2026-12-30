@@ -215,7 +215,7 @@
   // ---------- 服務流程彈窗 ----------
   var serviceStoreAddressActual = "台中市中區綠川西街135號3樓265&275室";
   var serviceShippingName = "泰信e3c通訊";
-  var serviceShippingPhone = "0926-074-055";
+  var serviceShippingPhone = "+886 926 109 924";
   var serviceShippingPhoneHref = phoneTelNumber(serviceShippingPhone);
   var serviceStoreCoords = { lat: 24.1369, lng: 120.6841 };
   var lastServiceKey = "";
@@ -315,7 +315,7 @@
       var phoneLabel = state.lang === "th" ? "โทรศัพท์" : state.lang === "vi" ? "Điện thoại" : state.lang === "id" ? "Telepon" : "電話";
       extra = '<div class="store-info-grid"><p><strong>' + esc(storeName) + '</strong></p>' +
         '<p class="service-store-address">' + esc(serviceStoreAddressActual) + '</p>' +
-        '<p>' + esc(hoursLabel) + '：週一至週六 10:00-20:00</p><p>' + esc(phoneLabel) + '：<a href="tel:' + esc(serviceShippingPhoneHref) + '">0926-074-055</a></p></div>' +
+        '<p>' + esc(hoursLabel) + '：週一至週六 10:00-20:00</p><p>' + esc(phoneLabel) + '：<a href="tel:' + esc(serviceShippingPhoneHref) + '">+886 926 109 924</a></p></div>' +
         '<p class="distance-status" id="serviceDistanceStatus"></p>' +
         '<button type="button" class="btn-ghost" id="serviceDistanceBtn">' + esc(distanceLabel) + '</button>' +
         '<div class="travel-modes"><button type="button" class="btn-ghost" data-travel="walking">' + esc(walkingLabel) + '</button>' +
