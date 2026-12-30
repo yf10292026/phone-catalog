@@ -1619,7 +1619,7 @@
     showHero(0);
     heroTimer=setInterval(function(){showHero(heroIdx+1);},5000);
     document.getElementById("heroNext").addEventListener("click",function(){showHero(heroIdx+1);});
-    document.getElementById("heroPrev").addEventListener("click",function(){showHero(heroIdx-1);});
+    document.getElementById("heroPrev").addEventListener("click",function(){showHero(heroIdx-1);});   var heroEl=document.querySelector(".hero"),swipeX=null,swipeY=null;   if(heroEl){heroEl.addEventListener("touchstart",function(e){var t=e.changedTouches[0];swipeX=t.clientX;swipeY=t.clientY;},{passive:true});   heroEl.addEventListener("touchend",function(e){if(swipeX===null)return;var t=e.changedTouches[0],dx=t.clientX-swipeX,dy=t.clientY-swipeY;swipeX=swipeY=null;   if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.5)return;showHero(heroIdx+(dx<0?1:-1));   if(heroTimer){clearInterval(heroTimer);heroTimer=null;document.getElementById("heroPause").textContent="▶";}},{passive:true});}
     document.getElementById("heroPause").addEventListener("click",function(e){
       if(heroTimer){clearInterval(heroTimer);heroTimer=null;e.target.textContent="▶";}
       else{heroTimer=setInterval(function(){showHero(heroIdx+1);},5000);e.target.textContent="⏸";}});}
