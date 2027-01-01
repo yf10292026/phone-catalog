@@ -174,7 +174,7 @@
     mapLink.href = cfg.mapUrl || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("台中市中區綠川西街135號3樓265&275室");
     mapLink.hidden = false;
     document.getElementById("mapFrame").src =
-      "https://maps.google.com/maps?q=" + encodeURIComponent((function () { var r = cfg.mapQuery || cfg.address || "台中市中區綠川西街135號3樓265&275室"; if (r.includes("綠川西街135號") && !r.includes("265")) r = r.replace("綠川西街135號", "綠川西街135號3樓265&275室"); return r; })()) + "&z=17&output=embed";
+      "https://maps.google.com/maps?q=" + encodeURIComponent((function () { var r = cfg.mapQuery || cfg.address || "台中市中區綠川西街135號3樓265&275室"; return r; })()) + "&z=17&output=embed";
     var ad=document.getElementById("footerAd"); if(ad&&cfg.footerAdText&&cfg.footerAdText.indexOf("椏法")>=0){ad.innerHTML="";var l=document.createElement("a");l.href=cfg.footerAdLink||"#";l.target="_blank";l.rel="noopener";l.textContent=cfg.footerAdText;ad.appendChild(l);if(cfg.footerAdLine){ad.appendChild(document.createTextNode(" · LINE "+cfg.footerAdLine));}}
     (document.getElementById("footerStore")||{}).textContent = loc(cfg.storeName);
     document.getElementById("qrImg").src =
