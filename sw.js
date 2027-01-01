@@ -1,9 +1,9 @@
 // 型錄站 service worker：快取殼層，資料走網路優先
-const CACHE = "catalog-v26";
+const CACHE = "catalog-v27";
 const SHELL = [
   "./",
   "./index.html",
-  "./css/style.css?v=17",
+  "./css/style.css?v=18",
   "./js/app.js?v=17",
   "./js/i18n.js?v=16",
   "./js/catalog-core.js?v=16",
