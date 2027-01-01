@@ -147,7 +147,7 @@ h2 { font-size: 24px; font-weight: 600; letter-spacing: .04em; margin: 0 0 20px;
 .clear-filter-btn[hidden] { display: none; }
 @media (max-width: 760px) {
   .filter-entries { scroll-snap-type: x proximity; }
-  .filter-entry { min-width: 104px;  }
+  .filter-entry { min-width: 104px; scroll-snap-align: start; }
   .filter-options { flex-wrap: wrap; }
   .filter-options .chip { max-width: 100%; white-space: normal; }
 }
