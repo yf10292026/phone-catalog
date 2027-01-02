@@ -38,6 +38,70 @@
     }
     return settings;
   }
+  function normalizeInstallmentFeeSettings(settings) {
+    settings = settings || {};
+    var value = Number(settings.installmentFeeValue);
+    return {
+      installmentFeeType: settings.installmentFeeType === "fixed" ? "fixed" : "percent",
+      installmentFeeValue: isFinite(value) && value >= 0 ? value : 0
+    };
+  }
+  function calculateInstallment(baseTotal, periods, feeType, feeValue) {
+    var total = Math.max(0, Math.round(Number(baseTotal) || 0));
+    var rawCount = Number(periods);
+    var count = isFinite(rawCount) && rawCount > 0 ? Math.floor(rawCount) : 0;
+    var normalizedFee = normalizeInstallmentFeeSettings({
+      installmentFeeType: feeType,
+      installmentFeeValue: feeValue
+    });
+    if (count < 1) {
+      return { feeAmount: 0, totalWithFee: total, installmentAmount: 0, finalInstallmentAmount: 0 };
+    }
+    var feeAmount = normalizedFee.installmentFeeType === "percent"
+      ? Math.round(total * normalizedFee.installmentFeeValue / 100)
+      : Math.round(normalizedFee.installmentFeeValue);
+    var totalWithFee = total + feeAmount;
+    return {
+      feeAmount: feeAmount,
+      totalWithFee: totalWithFee,
+      installmentAmount: Math.floor(totalWithFee / count),
+      finalInstallmentAmount: totalWithFee - Math.floor(totalWithFee / count) * (count - 1)
+    };
+  }
+  function installmentSchedule(baseDate, periods, totalWithFee) {
+    var rawCount = Number(periods);
+    var count = isFinite(rawCount) && rawCount > 0 ? Math.floor(rawCount) : 0;
+    if (count < 1) return [];
+    var match = String(baseDate || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!match) throw new Error("分期下單日期格式錯誤");
+    var year = Number(match[1]);
+    var month = Number(match[2]) - 1;
+    var originalDay = Number(match[3]);
+    var source = new Date(Date.UTC(year, month, originalDay));
+    if (source.getUTCFullYear() !== year || source.getUTCMonth() !== month ||
+        source.getUTCDate() !== originalDay) {
+      throw new Error("分期下單日期格式錯誤");
+    }
+    var total = Math.max(0, Math.round(Number(totalWithFee) || 0));
+    var regularAmount = Math.floor(total / count);
+    return Array.from({ length: count }, function (_, index) {
+      var dueMonth = month + index + 1;
+      var dueYear = year + Math.floor(dueMonth / 12);
+      dueMonth %= 12;
+      var lastDay = new Date(Date.UTC(dueYear, dueMonth + 1, 0)).getUTCDate();
+      var dueDate = new Date(Date.UTC(dueYear, dueMonth, Math.min(originalDay, lastDay)));
+      var dateText = dueDate.getUTCFullYear() + "-" +
+        String(dueDate.getUTCMonth() + 1).padStart(2, "0") + "-" +
+        String(dueDate.getUTCDate()).padStart(2, "0");
+      return {
+        period: index + 1,
+        dueDate: dateText,
+        amount: index === count - 1 ? total - regularAmount * (count - 1) : regularAmount,
+        paid: false,
+        paidDate: ""
+      };
+    });
+  }
   function i18nSearchText(value) {
     if (typeof value === "string") return value;
     if (!value || typeof value !== "object") return "";
@@ -219,6 +283,7 @@
     return errors;
   }
   function buildOrder(member, cartEntries, info, now) {
+    info = info || {};
     var items = cartEntries.map(function (e) {
       return {
         id: e.product.id,
@@ -228,15 +293,31 @@
         subtotal: e.product.price * e.qty
       };
     });
+    var total = items.reduce(function (sum, i) { return sum + i.subtotal; }, 0);
+    var feeSettings = normalizeInstallmentFeeSettings(info);
+    var rawPeriods = Number(info.installmentPeriods);
+    var periods = isFinite(rawPeriods) && rawPeriods > 0 ? Math.floor(rawPeriods) : 0;
+    var installment = calculateInstallment(
+      total, periods, feeSettings.installmentFeeType, feeSettings.installmentFeeValue
+    );
+    var createdAt = formatTaipeiDateTime(now || Date.now());
     return {
       orderId: 'ORD' + (now || Date.now()) + '-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
-      createdAt: formatTaipeiDateTime(now || Date.now()),
+      createdAt: createdAt,
       memberId: (member && member.memberId) || "",
       memberName: String(info.name || "").trim(),
       phone: normalizePhone(info.phone),
       contactMethod: info.contactMethod || "",
       items: items,
-      total: items.reduce(function (sum, i) { return sum + i.subtotal; }, 0),
+      total: total,
+      installmentPeriods: periods,
+      installmentFeeType: feeSettings.installmentFeeType,
+      installmentFeeValue: feeSettings.installmentFeeValue,
+      installmentFeeAmount: installment.feeAmount,
+      installmentTotal: installment.totalWithFee,
+      installmentSchedule: installmentSchedule(
+        createdAt.slice(0, 10), periods, installment.totalWithFee
+      ),
       pickupMethod: info.pickupMethod || "",
       address: String(info.address || "").trim(),
       pickupStoreId: String(info.pickupStoreId || "").trim(),
@@ -284,10 +365,12 @@
       var reason = "";
       var cashOnDelivery = o.cashOnDelivery === true ||
         String(o.cashOnDelivery || "").toUpperCase() === "TRUE";
-      var cod = cashOnDelivery ? total + fee : 0;
+      var hasInstallments = Number(o.installmentPeriods) > 0;
+      var collectOnDelivery = cashOnDelivery && !hasInstallments;
+      var cod = collectOnDelivery ? total + fee : 0;
       if (["convenience", "sevenEleven"].indexOf(o.pickupMethod) === -1) reason = "賣貨便匯出僅支援 7-ELEVEN 取貨";
       else if (!/^\d{6}$/.test(String(o.pickupStoreId || ""))) reason = "缺 6 碼取件門市店號";
-      else if (cashOnDelivery && (cod < 55 || cod > 20000)) reason = "代收總額 " + cod + " 超出 55～20,000";
+      else if (collectOnDelivery && (cod < 55 || cod > 20000)) reason = "代收總額 " + cod + " 超出 55～20,000";
       if (reason) { skipped.push({ orderId: o.orderId, reason: reason }); return; }
       var items = o.items || [];
       if (typeof items === "string") { try { items = JSON.parse(items); } catch (e) { items = []; } }
@@ -295,7 +378,7 @@
         "*取件人姓名": o.memberName || "", "*取件人手機": normalizePhone(o.phone),
         "*取件門市": String(o.pickupStoreId), "*溫層": "常溫",
         "*商品": items.map(function (i) { return i.name + " x" + i.qty; }).join("、").slice(0, 60),
-        "*訂單金額": cashOnDelivery ? total : 0, "*運費金額": cashOnDelivery ? fee : 0,
+        "*訂單金額": collectOnDelivery ? total : 0, "*運費金額": collectOnDelivery ? fee : 0,
         "買家下訂日期": formatTaipeiDate(o.createdAt).replace(/-/g, "/"),
         "商品備註": ((o.pickupStoreName || "") + (o.note ? " " + o.note : "")).slice(0, 200),
         "其他資訊 (FB/LINE/IG帳號)": ""
@@ -308,6 +391,9 @@
     normalizeI18nField: normalizeI18nField,
     localize: localize,
     normalizePublishedStoreSettings: normalizePublishedStoreSettings,
+    normalizeInstallmentFeeSettings: normalizeInstallmentFeeSettings,
+    calculateInstallment: calculateInstallment,
+    installmentSchedule: installmentSchedule,
     storeSettingValue: storeSettingValue,
     normalizeProduct: normalizeProduct,
     normalizeCatalog: normalizeCatalog,

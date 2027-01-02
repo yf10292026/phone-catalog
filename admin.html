@@ -142,6 +142,9 @@
       <label>中額期數<input name="installmentMidTerms" type="number" min="1" step="1"><span class="hint">達門檻但低於高額門檻時使用，例如 3 或 6 期。</span></label>
       <label>高額門檻<input name="installmentHigh" type="number" min="0" step="100"><span class="hint">達此金額以上套用高額期數。</span></label>
       <label>高額期數<input name="installmentHighTerms" type="number" min="1" step="1"><span class="hint">高額商品的期數，例如 12 或 24 期。</span></label>
+      <label>分期手續費計算方式<select name="installmentFeeType"><option value="percent">百分比（%）</option><option value="fixed">固定金額（NT$）</option></select><span class="hint">百分比按訂單金額計算；固定金額每筆訂單只加一次，不是每一期都加。</span></label>
+      <label>分期手續費數值<input name="installmentFeeValue" type="number" min="0" step="0.01" value="0"><span class="hint">百分比模式輸入百分比（例如 3 表示 3%）；固定金額模式輸入 NT$ 金額。</span></label>
+      <p class="wide muted" id="installmentFeeExample" aria-live="polite"></p>
       <label class="wide">Facebook 粉專連結<input name="facebookUrl" type="url" placeholder="https://www.facebook.com/…"><span class="hint">選填；填完整 https 粉專頁網址，前台聯絡區顯示。</span></label>
           <label class="wide">Instagram 連結<input name="instagramUrl" type="url" placeholder="https://www.instagram.com/..."><span class="hint">填 IG 連結，前台頁尾會顯示；清空就不顯示。</span></label>
           <label class="wide">自訂連結1標題<input name="customLink1Title" placeholder="例如：蝦皮賣場"><span class="hint">標題與網址都填，前台頁尾才會顯示；沒填就不顯示。</span></label>
@@ -237,9 +240,9 @@
 
 <script src="js/config.js"></script>
 <script src="js/products.js"></script>
-<script src="js/catalog-core.js"></script>
+<script src="js/catalog-core.js?v=17"></script>
 <script src="js/image-utils.js"></script>
 <script src="js/admin-i18n.js"></script>
-<script src="js/admin.js?v=19"></script>
+<script src="js/admin.js?v=20"></script>
 </body>
 </html>

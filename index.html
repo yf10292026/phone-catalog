@@ -327,6 +327,13 @@
         <label id="cashOnDeliveryOption" class="checkout-cod-option" hidden>
           <input name="cashOnDelivery" type="checkbox"> 貨到付款（取貨時付款）
         </label>
+        <label>分期方式
+          <select name="installmentPeriods">
+            <option value="0">不分期</option>
+          </select>
+          <span class="hint">依店家已發布的金額門檻提供可選期數；可選不分期。</span>
+        </label>
+        <p id="installmentPreview" class="checkout-installment-preview" aria-live="polite"></p>
         <p id="deliveryStepMsg" class="checkout-msg" role="status"></p>
         <div class="checkout-nav">
           <button type="button" class="btn-ghost" data-checkout-prev>返回聯絡資料</button>
@@ -386,8 +393,8 @@
 <script src="js/config.js?v=16"></script>
 <script src="js/products.js?v=16"></script>
 <script src="js/i18n.js?v=16"></script>
-<script src="js/catalog-core.js?v=16"></script>
+<script src="js/catalog-core.js?v=17"></script>
 <script src="js/image-utils.js?v=16"></script>
-<script src="js/app.js?v=20"></script>
+<script src="js/app.js?v=21"></script>
 <noscript><p>本網站需啟用 JavaScript 才能瀏覽型錄，或請聯繫 +886 926 109 924。</p></noscript></body>
 </html>
