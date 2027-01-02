@@ -91,7 +91,8 @@
     "installmentBody", "repairBody", "returnsBody", "bannerText", "bannerImage",
     "bannerLink", "repairShippingBody", "installmentDocsBody", "footerAdText",
     "footerAdLink", "footerAdLine", "installmentMin", "installmentMidTerms",
-    "installmentHigh", "installmentHighTerms", "instagramUrl", "customLink1Title",
+    "installmentHigh", "installmentHighTerms", "installmentFeeType",
+    "installmentFeeValue", "instagramUrl", "customLink1Title",
     "customLink1Url", "customLink2Title", "customLink2Url",
     "hero1Tag", "hero1Tab", "hero1Title", "hero1Desc", "hero1Img",
     "hero2Tag", "hero2Tab", "hero2Title", "hero2Desc", "hero2Img",
@@ -100,10 +101,11 @@
     "hero5Tag", "hero5Tab", "hero5Title", "hero5Desc", "hero5Img"
   ];
   function normalizeStoreConfig(config) {
-    return Object.assign({}, window.STORE_CONFIG, config || {}, {
+    var normalized = Object.assign({}, window.STORE_CONFIG, config || {}, {
       footerAdText: FOOTER_AD_TEXT,
       footerAdLink: FOOTER_AD_LINK
     });
+    return Object.assign(normalized, core.normalizeInstallmentFeeSettings(normalized));
   }
   function mergePublicStoreSettings(config, settings) {
     settings = core.normalizePublishedStoreSettings(settings);
@@ -448,10 +450,24 @@
   var STORE_I18N_FIELDS = ["storeName", "slogan", "businessHours",
     "deliveryBody", "installmentBody", "repairBody", "returnsBody",
     "bannerText", "repairShippingBody", "installmentDocsBody"];
+  function renderInstallmentFeeExample() {
+    var form = $("storeForm");
+    var value = Number(form.elements.installmentFeeValue.value) || 0;
+    var result = core.calculateInstallment(
+      12000, 12, form.elements.installmentFeeType.value, value
+    );
+    var lastInstallment = result.finalInstallmentAmount === result.installmentAmount
+      ? ""
+      : "；最後一期 NT$" + result.finalInstallmentAmount.toLocaleString("zh-TW");
+    $("installmentFeeExample").textContent =
+      "NT$12,000 分 12 期：手續費 NT$" + result.feeAmount.toLocaleString("zh-TW") +
+      "，含費總額 NT$" + result.totalWithFee.toLocaleString("zh-TW") +
+      "，每期 NT$" + result.installmentAmount.toLocaleString("zh-TW") + lastInstallment + "。";
+  }
   function renderStoreForm() {
     var f = $("storeForm");
     ["storeNameEn", "lineOfficialId", "phone", "address", "mapUrl", "mapQuery", "currency",
-     "appsScriptUrl", "lineLoginChannelId", "googleClientId", "bannerImage","hero1Tag","hero1Tab","hero1Title","hero1Desc","hero1Img","hero2Tag","hero2Tab","hero2Title","hero2Desc","hero2Img","hero3Tag","hero3Tab","hero3Title","hero3Desc","hero3Img","hero4Tag","hero4Tab","hero4Title","hero4Desc","hero4Img","hero5Tag","hero5Tab","hero5Title","hero5Desc","hero5Img", "bannerLink", "footerAdText", "footerAdLink", "footerAdLine", "facebookUrl", "instagramUrl", "customLink1Title", "customLink1Url", "customLink2Title", "customLink2Url", "installmentMin", "installmentMidTerms", "installmentHigh", "installmentHighTerms"]
+     "appsScriptUrl", "lineLoginChannelId", "googleClientId", "bannerImage","hero1Tag","hero1Tab","hero1Title","hero1Desc","hero1Img","hero2Tag","hero2Tab","hero2Title","hero2Desc","hero2Img","hero3Tag","hero3Tab","hero3Title","hero3Desc","hero3Img","hero4Tag","hero4Tab","hero4Title","hero4Desc","hero4Img","hero5Tag","hero5Tab","hero5Title","hero5Desc","hero5Img", "bannerLink", "footerAdText", "footerAdLink", "footerAdLine", "facebookUrl", "instagramUrl", "customLink1Title", "customLink1Url", "customLink2Title", "customLink2Url", "installmentMin", "installmentMidTerms", "installmentHigh", "installmentHighTerms", "installmentFeeType", "installmentFeeValue"]
       .forEach(function (name) {
         if (f.elements[name]) f.elements[name].value = storeConfig[name] == null ? "" : storeConfig[name];
       });
@@ -462,14 +478,19 @@
       var textarea = /Body$/.test(name);
       buildLangFields(name + "Fields", name, storeConfig[name], textarea);
     });
+    renderInstallmentFeeExample();
   }
   function collectStoreSettings() {
     var f = $("storeForm");
     var next = {};
     ["storeNameEn", "lineOfficialId", "phone", "address", "mapUrl", "mapQuery", "currency",
-     "appsScriptUrl", "lineLoginChannelId", "googleClientId", "bannerImage","hero1Tag","hero1Tab","hero1Title","hero1Desc","hero1Img","hero2Tag","hero2Tab","hero2Title","hero2Desc","hero2Img","hero3Tag","hero3Tab","hero3Title","hero3Desc","hero3Img","hero4Tag","hero4Tab","hero4Title","hero4Desc","hero4Img","hero5Tag","hero5Tab","hero5Title","hero5Desc","hero5Img", "bannerLink", "footerAdText", "footerAdLink", "footerAdLine", "facebookUrl", "instagramUrl", "customLink1Title", "customLink1Url", "customLink2Title", "customLink2Url", "installmentMin", "installmentMidTerms", "installmentHigh", "installmentHighTerms"]
+     "appsScriptUrl", "lineLoginChannelId", "googleClientId", "bannerImage","hero1Tag","hero1Tab","hero1Title","hero1Desc","hero1Img","hero2Tag","hero2Tab","hero2Title","hero2Desc","hero2Img","hero3Tag","hero3Tab","hero3Title","hero3Desc","hero3Img","hero4Tag","hero4Tab","hero4Title","hero4Desc","hero4Img","hero5Tag","hero5Tab","hero5Title","hero5Desc","hero5Img", "bannerLink", "footerAdText", "footerAdLink", "footerAdLine", "facebookUrl", "instagramUrl", "customLink1Title", "customLink1Url", "customLink2Title", "customLink2Url", "installmentMin", "installmentMidTerms", "installmentHigh", "installmentHighTerms", "installmentFeeType", "installmentFeeValue"]
       .forEach(function (name) {
-        if (f.elements[name]) next[name] = f.elements[name].value.trim();
+        if (f.elements[name]) {
+          next[name] = name === "installmentFeeValue"
+            ? Number(f.elements[name].value) || 0
+            : f.elements[name].value.trim();
+        }
       });
     STORE_I18N_FIELDS.forEach(function (name) {
       next[name] = readLangFields(f, name);
@@ -895,6 +916,10 @@
     $("addCategoryBtn").addEventListener("click", addCategory);
     $("storeForm").addEventListener("submit", submitStore);
     $("publishStoreBtn").addEventListener("click", publishStoreSettings);
+    ["installmentFeeType", "installmentFeeValue"].forEach(function (name) {
+      $("storeForm").elements[name].addEventListener("input", renderInstallmentFeeExample);
+      $("storeForm").elements[name].addEventListener("change", renderInstallmentFeeExample);
+    });
     $("exportProductsBtn").addEventListener("click", function () {
       download("products.json", productsJsonText());
     });

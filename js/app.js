@@ -23,7 +23,8 @@
     "installmentBody", "repairBody", "returnsBody", "bannerText", "bannerImage",
     "bannerLink", "repairShippingBody", "installmentDocsBody", "footerAdText",
     "footerAdLink", "footerAdLine", "installmentMin", "installmentMidTerms",
-    "installmentHigh", "installmentHighTerms", "instagramUrl", "customLink1Title",
+    "installmentHigh", "installmentHighTerms", "installmentFeeType",
+    "installmentFeeValue", "instagramUrl", "customLink1Title",
     "customLink1Url", "customLink2Title", "customLink2Url",
     "hero1Tag", "hero1Tab", "hero1Title", "hero1Desc", "hero1Img",
     "hero2Tag", "hero2Tab", "hero2Title", "hero2Desc", "hero2Img",
@@ -130,16 +131,31 @@
     });
   }
   function installmentTerms(p) {
+    return installmentTermsForAmount(p.price);
+  }
+  function installmentTermsForAmount(amount) {
     var min = Number(cfg.installmentMin) || 5000;
     var high = Number(cfg.installmentHigh) || 10000;
-    if (p.price < min) return 0;
-    if (p.price >= high) return Number(cfg.installmentHighTerms) || 12;
+    if (amount < min) return 0;
+    if (amount >= high) return Number(cfg.installmentHighTerms) || 12;
     return Number(cfg.installmentMidTerms) || 3;
+  }
+  function publishedInstallmentFeeSettings() {
+    return core.normalizeInstallmentFeeSettings(publishedStoreSettings);
   }
   function installmentText(p) {
     var n = installmentTerms(p);
     if (!n) return "";
-    return "分期 " + money(Math.ceil(p.price / n)) + " × " + n + " 期";
+    var settings = publishedInstallmentFeeSettings();
+    var result = core.calculateInstallment(
+      p.price, n, settings.installmentFeeType, settings.installmentFeeValue
+    );
+    if (!result.feeAmount) return "分期 " + money(Math.ceil(p.price / n)) + " × " + n + " 期";
+    var final = result.finalInstallmentAmount === result.installmentAmount
+      ? ""
+      : "（最後一期 " + money(result.finalInstallmentAmount) + "）";
+    return "分期 " + money(result.installmentAmount) + " × " + n + " 期" +
+      final + "（含手續費）";
   }
 
   // ---------- 靜態文字與店家資訊 ----------
@@ -712,8 +728,21 @@
   function installmentTableHtml(p) {
     var n = installmentTerms(p);
     if (!n) return "<h4>分期</h4><p class=\"detail-specs\">本商品未達分期門檻，不提供分期。</p>";
+    var settings = publishedInstallmentFeeSettings();
+    var result = core.calculateInstallment(
+      p.price, n, settings.installmentFeeType, settings.installmentFeeValue
+    );
+    var hasFee = result.feeAmount > 0;
+    var lastInstallment = result.finalInstallmentAmount === result.installmentAmount
+      ? ""
+      : "（最後一期 " + money(result.finalInstallmentAmount) + "）";
+    var installmentAmount = hasFee ? result.installmentAmount : Math.ceil(p.price / n);
     return "<h4>分期試算（0 頭期）</h4><table class=\"ins-table\"><tr><td>" + n + " 期</td><td>" +
-      money(Math.ceil(p.price / n)) + "／期</td></tr></table>" +
+      money(installmentAmount) + "／期" + (hasFee ? lastInstallment : "") + "</td></tr></table>" +
+      (hasFee
+        ? "<p class=\"detail-specs\">手續費 " + money(result.feeAmount) +
+          "；含手續費總額 " + money(result.totalWithFee) + "（含手續費）。</p>"
+        : "") +
       "<p class=\"detail-specs\">試算僅供參考，實際金額依店家確認。</p>";
   }
   // 商品摘要圖下載（canvas 產生 PNG）
@@ -845,6 +874,7 @@
         "</div>";
     }).join("");
     document.getElementById("cartTotal").textContent = money(cartTotal());
+    renderInstallmentOptions();
     document.querySelectorAll("[data-checkout-next]").forEach(function (button) {
       button.disabled = entries.length === 0;
     });
@@ -883,8 +913,44 @@
       cashOnDelivery: form.elements.cashOnDelivery.checked,
       note: form.elements.note.value,
       pickupStoreId: isConvenience ? form.elements.pickupStoreId.value : "",
-      pickupStoreName: isConvenience ? form.elements.pickupStoreName.value : ""
+      pickupStoreName: isConvenience ? form.elements.pickupStoreName.value : "",
+      installmentPeriods: Number(form.elements.installmentPeriods.value) || 0
     };
+  }
+  function renderInstallmentOptions() {
+    var form = document.getElementById("checkoutForm");
+    if (!form || !form.elements.installmentPeriods) return;
+    var select = form.elements.installmentPeriods;
+    var previous = select.value;
+    var terms = installmentTermsForAmount(cartTotal());
+    select.innerHTML = '<option value="0">不分期</option>' +
+      (terms ? '<option value="' + terms + '">' + terms + ' 期</option>' : "");
+    select.value = previous === String(terms) && terms ? previous : "0";
+    renderInstallmentPreview();
+  }
+  function renderInstallmentPreview() {
+    var preview = document.getElementById("installmentPreview");
+    var form = document.getElementById("checkoutForm");
+    if (!preview || !form || !form.elements.installmentPeriods) return;
+    var periods = Number(form.elements.installmentPeriods.value) || 0;
+    var settings = publishedInstallmentFeeSettings();
+    var result = core.calculateInstallment(
+      cartTotal(), periods, settings.installmentFeeType, settings.installmentFeeValue
+    );
+    if (!periods) {
+      preview.textContent = "不分期，訂單金額 " + money(cartTotal()) + "。";
+      return;
+    }
+    var feeLabel = settings.installmentFeeType === "percent"
+      ? "百分比 " + settings.installmentFeeValue + "%"
+      : "固定金額（每筆訂單一次）";
+    var finalText = result.finalInstallmentAmount === result.installmentAmount
+      ? ""
+      : "；最後一期 " + money(result.finalInstallmentAmount) + "（含零頭）";
+    preview.textContent = "手續費方式：" + feeLabel + "，手續費 " +
+      money(result.feeAmount) + "；含費總額 " + money(result.totalWithFee) +
+      "；每期 " + money(result.installmentAmount) + " × " + periods +
+      " 期" + finalText + "。";
   }
   function updateDeliveryFields() {
     var form = document.getElementById("checkoutForm");
@@ -925,6 +991,11 @@
     };
     var contactLabels = { phone: "電話", line: "LINE" };
     var entries = cartEntries();
+    var periods = Number(form.elements.installmentPeriods.value) || 0;
+    var feeSettings = publishedInstallmentFeeSettings();
+    var installment = core.calculateInstallment(
+      cartTotal(), periods, feeSettings.installmentFeeType, feeSettings.installmentFeeValue
+    );
     var itemRows = entries.map(function (entry) {
       return "<p>" + esc(loc(entry.product.name)) + " × " + entry.qty + "　" +
         money(entry.product.price) + "　小計 " + money(entry.product.price * entry.qty) + "</p>";
@@ -944,7 +1015,19 @@
         esc(info.name || "尚未填寫") + " · " + esc(info.phone || "尚未填寫") +
         " · " + esc(contactLabels[info.contactMethod] || "尚未選擇") + "</p></div>" +
       '<div class="checkout-review-section"><h5>配送資訊</h5><p>' +
-        shippingDetails + "<br>貨到付款：" + (info.cashOnDelivery ? "是" : "否") + "</p></div>";
+        shippingDetails + "<br>貨到付款：" + (info.cashOnDelivery ? "是" : "否") + "</p></div>" +
+      '<div class="checkout-review-section"><h5>分期選擇</h5><p>' +
+        (periods
+          ? periods + " 期；手續費 " + money(installment.feeAmount) +
+            "（" + (feeSettings.installmentFeeType === "percent"
+              ? feeSettings.installmentFeeValue + "%"
+              : "固定金額，每筆訂單一次") + "）；含費總額 " +
+            money(installment.totalWithFee) + "；每期 " +
+            money(installment.installmentAmount) + " × " + periods + " 期" +
+            (installment.finalInstallmentAmount === installment.installmentAmount
+              ? ""
+              : "；最後一期 " + money(installment.finalInstallmentAmount))
+          : "不分期；訂單金額 " + money(cartTotal())) + "</p></div>";
   }
   function setCheckoutStep(step) {
     state.checkoutStep = step;
@@ -1352,6 +1435,10 @@
     });
     document.querySelector('[name="pickupMethod"]').addEventListener("change", function () {
       updateDeliveryFields();
+      renderCheckoutReview();
+    });
+    document.querySelector('[name="installmentPeriods"]').addEventListener("change", function () {
+      renderInstallmentPreview();
       renderCheckoutReview();
     });
     document.querySelectorAll("[data-close-cart]").forEach(function (el) {

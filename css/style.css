@@ -361,6 +361,12 @@ h2 { font-size: 24px; font-weight: 600; letter-spacing: .04em; margin: 0 0 20px;
   margin: 3px 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere;
 }
 .checkout-review .review-total { color: var(--ink); font-size: 16px; font-weight: 700; }
+.checkout-installment-preview {
+  margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--soft); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere;
+}
+.checkout-nav { flex-wrap: wrap; }
+.checkout-nav > button { min-width: 0; overflow-wrap: anywhere; }
 
 /* ---------- 寬螢幕 ---------- */
 @media (min-width: 760px) {

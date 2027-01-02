@@ -12,6 +12,43 @@ assert.deepStrictEqual(core.normalizePublishedStoreSettings(undefined), {});
 assert.deepStrictEqual(core.normalizePublishedStoreSettings({}), {});
 assert.throws(() => core.normalizePublishedStoreSettings([]), /公開店家設定格式錯誤/);
 assert.throws(() => core.normalizePublishedStoreSettings("invalid"), /公開店家設定格式錯誤/);
+assert.deepStrictEqual(core.normalizeInstallmentFeeSettings({}), {
+  installmentFeeType: "percent",
+  installmentFeeValue: 0
+});
+assert.deepStrictEqual(core.normalizeInstallmentFeeSettings({
+  installmentFeeType: "unknown",
+  installmentFeeValue: "invalid"
+}), {
+  installmentFeeType: "percent",
+  installmentFeeValue: 0
+});
+assert.deepStrictEqual(core.calculateInstallment(12000, 12, "percent", 2), {
+  feeAmount: 240,
+  totalWithFee: 12240,
+  installmentAmount: 1020,
+  finalInstallmentAmount: 1020
+});
+assert.deepStrictEqual(core.calculateInstallment(12000, 12, "fixed", 500), {
+  feeAmount: 500,
+  totalWithFee: 12500,
+  installmentAmount: 1041,
+  finalInstallmentAmount: 1049
+});
+assert.strictEqual(core.calculateInstallment(100, 0, "fixed", 500).totalWithFee, 100);
+const remainderSchedule = core.installmentSchedule("2027-01-15", 3, 100);
+assert.deepStrictEqual(remainderSchedule.map((item) => item.amount), [33, 33, 34]);
+assert.strictEqual(remainderSchedule.reduce((sum, item) => sum + item.amount, 0), 100);
+assert.deepStrictEqual(core.installmentSchedule("2027-01-31", 3, 300).map((item) => item.dueDate), [
+  "2027-02-28", "2027-03-31", "2027-04-30"
+]);
+assert.deepStrictEqual(remainderSchedule[0], {
+  period: 1,
+  dueDate: "2027-02-15",
+  amount: 33,
+  paid: false,
+  paidDate: ""
+});
 
 assert.strictEqual(core.storeSettingValue(
   { hero1Title: "config title" }, { hero1Title: "" }, "hero1Title", "default title"
@@ -38,12 +75,37 @@ const order = core.buildOrder(null, [
 assert.strictEqual(order.phone, "0900000000");
 assert.strictEqual(order.createdAt, "2026-12-27T01:30:00+08:00");
 assert.strictEqual(order.cashOnDelivery, true);
+assert.strictEqual(order.installmentPeriods, 0);
+assert.strictEqual(order.installmentTotal, order.total);
+assert.deepStrictEqual(order.installmentSchedule, []);
 const legacyCheckout = core.buildOrder(null, [], {
   name: "測試",
   phone: "0912345678",
   pickupMethod: "store"
 }, "2026-12-26T17:30:00Z");
 assert.strictEqual(legacyCheckout.cashOnDelivery, false);
+assert.strictEqual(legacyCheckout.installmentPeriods, 0);
+assert.strictEqual(legacyCheckout.installmentTotal, 0);
+const installmentOrder = core.buildOrder(null, [
+  { product: { id: "P2", name: { "zh-Hant": "分期測試" }, price: 100 }, qty: 1 }
+], {
+  name: "測試",
+  phone: "0912345678",
+  pickupMethod: "store",
+  installmentPeriods: 3,
+  installmentFeeType: "fixed",
+  installmentFeeValue: 500
+}, "2027-01-30T12:00:00Z");
+assert.strictEqual(installmentOrder.total, 100);
+assert.strictEqual(installmentOrder.installmentFeeAmount, 500);
+assert.strictEqual(installmentOrder.installmentTotal, 600);
+assert.deepStrictEqual(installmentOrder.installmentSchedule.map((item) => [
+  item.period, item.dueDate, item.amount, item.paid, item.paidDate
+]), [
+  [1, "2027-02-28", 200, false, ""],
+  [2, "2027-03-30", 200, false, ""],
+  [3, "2027-04-30", 200, false, ""]
+]);
 assert.strictEqual(core.formatTaipeiDate("2026-12-26T17:30:00Z"), "2026-12-27");
 
 const loggedInMember = { memberId: "line-1", displayName: "登入名稱", phone: "", address: "" };
@@ -94,12 +156,13 @@ const codExport = core.myshipRows([
   { orderId: "COD", status: "新訂單", pickupMethod: "sevenEleven", pickupStoreId: "123456", cashOnDelivery: true, total: 120, phone: "0900000000", items: [] },
   { orderId: "NO-COD", status: "新訂單", pickupMethod: "sevenEleven", pickupStoreId: "123456", cashOnDelivery: false, total: 120, phone: "0900000000", items: [] },
   { orderId: "OLD", status: "新訂單", pickupMethod: "sevenEleven", pickupStoreId: "123456", total: 120, phone: "0900000000", items: [] },
+  { orderId: "INSTALLMENT-COD", status: "新訂單", pickupMethod: "sevenEleven", pickupStoreId: "123456", cashOnDelivery: true, installmentPeriods: 3, total: 120, phone: "0900000000", items: [] },
   { orderId: "FAMILY", status: "新訂單", pickupMethod: "family", pickupStoreId: "123456", cashOnDelivery: true, total: 120, phone: "0900000000", items: [] }
 ], 25);
-assert.strictEqual(codExport.rows.length, 3);
+assert.strictEqual(codExport.rows.length, 4);
 assert.deepStrictEqual(codExport.rows.map((row) => [
   row["*訂單金額"], row["*運費金額"]
-]), [[120, 25], [0, 0], [0, 0]]);
+]), [[120, 25], [0, 0], [0, 0], [0, 0]]);
 assert.strictEqual(codExport.rows[0]["*訂單金額"], 120);
 assert.deepStrictEqual(Object.keys(codExport.rows[0]), [
   "*取件人姓名", "*取件人手機", "*取件門市", "*溫層", "*商品",
