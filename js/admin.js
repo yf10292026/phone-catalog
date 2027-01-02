@@ -627,7 +627,40 @@
     if (method === "delivery" && order.address) label += "／" + order.address;
     return label;
   }
-  function renderOrders() {
+  function installmentSummaryText(summary) {
+    if (!summary) return "—";
+    if (summary.paidOff) return "分期 已繳清";
+    return "分期 已繳" + summary.paidPeriods + "/" + summary.totalPeriods +
+      " 已繳、剩 NT$" + summary.remainingAmount +
+      (summary.hasOverdue ? "、逾期" : "") +
+      (summary.nextDueDate ? "、下一期 " + summary.nextDueDate : "");
+  }
+  function renderInstallmentDetails(order, summary) {
+    if (!summary) return "";
+    var rows = summary.schedule.map(function (item) {
+      var paid = item.paid === true || String(item.paid || "").toUpperCase() === "TRUE";
+      var amount = Number(item.amount) || 0;
+      var action = paid
+        ? '<button type="button" class="btn-ghost" data-installment-action="unpay" data-order-id="' +
+          esc(order.orderId) + '" data-period="' + esc(item.period) + '">取消標記</button>'
+        : '<button type="button" class="btn-primary" data-installment-action="pay" data-order-id="' +
+          esc(order.orderId) + '" data-period="' + esc(item.period) + '">標記已繳</button>';
+      return "<tr><td>第 " + esc(item.period) + " 期</td><td>" + esc(item.dueDate) +
+        "</td><td>NT$ " + esc(amount) + "</td><td>" + (paid ? "已繳" : "未繳") +
+        "</td><td>" + esc(item.paidDate || "—") + "</td><td>" + action + "</td></tr>";
+    }).join("");
+    return '<details class="order-installment-details" data-order-detail-id="' + esc(order.orderId) + '">' +
+      "<summary>訂單詳情／分期明細</summary>" +
+      '<div class="order-installment-totals"><span>已繳總額：NT$ ' + esc(summary.paidAmount) +
+      '</span><span>剩餘金額：NT$ ' + esc(summary.remainingAmount) +
+      '</span><span>下一期：' + (summary.nextDueDate
+        ? esc(summary.nextDueDate) + "（NT$ " + esc(summary.nextAmount) + "）"
+        : "—") + "</span></div>" +
+      '<div class="installment-table-wrap"><table class="installment-table"><thead><tr>' +
+      "<th>期別</th><th>到期日</th><th>金額</th><th>狀態</th><th>繳款日期</th><th>操作</th>" +
+      "</tr></thead><tbody>" + rows + "</tbody></table></div></details>";
+  }
+  function renderOrders(openOrderId) {
     var filtered = core.filterOrdersByStatus(orders, orderFilter);
     if (!filtered.length) {
       $("ordersList").innerHTML = '<p class="muted">目前沒有符合狀態的訂單。</p>';
@@ -642,6 +675,7 @@
       var summary = items.map(function (item) {
         return (item.name || item.id || "商品") + " x" + (item.qty || 1);
       }).join("、") || "無商品資料";
+      var installmentSummary = core.summarizeInstallmentOrder(order);
       var actions = "";
       if (status === "新訂單") {
         actions = '<button type="button" class="btn-primary" data-order-action="已出貨" data-order-id="' + esc(order.orderId) + '">標記已出貨</button>' +
@@ -661,10 +695,48 @@
         '<span>商品：' + esc(summary) + '</span>' +
         '<span>金額：NT$ ' + esc(Number(order.total) || 0) + '</span>' +
         '<span>貨到付款：' + (order.cashOnDelivery === true || String(order.cashOnDelivery || "").toUpperCase() === "TRUE" ? "是" : "否") + '</span>' +
+        '<span class="' + (installmentSummary && installmentSummary.hasOverdue && !installmentSummary.paidOff ? "installment-overdue" : "") +
+        '">分期狀態：' + esc(installmentSummaryText(installmentSummary)) + '</span>' +
         '<span>取件：' + esc(pickupLabel(order)) + '</span>' +
         '</div>' +
+        renderInstallmentDetails(order, installmentSummary) +
         '<div class="ai-actions">' + actions + '</div></article>';
     }).join("");
+    if (openOrderId != null) {
+      Array.prototype.forEach.call($("ordersList").querySelectorAll("[data-order-detail-id]"), function (detail) {
+        if (String(detail.getAttribute("data-order-detail-id")) === String(openOrderId)) detail.open = true;
+      });
+    }
+  }
+  function updateInstallmentPayment(orderId, period, paid, button) {
+    var url = gasUrl();
+    if (!url) { $("ordersStatus").textContent = "尚未設定 Apps Script 網址。"; return; }
+    if (button) button.disabled = true;
+    $("ordersStatus").textContent = "更新分期繳款狀態中…";
+    fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({
+        action: "updateInstallmentPayment",
+        password: sessionStorage.getItem("admin-password") || "",
+        orderId: orderId,
+        period: period,
+        paid: paid
+      }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || "更新分期繳款狀態失敗");
+        if (!Array.isArray(res.schedule)) throw new Error("後端未回傳有效的分期明細");
+        var order = orders.find(function (item) { return String(item.orderId) === String(orderId); });
+        if (!order) throw new Error("找不到目前顯示的訂單");
+        order.installmentSchedule = res.schedule;
+        $("ordersStatus").textContent = "訂單 " + orderId + " 第 " + period + " 期已" + (paid ? "標記為已繳" : "取消已繳標記") + "。";
+        renderOrders(orderId);
+      })
+      .catch(function (err) {
+        $("ordersStatus").textContent = "更新分期繳款狀態失敗：" + err.message;
+      })
+      .finally(function () {
+        if (button) button.disabled = false;
+      });
   }
   function updateOrderStatus(orderId, status) {
     var url = gasUrl();
@@ -885,6 +957,24 @@
     });
     $("refreshOrdersBtn").addEventListener("click", loadOrders);
     $("ordersList").addEventListener("click", function (e) {
+      var installmentButton = e.target.closest("[data-installment-action]");
+      if (installmentButton) {
+        var installmentOrderId = installmentButton.getAttribute("data-order-id");
+        var installmentPeriod = Number(installmentButton.getAttribute("data-period"));
+        var markPaid = installmentButton.getAttribute("data-installment-action") === "pay";
+        if (!markPaid) {
+          openConfirmModal({
+            title: "確認取消已繳標記",
+            message: "訂單編號：" + installmentOrderId + "\n期別：第 " + installmentPeriod + " 期\n\n確定要取消此期的已繳標記嗎？",
+            confirmText: "確認取消標記",
+            cancelText: "先不要",
+            onConfirm: function () { updateInstallmentPayment(installmentOrderId, installmentPeriod, false); }
+          });
+        } else {
+          updateInstallmentPayment(installmentOrderId, installmentPeriod, true, installmentButton);
+        }
+        return;
+      }
       var button = e.target.closest("[data-order-action]");
       if (!button) return;
       var orderId = button.getAttribute("data-order-id");

@@ -20,7 +20,8 @@ var PRODUCT_HEADERS = ['id', 'name_zh', 'name_th', 'name_vi', 'name_id', 'catego
 var ORDER_HEADERS = ['orderId', 'createdAt', 'memberId', 'memberName', 'phone',
   'itemsJson', 'total', 'pickupMethod', 'address', 'note', 'status',
   'contactMethod', 'pickupStoreId', 'pickupStoreName', 'statusUpdatedAt', 'idempotencyKey',
-  'cashOnDelivery'];
+  'cashOnDelivery', 'installmentPeriods', 'installmentFeeType', 'installmentFeeValue',
+  'installmentFeeAmount', 'installmentTotal', 'installmentSchedule'];
 var MEMBER_HEADERS = ['memberId', 'lineUserId', 'displayName', 'phone',
   'address', 'createdAt', 'updatedAt'];
 var CATEGORY_HEADERS = ['key', 'label_zh', 'label_th', 'label_vi', 'label_id'];
@@ -34,7 +35,8 @@ var PUBLIC_STORE_SETTING_KEYS = {
   repairShippingBody: true, installmentDocsBody: true,
   footerAdText: true, footerAdLink: true, footerAdLine: true,
   installmentMin: true, installmentMidTerms: true, installmentHigh: true,
-  installmentHighTerms: true, instagramUrl: true,
+  installmentHighTerms: true, installmentFeeType: true, installmentFeeValue: true,
+  instagramUrl: true,
   customLink1Title: true, customLink1Url: true,
   customLink2Title: true, customLink2Url: true,
   hero1Tag: true, hero1Tab: true, hero1Title: true, hero1Desc: true, hero1Img: true,
@@ -67,12 +69,18 @@ function setup() {
     sheet.appendRow(['AC-CASE01', '防摔保護殼（多型號）', '', '', '', 'accessory',
       490, 50, '', '#666666', 0, 0, 0, '軍規防摔', '', '', '', true, new Date()]);
   }
-
   var cat = ss.getSheetByName('分類');
   if (cat.getLastRow() < 2) {
     [['apple', 'Apple'], ['samsung', 'Samsung'], ['android', '其他 Android'],
      ['accessory', '配件']].forEach(function (r) { cat.appendRow([r[0], r[1], '', '', '']); });
   }
+}
+function ensureOrderColumn_(sheet, columnName) {
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  if (headers.indexOf(columnName) !== -1) return headers.indexOf(columnName) + 1;
+  var column = sheet.getLastColumn() + 1;
+  sheet.getRange(1, column).setValue(columnName);
+  return column;
 }
 
 function ensureSheet_(ss, name, headers) {
@@ -183,6 +191,43 @@ function checkAdmin_(password) {
   var expected = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');
   return !!expected && password === expected;
 }
+function updateInstallmentPayment_(orderId, period, paid) {
+  if (typeof paid !== 'boolean') return { ok: false, error: '繳款狀態格式錯誤' };
+  var orderSheet = sheet_(SHEETS.orders);
+  ensureOrderHeaders_(orderSheet);
+  var orderValues = orderSheet.getDataRange().getValues();
+  if (orderValues.length < 2) return { ok: false, error: '找不到訂單' };
+  var headers = orderValues[0];
+  var orderIdColumn = headers.indexOf('orderId');
+  var scheduleColumn = headers.indexOf('installmentSchedule');
+  if (orderIdColumn < 0 || scheduleColumn < 0) return { ok: false, error: '訂單分期欄位不存在' };
+  for (var r = 1; r < orderValues.length; r++) {
+    if (String(orderValues[r][orderIdColumn]) !== String(orderId)) continue;
+    var schedule;
+    try {
+      schedule = JSON.parse(String(orderValues[r][scheduleColumn] || '[]'));
+    } catch (err) {
+      return { ok: false, error: '分期明細格式錯誤' };
+    }
+    if (!Array.isArray(schedule)) return { ok: false, error: '分期明細格式錯誤' };
+    var item = null;
+    for (var i = 0; i < schedule.length; i++) {
+      if (Number(schedule[i] && schedule[i].period) === Number(period)) {
+        item = schedule[i];
+        break;
+      }
+    }
+    if (!item) return { ok: false, error: '找不到分期期別' };
+    item.paid = paid;
+    item.paidDate = paid ? Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd') : '';
+    orderSheet.getRange(r + 1, scheduleColumn + 1).setValue(JSON.stringify(schedule));
+    return {
+      ok: true, orderId: orderId, period: Number(period),
+      paid: paid, paidDate: item.paidDate, schedule: schedule
+    };
+  }
+  return { ok: false, error: '找不到訂單' };
+}
 
 // ---------- 商品 ----------
 function productRowToObject_(r) {
@@ -236,7 +281,17 @@ function saveCatalog_(catalog) {
 // ---------- 訂單 ----------
 function createOrder_(order) {
   var sheet = sheet_(SHEETS.orders);
-  ensureOrderHeaders_(sheet); if (order.idempotencyKey) { var dup = rowsAsObjects_(sheet).filter(function (r) { return String(r.idempotencyKey) === String(order.idempotencyKey); })[0]; if (dup) return { orderId: dup.orderId, duplicate: true }; } var existingIds = rowsAsObjects_(sheet).map(function (r) { return String(r.orderId); }); while (existingIds.indexOf(String(order.orderId)) >= 0) order.orderId = String(order.orderId) + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  ensureOrderHeaders_(sheet);
+  ['installmentPeriods', 'installmentFeeType', 'installmentFeeValue',
+    'installmentFeeAmount', 'installmentTotal', 'installmentSchedule'].forEach(function (name) {
+    ensureOrderColumn_(sheet, name);
+  });
+  if (order.idempotencyKey) { var dup = rowsAsObjects_(sheet).filter(function (r) { return String(r.idempotencyKey) === String(order.idempotencyKey); })[0]; if (dup) return { orderId: dup.orderId, duplicate: true }; } var existingIds = rowsAsObjects_(sheet).map(function (r) { return String(r.orderId); }); while (existingIds.indexOf(String(order.orderId)) >= 0) order.orderId = String(order.orderId) + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  var installmentSchedule = order.installmentSchedule || [];
+  if (typeof installmentSchedule === 'string') {
+    try { installmentSchedule = JSON.parse(installmentSchedule); } catch (e) { installmentSchedule = []; }
+  }
+  if (!Array.isArray(installmentSchedule)) installmentSchedule = [];
   var phone = normalizePhone_(order.phone);
   order.cashOnDelivery = order.cashOnDelivery === true;
   sheet.appendRow([order.orderId, order.createdAt, order.memberId || '',
@@ -244,7 +299,10 @@ function createOrder_(order) {
     order.total, order.pickupMethod, order.address || '', order.note || '',
     order.status || '新訂單', order.contactMethod || '',
     order.pickupStoreId || '', order.pickupStoreName || '', '', '',
-    order.cashOnDelivery]);
+    order.cashOnDelivery, Number(order.installmentPeriods) || 0,
+    order.installmentFeeType || '', Number(order.installmentFeeValue) || 0,
+    Number(order.installmentFeeAmount) || 0, Number(order.installmentTotal) || 0,
+    JSON.stringify(installmentSchedule)]);
   sheet.getRange(sheet.getLastRow(), 5).setNumberFormat('@').setValue(phone);
   return order;
 }
@@ -410,6 +468,20 @@ function doPost(e) {
         }
       }
       return json_({ ok: false, error: '找不到訂單' });
+    }
+    if (body.action === 'updateInstallmentPayment') {
+      if (!checkAdmin_(body.password)) return json_({ ok: false, error: '後台密碼不正確' });
+      var period = Number(body.period);
+      if (!isFinite(period) || period < 1 || Math.floor(period) !== period) {
+        return json_({ ok: false, error: '分期期別格式錯誤' });
+      }
+      var lock = LockService.getScriptLock();
+      lock.waitLock(30000);
+      try {
+        return json_(updateInstallmentPayment_(body.orderId, period, body.paid));
+      } finally {
+        lock.releaseLock();
+      }
     }
     if (body.action === 'saveMember') {
       return json_({ ok: true, member: saveMember_(body.member) });

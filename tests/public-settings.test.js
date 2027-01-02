@@ -37,7 +37,7 @@ const storeSection = adminHtml.match(/<!-- ============ 店家設定 ===========
 assert(storeSection, "Store settings form was not found");
 const formKeys = [...storeSection[1].matchAll(/name="([^"]+)"/g)].map((item) => item[1]);
 const localizedKeys = arrayFromSource(admin, "var STORE_I18N_FIELDS");
-const backendPendingKeys = new Set(["installmentFeeType", "installmentFeeValue"]);
+const backendPendingKeys = new Set();
 const expectedKeys = new Set(
   Object.keys(config).concat(formKeys, localizedKeys).filter((key) => !sensitiveKeys.includes(key))
 );
