@@ -157,6 +157,14 @@ body {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 8px 16px; color: var(--muted); font-size: 13.5px;
 }
+.installment-overdue { color: var(--danger); font-weight: 700; }
+.order-installment-details { border-top: 1px solid var(--line); padding-top: 10px; }
+.order-installment-details summary { cursor: pointer; font-weight: 700; }
+.order-installment-totals { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0; color: var(--muted); font-size: 13.5px; }
+.installment-table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.installment-table { border-collapse: collapse; min-width: 680px; width: 100%; font-size: 13.5px; }
+.installment-table th, .installment-table td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; white-space: nowrap; }
+.installment-table th { background: var(--soft); }
 
 .gas-locked{background:#eef2f7;color:#52606d}.gas-lock-row{display:flex;gap:8px;align-items:center;margin:8px 0}
 .gas-lock-row button[hidden]{display:none}

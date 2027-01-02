@@ -259,6 +259,55 @@
   function formatTaipeiDate(value) {
     return formatTaipeiDateTime(value).slice(0, 10);
   }
+  function parseInstallmentSchedule(value) {
+    var schedule = value;
+    if (typeof schedule === "string") {
+      try { schedule = JSON.parse(schedule); } catch (e) { return null; }
+    }
+    if (!Array.isArray(schedule) || !schedule.length || schedule.some(function (item) {
+      return !item || typeof item !== "object" || !isFinite(Number(item.period)) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(String(item.dueDate || ""));
+    })) return null;
+    return schedule.slice().sort(function (a, b) { return Number(a.period) - Number(b.period); });
+  }
+  function summarizeInstallmentOrder(order, today) {
+    order = order || {};
+    var periods = Number(order.installmentPeriods);
+    if (!isFinite(periods) || periods < 1) return null;
+    var schedule = parseInstallmentSchedule(order.installmentSchedule);
+    if (!schedule) return null;
+    var totalPeriods = Math.floor(periods);
+    var paidPeriods = 0;
+    var paidAmount = 0;
+    var next = null;
+    var hasOverdue = false;
+    var todayText = today || formatTaipeiDate(Date.now());
+    schedule.forEach(function (item) {
+      var isPaid = item.paid === true || String(item.paid || "").toUpperCase() === "TRUE";
+      if (isPaid) {
+        paidPeriods++;
+        paidAmount += Number(item.amount) || 0;
+      } else {
+        if (!next) next = item;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(String(item.dueDate)) && item.dueDate < todayText) {
+          hasOverdue = true;
+        }
+      }
+    });
+    var total = Number(order.installmentTotal);
+    if (!isFinite(total) || total < 0) total = Number(order.total) || 0;
+    return {
+      schedule: schedule,
+      paidPeriods: paidPeriods,
+      totalPeriods: totalPeriods,
+      paidAmount: paidAmount,
+      remainingAmount: Math.max(0, total - paidAmount),
+      nextDueDate: next ? String(next.dueDate) : "",
+      nextAmount: next ? Number(next.amount) || 0 : 0,
+      hasOverdue: hasOverdue,
+      paidOff: paidPeriods >= totalPeriods
+    };
+  }
   function validateCheckout(info) {
     var errors = [];
     info = info || {};
@@ -408,6 +457,8 @@
     normalizePhone: normalizePhone,
     formatTaipeiDateTime: formatTaipeiDateTime,
     formatTaipeiDate: formatTaipeiDate,
+    parseInstallmentSchedule: parseInstallmentSchedule,
+    summarizeInstallmentOrder: summarizeInstallmentOrder,
     normalizeOrderStatus: normalizeOrderStatus,
     filterOrdersByStatus: filterOrdersByStatus,
     isNewOrder: isNewOrder,
